@@ -706,14 +706,17 @@ class _MainShellState extends State<MainShell>
                       final plusOpacity = (1.0 - phase1 * 2.5).clamp(0.0, 1.0);
                       final fabOpacity = (1.0 - (phase1 - 0.65) / 0.35).clamp(0.0, 1.0);
                       final navIconsOpacity = (1.0 - (morph / 0.38)).clamp(0.0, 1.0);
-                      final dynamicBlend = const Interval(0.06, 0.60, curve: Curves.easeInOutCubic).transform(phase1) * 28.0;
 
-                      // Phase 2: 0.42 to 1.0 -> Top border expanding upwards (FASTER, SNAPPY!)
-                      final phase2 = ((morph - 0.42) / 0.58).clamp(0.0, 1.0);
+                      // Phase 2: 0.40 to 1.0 -> Fluid upward expansion with organic cubic deceleration
+                      final phase2Raw = ((morph - 0.40) / 0.60).clamp(0.0, 1.0);
+                      final phase2 = Curves.easeOutCubic.transform(phase2Raw);
                       final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, phase2)!;
-                      final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
-                      // Fade in once card is tall enough to prevent overflow
-                      final contentProgress = ((phase2 - 0.10) / 0.90).clamp(0.0, 1.0);
+                      // Static corner radius during expansion prevents continuous SDF geometry invalidation
+                      final currentRadius = morph < 0.40 ? 32.0 : 24.0;
+
+                      // Dynamic blend: active during Phase 1 droplet merge, ramps down to 0 in Phase 2
+                      // to free the GPU from expensive metaball calculations during the expansion
+                      final dynamicBlend = phase1 * (1.0 - phase2Raw) * 28.0;
 
                       return AdaptiveLiquidGlassLayer(
                         settings: const LiquidGlassSettings(
@@ -777,8 +780,8 @@ class _MainShellState extends State<MainShell>
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.40 * phase2),
-                                      blurRadius: 24 * phase2,
-                                      offset: Offset(0, 6 * phase2),
+                                      blurRadius: 24.0,
+                                      offset: Offset(0, 6.0 * phase2),
                                     ),
                                   ],
                                 ),
@@ -806,7 +809,7 @@ class _MainShellState extends State<MainShell>
                                         ),
 
                                       // Card Content (sibling on top of glass; avoids nested backdrop pass distortion)
-                                      if (phase2 > 0.15 || _isDragging)
+                                      if (morph > 0.40 || _isDragging)
                                         Positioned(
                                           top: 0,
                                           left: 0,
