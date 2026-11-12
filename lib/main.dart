@@ -782,60 +782,59 @@ class _MainShellState extends State<MainShell>
                                     ),
                                   ],
                                 ),
-                                child: AdaptiveGlass.grouped(
-                                  shape: LiquidRoundedRectangle(borderRadius: currentRadius),
-                                  quality: GlassQuality.premium,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(currentRadius),
-                                    child: Stack(
-                                      children: [
-                                        // Resting navbar tabs with active indicator and labels (fades out during Phase 1)
-                                        if (navIconsOpacity > 0.001)
-                                          Positioned(
-                                            left: 0,
-                                            right: 0,
-                                            top: 0,
-                                            height: 64.0,
-                                            child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
-                                          ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(currentRadius),
+                                  child: Stack(
+                                    children: [
+                                      // The Liquid Glass Background of the Card (Grouped with '+' FAB droplet)
+                                      Positioned.fill(
+                                        child: AdaptiveGlass.grouped(
+                                          shape: LiquidRoundedRectangle(borderRadius: currentRadius),
+                                          quality: GlassQuality.premium,
+                                          child: const SizedBox.expand(),
+                                        ),
+                                      ),
 
-                                        // Card Content (strictly clipped and faded in once height permits)
-                                        if (contentProgress > 0.001 || _isDragging)
-                                          Positioned(
-                                            top: 0,
-                                            left: 0,
-                                            right: 0,
-                                            height: targetHeight,
-                                            child: Opacity(
-                                              opacity: contentProgress,
-                                              child: GlassIsolationScope(
-                                                isolated: true,
-                                                child: AddAccountSheet(
-                                                  vaultState: widget.vaultState,
-                                                  onClose: _closeNavbarMorph,
-                                                  isEmbedded: true,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-
-                                        // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
+                                      // Resting navbar tabs with active indicator and labels (fades out during Phase 1)
+                                      if (navIconsOpacity > 0.001)
                                         Positioned(
                                           left: 0,
                                           right: 0,
                                           top: 0,
                                           height: 64.0,
-                                          child: Listener(
-                                            behavior: HitTestBehavior.translucent,
-                                            onPointerDown: _onPointerDown,
-                                            onPointerMove: _onPointerMove,
-                                            onPointerUp: _onPointerUp,
-                                            onPointerCancel: _onPointerCancel,
-                                            child: const SizedBox.expand(),
+                                          child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
+                                        ),
+
+                                      // Card Content (sibling on top of glass; avoids nested backdrop pass distortion)
+                                      if (phase2 > 0.15 || _isDragging)
+                                        Positioned(
+                                          top: 0,
+                                          left: 0,
+                                          right: 0,
+                                          height: targetHeight,
+                                          child: AddAccountSheet(
+                                            vaultState: widget.vaultState,
+                                            onClose: _closeNavbarMorph,
+                                            isEmbedded: true,
                                           ),
                                         ),
-                                      ],
-                                    ),
+
+                                      // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        top: 0,
+                                        height: 64.0,
+                                        child: Listener(
+                                          behavior: HitTestBehavior.translucent,
+                                          onPointerDown: _onPointerDown,
+                                          onPointerMove: _onPointerMove,
+                                          onPointerUp: _onPointerUp,
+                                          onPointerCancel: _onPointerCancel,
+                                          child: const SizedBox.expand(),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),

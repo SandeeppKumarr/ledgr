@@ -215,11 +215,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          SizedBox(
+          Container(
             height: 52,
-            child: GlassIsolationScope(
-              isolated: true,
-              child: GlassTabBar.bottom(
+            decoration: BoxDecoration(
+              color: const Color(0x0DFFFFFF),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: GlassTabBar.bottom(
                 selectedIndex: _accountTypes
                     .indexWhere((t) => t['type'] == _selectedType)
                     .clamp(0, _accountTypes.length - 1),
@@ -280,7 +282,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   );
                 }).toList(),
               ),
-            ),
           ),
           const SizedBox(height: 10),
 
