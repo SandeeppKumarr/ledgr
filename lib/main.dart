@@ -804,10 +804,13 @@ class _MainShellState extends State<MainShell>
                                           Positioned.fill(
                                             child: Opacity(
                                               opacity: contentProgress,
-                                              child: AddAccountSheet(
-                                                vaultState: widget.vaultState,
-                                                onClose: _closeNavbarMorph,
-                                                isEmbedded: true,
+                                              child: GlassIsolationScope(
+                                                isolated: true,
+                                                child: AddAccountSheet(
+                                                  vaultState: widget.vaultState,
+                                                  onClose: _closeNavbarMorph,
+                                                  isEmbedded: true,
+                                                ),
                                               ),
                                             ),
                                           ),

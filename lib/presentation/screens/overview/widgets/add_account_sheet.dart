@@ -215,66 +215,69 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           const SizedBox(height: 6),
           SizedBox(
             height: 52,
-            child: GlassTabBar.bottom(
-              selectedIndex: _accountTypes
-                  .indexWhere((t) => t['type'] == _selectedType)
-                  .clamp(0, _accountTypes.length - 1),
-              onTabSelected: (index) {
-                HapticFeedback.selectionClick();
-                setState(() => _selectedType = _accountTypes[index]['type'] as String);
-              },
-              horizontalPadding: 0,
-              verticalPadding: 0,
-              barHeight: 52,
-              barBorderRadius: 16,
-              settings: const LiquidGlassSettings(
-                glassColor: Color(0x0AFFFFFF),
-                thickness: 24,
-                blur: 1.5,
-                chromaticAberration: 0.015,
-                saturation: 1.6,
-                lightIntensity: 0.15,
-                ambientStrength: 0.2,
+            child: GlassIsolationScope(
+              isolated: true,
+              child: GlassTabBar.bottom(
+                selectedIndex: _accountTypes
+                    .indexWhere((t) => t['type'] == _selectedType)
+                    .clamp(0, _accountTypes.length - 1),
+                onTabSelected: (index) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedType = _accountTypes[index]['type'] as String);
+                },
+                horizontalPadding: 0,
+                verticalPadding: 0,
+                barHeight: 52,
+                barBorderRadius: 16,
+                settings: const LiquidGlassSettings(
+                  glassColor: Color(0x0AFFFFFF),
+                  thickness: 24,
+                  blur: 1.5,
+                  chromaticAberration: 0.015,
+                  saturation: 1.6,
+                  lightIntensity: 0.15,
+                  ambientStrength: 0.2,
+                ),
+                indicatorColor: const Color(0x38FFFFFF),
+                indicatorSettings: const LiquidGlassSettings(
+                  glassColor: Color(0x40FFFFFF),
+                  thickness: 24,
+                  blur: 2.0,
+                  chromaticAberration: 0.01,
+                  lightIntensity: 0.40,
+                  ambientStrength: 0.35,
+                ),
+                quality: GlassQuality.premium,
+                backgroundQuality: GlassQuality.premium,
+                springDescription: GlassSpring.snappy(
+                  duration: const Duration(milliseconds: 550),
+                ),
+                selectedIconColor: Colors.white,
+                unselectedIconColor: const Color(0xFF8E93A2),
+                selectedLabelColor: Colors.white,
+                unselectedLabelColor: const Color(0xFF8E93A2),
+                labelFontSize: 9.5,
+                iconSize: 19.0,
+                iconLabelSpacing: 3.0,
+                selectedLabelStyle: const TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'PlusJakartaSans',
+                  letterSpacing: -0.2,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'PlusJakartaSans',
+                  letterSpacing: -0.2,
+                ),
+                tabs: _accountTypes.map((item) {
+                  return GlassTab(
+                    icon: Icon(item['icon'] as IconData),
+                    label: item['shortLabel'] as String,
+                  );
+                }).toList(),
               ),
-              indicatorColor: const Color(0x38FFFFFF),
-              indicatorSettings: const LiquidGlassSettings(
-                glassColor: Color(0x40FFFFFF),
-                thickness: 24,
-                blur: 2.0,
-                chromaticAberration: 0.01,
-                lightIntensity: 0.40,
-                ambientStrength: 0.35,
-              ),
-              quality: GlassQuality.premium,
-              backgroundQuality: GlassQuality.premium,
-              springDescription: GlassSpring.snappy(
-                duration: const Duration(milliseconds: 550),
-              ),
-              selectedIconColor: Colors.white,
-              unselectedIconColor: const Color(0xFF8E93A2),
-              selectedLabelColor: Colors.white,
-              unselectedLabelColor: const Color(0xFF8E93A2),
-              labelFontSize: 9.5,
-              iconSize: 19.0,
-              iconLabelSpacing: 3.0,
-              selectedLabelStyle: const TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'PlusJakartaSans',
-                letterSpacing: -0.2,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'PlusJakartaSans',
-                letterSpacing: -0.2,
-              ),
-              tabs: _accountTypes.map((item) {
-                return GlassTab(
-                  icon: Icon(item['icon'] as IconData),
-                  label: item['shortLabel'] as String,
-                );
-              }).toList(),
             ),
           ),
           const SizedBox(height: 10),
