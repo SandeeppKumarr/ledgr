@@ -167,7 +167,7 @@ class _MainShellState extends State<MainShell>
     final screenH = MediaQuery.of(context).size.height;
     final bottomInset = MediaQuery.of(context).padding.bottom;
     const verticalPadding = 20.0;
-    const targetHeight = 295.0;
+    const targetHeight = 328.0;
     final cardBottomY = screenH - (bottomInset + verticalPadding);
     final currentH = lerpDouble(64.0, targetHeight, _morphAnimation.value)!;
     final currentTopY = cardBottomY - currentH;
@@ -179,7 +179,7 @@ class _MainShellState extends State<MainShell>
     final screenH = MediaQuery.of(context).size.height;
     final bottomInset = MediaQuery.of(context).padding.bottom;
     const verticalPadding = 20.0;
-    const targetHeight = 295.0;
+    const targetHeight = 328.0;
     final cardBottomY = screenH - (bottomInset + verticalPadding);
 
     // Card top strictly tracks the finger 1:1
@@ -238,21 +238,13 @@ class _MainShellState extends State<MainShell>
             Positioned(
               left: 4,
               right: 4,
-              top: 6,
-              bottom: 6,
-              child: AdaptiveGlass(
-                shape: const LiquidRoundedRectangle(borderRadius: 24.0),
-                settings: const LiquidGlassSettings(
-                  glassColor: Color(0x40FFFFFF),
-                  thickness: 24,
-                  blur: 2.0,
-                  chromaticAberration: 0.01,
-                  lightIntensity: 0.40,
-                  ambientStrength: 0.35,
+              top: 4,
+              bottom: 4,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0x38FFFFFF),
+                  borderRadius: BorderRadius.circular(28.0),
                 ),
-                quality: GlassQuality.premium,
-                useOwnLayer: true,
-                child: const SizedBox.expand(),
               ),
             ),
           Column(
@@ -594,7 +586,7 @@ class _MainShellState extends State<MainShell>
                     // Phase 2: 0.25 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
                     final phase2 = const Interval(0.25, 1.0, curve: Curves.easeInOutCubic).transform(morph);
                     final currentBottom = bottomInset + verticalPadding; // STRICTLY LOCKED BOTTOM ANCHOR!
-                    const targetHeight = 295.0; // Perfectly fits form with zero wasted space below button
+                    const targetHeight = 328.0; // Perfectly fits form with zero wasted space below button
                     final currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
                     final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
 
