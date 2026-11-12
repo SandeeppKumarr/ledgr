@@ -13,6 +13,7 @@ class AddAccountSheet extends StatefulWidget {
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
+  final VoidCallback? onDragCancel;
 
   const AddAccountSheet({
     super.key,
@@ -22,6 +23,7 @@ class AddAccountSheet extends StatefulWidget {
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
+    this.onDragCancel,
   });
 
   @override
@@ -138,6 +140,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             onVerticalDragStart: widget.onDragStart,
             onVerticalDragUpdate: widget.onDragUpdate,
             onVerticalDragEnd: widget.onDragEnd,
+            onVerticalDragCancel: widget.onDragCancel,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.only(top: 4, bottom: 6),
@@ -161,6 +164,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             onVerticalDragStart: widget.onDragStart,
             onVerticalDragUpdate: widget.onDragUpdate,
             onVerticalDragEnd: widget.onDragEnd,
+            onVerticalDragCancel: widget.onDragCancel,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
