@@ -165,10 +165,8 @@ class _MainShellState extends State<MainShell>
 
   void _onDragStart(DragStartDetails details) {
     final screenH = MediaQuery.of(context).size.height;
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    const verticalPadding = 20.0;
-    const targetHeight = 328.0;
-    final cardBottomY = screenH - (bottomInset + verticalPadding);
+    final cardBottomY = screenH - 20.0;
+    const targetHeight = 330.0;
     final currentH = lerpDouble(64.0, targetHeight, _morphAnimation.value)!;
     final currentTopY = cardBottomY - currentH;
 
@@ -177,10 +175,8 @@ class _MainShellState extends State<MainShell>
 
   void _onDragUpdate(DragUpdateDetails details) {
     final screenH = MediaQuery.of(context).size.height;
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    const verticalPadding = 20.0;
-    const targetHeight = 328.0;
-    final cardBottomY = screenH - (bottomInset + verticalPadding);
+    final cardBottomY = screenH - 20.0;
+    const targetHeight = 330.0;
 
     // Card top strictly tracks the finger 1:1
     final desiredTopY = details.globalPosition.dy - _dragTouchOffsetFromTop;
@@ -215,61 +211,82 @@ class _MainShellState extends State<MainShell>
 
   Widget _buildMorphNavbarTabs(int selectedIndex, double opacity) {
     if (opacity <= 0.001) return const SizedBox.shrink();
+
+    // Exact tab alignment mapping for 4 items (-1.0, -1/3, 1/3, 1.0)
+    final alignX = switch (selectedIndex) {
+      0 => -1.0,
+      1 => -1.0 / 3.0,
+      2 => 1.0 / 3.0,
+      _ => 1.0,
+    };
+
     return Opacity(
       opacity: opacity,
-      child: Row(
-        children: [
-          Expanded(child: _buildMorphTabItem(0, Icons.grid_view_rounded, 'Overview', selectedIndex == 0)),
-          Expanded(child: _buildMorphTabItem(1, Icons.folder_outlined, 'Ledger', selectedIndex == 1)),
-          Expanded(child: _buildMorphTabItem(2, Icons.donut_large_rounded, 'Analytics', selectedIndex == 2)),
-          Expanded(child: _buildMorphTabItem(3, Icons.tune_rounded, 'Budgets', selectedIndex == 3)),
-        ],
+      child: SizedBox(
+        height: 64.0,
+        child: Stack(
+          children: [
+            // Exact AnimatedGlassIndicator matching GlassTabBar.bottom
+            AnimatedGlassIndicator(
+              velocity: 0.0,
+              itemCount: 4,
+              alignment: Alignment(alignX, 0),
+              thickness: 0.0,
+              quality: GlassQuality.premium,
+              indicatorColor: const Color(0x38FFFFFF),
+              isBackgroundIndicator: false,
+              paintBackground: true,
+              paintGlass: false,
+              innerBlur: 0.0,
+              padding: const EdgeInsets.all(4),
+              borderRadius: 28.0,
+            ),
+
+            // Tab items with exact 4px padding and FittedBox centering
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  Expanded(child: _buildMorphTabItem(0, Icons.grid_view_rounded, 'Overview', selectedIndex == 0)),
+                  Expanded(child: _buildMorphTabItem(1, Icons.folder_outlined, 'Ledger', selectedIndex == 1)),
+                  Expanded(child: _buildMorphTabItem(2, Icons.donut_large_rounded, 'Analytics', selectedIndex == 2)),
+                  Expanded(child: _buildMorphTabItem(3, Icons.tune_rounded, 'Budgets', selectedIndex == 3)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildMorphTabItem(int index, IconData icon, String label, bool isSelected) {
-    return SizedBox(
-      height: 64,
-      child: Stack(
+    return SizedBox.expand(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
         alignment: Alignment.center,
-        children: [
-          if (isSelected)
-            Positioned(
-              left: 4,
-              right: 4,
-              top: 4,
-              bottom: 4,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0x38FFFFFF),
-                  borderRadius: BorderRadius.circular(28.0),
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 21.0,
+              color: isSelected ? Colors.white : const Color(0xFF8E93A2),
+            ),
+            const SizedBox(height: 3.0),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? Colors.white : const Color(0xFF8E93A2),
+                fontFamily: 'PlusJakartaSans',
+                letterSpacing: -0.2,
               ),
             ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 21.0,
-                color: isSelected ? Colors.white : const Color(0xFF8E93A2),
-              ),
-              const SizedBox(height: 3.0),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  color: isSelected ? Colors.white : const Color(0xFF8E93A2),
-                  fontFamily: 'PlusJakartaSans',
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -585,8 +602,8 @@ class _MainShellState extends State<MainShell>
 
                     // Phase 2: 0.25 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
                     final phase2 = const Interval(0.25, 1.0, curve: Curves.easeInOutCubic).transform(morph);
-                    final currentBottom = bottomInset + verticalPadding; // STRICTLY LOCKED BOTTOM ANCHOR!
-                    const targetHeight = 328.0; // Perfectly fits form with zero wasted space below button
+                    const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
+                    const targetHeight = 330.0; // Perfectly fits form with zero wasted space below button
                     final currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
                     final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
 
