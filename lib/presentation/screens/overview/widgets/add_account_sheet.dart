@@ -135,7 +135,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.35),
+                  color: Colors.white.withOpacity(0.60),
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -150,7 +150,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     const Text(
                       'New Account',
                       style: TextStyle(
@@ -162,11 +162,12 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                       ),
                     ),
                     const SizedBox(height: 1),
-                    const Text(
+                    Text(
                       'Add a balance to your offline vault',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Color(0xFFC4CBDD),
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withOpacity(0.92),
                         fontFamily: 'PlusJakartaSans',
                       ),
                     ),
@@ -178,10 +179,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.12),
+                      color: Colors.white.withOpacity(0.20),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.18),
+                        color: Colors.white.withOpacity(0.35),
                         width: 0.8,
                       ),
                     ),
@@ -197,13 +198,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           const SizedBox(height: 10),
 
           // 1. Account Type (Fluid Glass Pills)
-          const Text(
+          Text(
             'ACCOUNT TYPE',
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
-              color: Color(0xFFA6AFCA),
+              color: Colors.white.withOpacity(0.90),
             ),
           ),
           const SizedBox(height: 6),
@@ -229,19 +230,19 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? itemColor.withOpacity(0.20)
-                          : Colors.white.withOpacity(0.05),
+                          ? itemColor.withOpacity(0.28)
+                          : Colors.white.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? itemColor.withOpacity(0.70)
-                            : Colors.white.withOpacity(0.10),
-                        width: isSelected ? 1.4 : 1.0,
+                            ? itemColor
+                            : Colors.white.withOpacity(0.22),
+                        width: isSelected ? 1.5 : 1.0,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: itemColor.withOpacity(0.25),
+                                color: itemColor.withOpacity(0.40),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
@@ -253,15 +254,15 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         Icon(
                           item['icon'] as IconData,
                           size: 14,
-                          color: isSelected ? itemColor : AppColors.textMuted,
+                          color: isSelected ? itemColor : Colors.white.withOpacity(0.85),
                         ),
                         const SizedBox(width: 5),
                         Text(
                           item['label'] as String,
                           style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? Colors.white : AppColors.textSecondary,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                            color: isSelected ? Colors.white : Colors.white.withOpacity(0.92),
                           ),
                         ),
                       ],
@@ -277,23 +278,23 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: Colors.white.withOpacity(0.12),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withOpacity(0.12),
+                color: Colors.white.withOpacity(0.22),
                 width: 1.0,
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'STARTING BALANCE',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Color(0xFFA6AFCA),
+                    color: Colors.white.withOpacity(0.90),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -324,7 +325,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         decoration: InputDecoration(
                           hintText: '0.00',
                           hintStyle: TextStyle(
-                            color: Colors.white.withOpacity(0.28),
+                            color: Colors.white.withOpacity(0.55),
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                           ),
@@ -345,10 +346,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: Colors.white.withOpacity(0.12),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withOpacity(0.12),
+                color: Colors.white.withOpacity(0.22),
                 width: 1.0,
               ),
             ),
@@ -356,7 +357,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               children: [
                 Icon(
                   Icons.bookmark_outline_rounded,
-                  color: accentColor.withOpacity(0.85),
+                  color: accentColor,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -372,7 +373,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     decoration: InputDecoration(
                       hintText: 'Account Nickname (e.g. Chase Main)',
                       hintStyle: TextStyle(
-                        color: Colors.white.withOpacity(0.35),
+                        color: Colors.white.withOpacity(0.55),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
                       ),
