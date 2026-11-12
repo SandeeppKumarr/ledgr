@@ -229,8 +229,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 verticalPadding: 0,
                 barHeight: 52,
                 barBorderRadius: 16,
-                platformViewBackdrop: true,
-                indicatorExpansion: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 settings: const LiquidGlassSettings(
                   glassColor: Color(0x0AFFFFFF),
                   thickness: 24,
