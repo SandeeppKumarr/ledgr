@@ -79,7 +79,7 @@ class _MainShellState extends State<MainShell>
   bool _isDialOpen = false;
   bool _isNavbarMorphed = false;
   bool _isDragging = false;
-  double _dragHeight = 330.0;
+  double _dragHeight = 346.0;
   double _dragTouchOffsetFromTop = 0.0;
   double _dragStartY = 0.0;
 
@@ -99,8 +99,17 @@ class _MainShellState extends State<MainShell>
       reverseDuration: const Duration(milliseconds: 1050),
     );
 
+    _morphController.addListener(() {
+      if (_morphController.value <= 0.001 && _isNavbarMorphed && !_isDragging) {
+        setState(() {
+          _isNavbarMorphed = false;
+        });
+      }
+    });
+
     _morphController.addStatusListener((status) {
-      if (status == AnimationStatus.dismissed) {
+      if (status == AnimationStatus.dismissed ||
+          (_morphController.value <= 0.001 && status == AnimationStatus.completed)) {
         if (mounted) {
           setState(() {
             _isNavbarMorphed = false;
@@ -159,7 +168,7 @@ class _MainShellState extends State<MainShell>
       _closeDial();
     }
     _isDragging = false;
-    _dragHeight = 330.0;
+    _dragHeight = 346.0;
     _dragStartY = 0.0;
     setState(() => _isNavbarMorphed = true);
     _morphController.animateTo(
@@ -177,7 +186,13 @@ class _MainShellState extends State<MainShell>
       0.0,
       duration: const Duration(milliseconds: 1050),
       curve: Curves.easeInOutCubic,
-    ).orCancel.catchError((_) {});
+    ).orCancel.then((_) {
+      if (mounted) {
+        setState(() {
+          _isNavbarMorphed = false;
+        });
+      }
+    }).catchError((_) {});
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -186,7 +201,7 @@ class _MainShellState extends State<MainShell>
     }
     final screenH = MediaQuery.of(context).size.height;
     final cardBottomY = screenH - 20.0;
-    const targetHeight = 330.0;
+    const targetHeight = 346.0;
 
     final currentH = _isDragging
         ? _dragHeight
@@ -208,7 +223,7 @@ class _MainShellState extends State<MainShell>
 
     final screenH = MediaQuery.of(context).size.height;
     final cardBottomY = screenH - 20.0;
-    const targetHeight = 330.0;
+    const targetHeight = 346.0;
 
     final desiredTopY = event.position.dy - _dragTouchOffsetFromTop;
     final newHeight = (cardBottomY - desiredTopY).clamp(64.0, targetHeight);
@@ -224,7 +239,13 @@ class _MainShellState extends State<MainShell>
         0.0,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
-      ).orCancel.catchError((_) {});
+      ).orCancel.then((_) {
+        if (mounted) {
+          setState(() {
+            _isNavbarMorphed = false;
+          });
+        }
+      }).catchError((_) {});
       return;
     }
 
@@ -246,7 +267,7 @@ class _MainShellState extends State<MainShell>
   }
 
   void _finishDrag(double currentY) {
-    const targetHeight = 330.0;
+    const targetHeight = 346.0;
     final hProgress =
         ((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
 
@@ -266,7 +287,13 @@ class _MainShellState extends State<MainShell>
         0.0,
         duration: Duration(milliseconds: remainingMs),
         curve: Curves.easeInOutCubic,
-      ).orCancel.catchError((_) {});
+      ).orCancel.then((_) {
+        if (mounted) {
+          setState(() {
+            _isNavbarMorphed = false;
+          });
+        }
+      }).catchError((_) {});
     } else {
       final remainingMs =
           ((1.0 - _morphController.value) * 600).round().clamp(250, 600);
@@ -642,22 +669,23 @@ class _MainShellState extends State<MainShell>
               if (_isNavbarMorphed || _morphAnimation.value > 0.001 || _isDragging) ...[
                 // Translucent full-screen dim scrim
                 Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: _morphController.value <= 0.001,
-                    child: GestureDetector(
-                      onTap: _closeNavbarMorph,
-                      behavior: HitTestBehavior.opaque,
-                      child: AnimatedBuilder(
-                        animation: _morphAnimation,
-                        builder: (context, _) {
-                          final progress = _isDragging
-                              ? ((_dragHeight - 64.0) / (330.0 - 64.0)).clamp(0.0, 1.0)
-                              : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
-                          final alpha = (progress * 0.55).clamp(0.0, 0.55);
-                          return Container(color: Colors.black.withOpacity(alpha));
-                        },
-                      ),
-                    ),
+                  child: AnimatedBuilder(
+                    animation: _morphAnimation,
+                    builder: (context, _) {
+                      if (_morphAnimation.value <= 0.001 || !_isNavbarMorphed) {
+                        return const SizedBox.shrink();
+                      }
+                      final progress = _isDragging
+                          ? ((_dragHeight - 64.0) / (346.0 - 64.0)).clamp(0.0, 1.0)
+                          : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
+                      final alpha = (progress * 0.55).clamp(0.0, 0.55);
+
+                      return GestureDetector(
+                        onTap: _closeNavbarMorph,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(color: Colors.black.withOpacity(alpha)),
+                      );
+                    },
                   ),
                 ),
 
@@ -667,7 +695,7 @@ class _MainShellState extends State<MainShell>
                     animation: _morphAnimation,
                     builder: (context, _) {
                       const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
-                      const targetHeight = 330.0; // Fits full card with zero wasted space
+                      const targetHeight = 346.0; // Fits full card with vertical icon+label selector
 
                       final morph = _isDragging
                           ? (0.42 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.58))

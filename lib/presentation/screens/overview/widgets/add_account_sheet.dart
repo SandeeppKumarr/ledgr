@@ -218,16 +218,15 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               final selectedIndex = _accountTypes
                   .indexWhere((t) => t['type'] == _selectedType)
                   .clamp(0, _accountTypes.length - 1);
-              final activeColor = _accountTypes[selectedIndex]['color'] as Color;
               final totalWidth = constraints.maxWidth;
               final segmentWidth = (totalWidth - 6.0) / _accountTypes.length;
 
               return Container(
-                height: 38,
+                height: 52,
                 padding: const EdgeInsets.all(3.0),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: Colors.white.withOpacity(0.12),
                     width: 1.0,
@@ -235,7 +234,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 ),
                 child: Stack(
                   children: [
-                    // Fluid sliding liquid glass capsule indicator
+                    // Fluid sliding indicator matching navbar frosted liquid glass
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
@@ -245,16 +244,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                       width: segmentWidth,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: activeColor.withOpacity(0.24),
-                          borderRadius: BorderRadius.circular(11),
+                          color: const Color(0x38FFFFFF),
+                          borderRadius: BorderRadius.circular(13),
                           border: Border.all(
-                            color: activeColor.withOpacity(0.90),
-                            width: 1.4,
+                            color: Colors.white.withOpacity(0.28),
+                            width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: activeColor.withOpacity(0.35),
-                              blurRadius: 10,
+                              color: Colors.black.withOpacity(0.12),
+                              blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
                           ],
@@ -262,12 +261,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                       ),
                     ),
 
-                    // Segments row
+                    // Segments row (icon on top, label below - matching navbar tabs)
                     Row(
                       children: List.generate(_accountTypes.length, (index) {
                         final item = _accountTypes[index];
                         final isSelected = index == selectedIndex;
-                        final itemColor = item['color'] as Color;
 
                         return Expanded(
                           child: GestureDetector(
@@ -277,33 +275,33 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                             },
                             behavior: HitTestBehavior.opaque,
                             child: Center(
-                              child: Row(
+                              child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     item['icon'] as IconData,
-                                    size: 13,
+                                    size: 19,
                                     color: isSelected
-                                        ? itemColor
-                                        : Colors.white.withOpacity(0.65),
+                                        ? Colors.white
+                                        : const Color(0xFF8E93A2),
                                   ),
-                                  const SizedBox(width: 3),
-                                  Flexible(
-                                    child: Text(
-                                      item['shortLabel'] as String,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.white.withOpacity(0.70),
-                                        letterSpacing: -0.2,
-                                      ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item['shortLabel'] as String,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : const Color(0xFF8E93A2),
+                                      letterSpacing: -0.2,
+                                      fontFamily: 'PlusJakartaSans',
                                     ),
                                   ),
                                 ],
