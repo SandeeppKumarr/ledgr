@@ -693,7 +693,7 @@ class _MainShellState extends State<MainShell>
 
                       // Phase 2: 0.42 to 1.0 -> Top border expanding upwards (FASTER, SNAPPY!)
                       final phase2 = ((morph - 0.42) / 0.58).clamp(0.0, 1.0);
-                      final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, Curves.easeOutCubic.transform(phase2))!;
+                      final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, phase2)!;
                       final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
                       // Fade in once card is tall enough to prevent overflow
                       final contentProgress = ((phase2 - 0.10) / 0.90).clamp(0.0, 1.0);
@@ -782,18 +782,15 @@ class _MainShellState extends State<MainShell>
                                             child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
                                           ),
 
-                                        // Card Content with deep obsidian glass surface (never dimmed by background scrim)
+                                        // Card Content (strictly clipped and faded in once height permits)
                                         if (contentProgress > 0.001 || _isDragging)
                                           Positioned.fill(
                                             child: Opacity(
                                               opacity: contentProgress,
-                                              child: Container(
-                                                color: const Color(0xE8101524),
-                                                child: AddAccountSheet(
-                                                  vaultState: widget.vaultState,
-                                                  onClose: _closeNavbarMorph,
-                                                  isEmbedded: true,
-                                                ),
+                                              child: AddAccountSheet(
+                                                vaultState: widget.vaultState,
+                                                onClose: _closeNavbarMorph,
+                                                isEmbedded: true,
                                               ),
                                             ),
                                           ),

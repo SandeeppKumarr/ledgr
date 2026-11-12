@@ -388,20 +388,24 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           ),
           const SizedBox(height: 12),
 
-          // 4. Action Button: Vibrant Accent Action Button
+          // 4. Action Button: Translucent Glass Button with Accent Border & Glow
           GestureDetector(
             onTap: _isSubmitting ? () {} : _submit,
             child: Container(
               height: 44,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: accentColor,
+                color: accentColor.withOpacity(0.22),
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: accentColor.withOpacity(0.85),
+                  width: 1.4,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withOpacity(0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: accentColor.withOpacity(0.30),
+                    blurRadius: 12,
+                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
@@ -412,7 +416,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.0,
-                          color: Colors.black,
+                          color: Colors.white,
                         ),
                       )
                     : Row(
@@ -420,14 +424,14 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         children: [
                           const Icon(
                             Icons.add_rounded,
-                            color: Colors.black,
+                            color: Colors.white,
                             size: 18,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Create ${selectedInfo['label']} Account',
                             style: const TextStyle(
-                              color: Colors.black,
+                              color: Colors.white,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'PlusJakartaSans',
