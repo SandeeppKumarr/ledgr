@@ -207,18 +207,18 @@ class _MainShellState extends State<MainShell>
     final newHeight = (cardBottomY - desiredTopY).clamp(64.0, targetHeight);
 
     // AUTO-FINISH: If dragged sufficiently down (below 150px / ~32% remaining height):
-    // Automatically transition to finish the close animation smoothly!
+    // Smoothly finish the close animation at the same luxurious speed as background tap
     if (newHeight <= 150.0) {
       _isDragging = false;
       final progress = ((newHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
       _morphController.value = progress;
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
-      final remainingMs = (progress * 280).clamp(140.0, 280.0).toInt();
+      final remainingMs = (progress * 750).clamp(480.0, 750.0).toInt();
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeInOutCubic,
       ).then((_) {
         if (mounted) {
           setState(() {
@@ -253,15 +253,16 @@ class _MainShellState extends State<MainShell>
     setState(() => _isDragging = false);
 
     // If dragged downward by more than 40px or progress is below 70%:
+    // Finish slowly and smoothly at the same pace as tapping the background
     if (progress < 0.70 || (currentY - _dragStartY) > 40.0) {
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       _morphController.value = progress;
-      final remainingMs = (progress * 350).clamp(160.0, 350.0).toInt();
+      final remainingMs = (progress * 800).clamp(520.0, 800.0).toInt();
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeInOutCubic,
       ).then((_) {
         if (mounted) {
           setState(() {
@@ -273,7 +274,7 @@ class _MainShellState extends State<MainShell>
     } else {
       _morphController.value = progress;
       final remainingMs =
-          ((1.0 - progress) * 280).clamp(140.0, 280.0).toInt();
+          ((1.0 - progress) * 350).clamp(180.0, 350.0).toInt();
       _morphController.animateTo(
         1.0,
         duration: Duration(milliseconds: remainingMs),
@@ -682,6 +683,7 @@ class _MainShellState extends State<MainShell>
                       final double currentRadius;
                       final double contentProgress;
                       final double phase2;
+                      final double dynamicBlend;
 
                       if (_isDragging) {
                         final dragProgress = ((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
@@ -699,6 +701,7 @@ class _MainShellState extends State<MainShell>
                           fabOpacity = (1.0 - (p1 - 0.70) / 0.30).clamp(0.0, 1.0);
                           plusOpacity = (1.0 - p1 * 2.8).clamp(0.0, 1.0);
                           plusAngle = p1 * 0.35;
+                          dynamicBlend = const Interval(0.08, 0.50, curve: Curves.easeInOutCubic).transform(p1) * 28.0;
                         } else {
                           currentRight = 16.0;
                           fabOpacity = 0.0;
@@ -707,10 +710,11 @@ class _MainShellState extends State<MainShell>
                           fabScaleY = 1.0;
                           plusOpacity = 0.0;
                           plusAngle = 0.0;
+                          dynamicBlend = 28.0;
                         }
 
                         navIconsOpacity = (1.0 - (dragProgress / 0.20)).clamp(0.0, 1.0);
-                        contentProgress = ((dragProgress - 0.12) / 0.88).clamp(0.0, 1.0);
+                        contentProgress = ((dragProgress - 0.22) / 0.78).clamp(0.0, 1.0);
                       } else {
                         final morph = _morphAnimation.value;
                         if (morph <= 0.001) return const SizedBox.shrink();
@@ -726,26 +730,28 @@ class _MainShellState extends State<MainShell>
                         plusOpacity = (1.0 - phase1 * 2.8).clamp(0.0, 1.0);
                         fabOpacity = (1.0 - (phase1 - 0.70) / 0.30).clamp(0.0, 1.0);
                         navIconsOpacity = (1.0 - (morph / 0.28)).clamp(0.0, 1.0);
+                        dynamicBlend = const Interval(0.08, 0.50, curve: Curves.easeInOutCubic).transform(phase1) * 28.0;
 
                         // Phase 2: 0.28 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
                         phase2 = const Interval(0.28, 1.0, curve: Curves.easeInOutCubic).transform(morph);
                         currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
                         currentRadius = lerpDouble(32.0, 24.0, phase2)!;
-                        contentProgress = const Interval(0.38, 1.0, curve: Curves.easeInOutCubic).transform(morph);
+                        // Fade in only once card is tall enough (> 220px) to prevent button overflow
+                        contentProgress = const Interval(0.52, 1.0, curve: Curves.easeOutCubic).transform(morph);
                       }
 
                       return AdaptiveLiquidGlassLayer(
-                        settings: const LiquidGlassSettings(
-                          glassColor: Color(0x0AFFFFFF),
+                        settings: LiquidGlassSettings(
+                          glassColor: Color.lerp(const Color(0x0AFFFFFF), const Color(0x22FFFFFF), phase2)!,
                           thickness: 24,
                           blur: 1.5,
                           chromaticAberration: 0.015,
                           saturation: 1.6,
-                          lightIntensity: 0.15,
-                          ambientStrength: 0.2,
+                          lightIntensity: lerpDouble(0.15, 0.45, phase2)!,
+                          ambientStrength: lerpDouble(0.20, 0.40, phase2)!,
                         ),
                         quality: GlassQuality.premium,
-                        blendAmount: 30.0, // Rich fluid metaball meniscus blending
+                        blendAmount: dynamicBlend, // Smooth dynamic blend from 0 to 28 (zero resting snap!)
                         clipExpansion: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
                         child: Stack(
                           clipBehavior: Clip.none,
@@ -793,58 +799,66 @@ class _MainShellState extends State<MainShell>
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(currentRadius),
+                                  color: Color.lerp(Colors.transparent, const Color(0x38192236), phase2)!,
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.18 * phase2),
+                                    width: 1.0,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.40 * phase2),
-                                      blurRadius: 24 * phase2,
-                                      offset: Offset(0, 6 * phase2),
+                                      color: Colors.black.withOpacity(0.50 * phase2),
+                                      blurRadius: 30 * phase2,
+                                      offset: Offset(0, 8 * phase2),
                                     ),
                                   ],
                                 ),
                                 child: AdaptiveGlass.grouped(
                                   shape: LiquidRoundedRectangle(borderRadius: currentRadius),
                                   quality: GlassQuality.premium,
-                                  child: Stack(
-                                    children: [
-                                      // Resting navbar tabs with active indicator and labels (fades out during Phase 1)
-                                      if (navIconsOpacity > 0.001)
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(currentRadius),
+                                    child: Stack(
+                                      children: [
+                                        // Resting navbar tabs with active indicator and labels (fades out during Phase 1)
+                                        if (navIconsOpacity > 0.001)
+                                          Positioned(
+                                            left: 0,
+                                            right: 0,
+                                            top: 0,
+                                            height: 64.0,
+                                            child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
+                                          ),
+
+                                        // Card Content (strictly clipped and faded in once height permits)
+                                        if (contentProgress > 0.001 || _isDragging)
+                                          Positioned.fill(
+                                            child: Opacity(
+                                              opacity: contentProgress,
+                                              child: AddAccountSheet(
+                                                vaultState: widget.vaultState,
+                                                onClose: _closeNavbarMorph,
+                                                isEmbedded: true,
+                                              ),
+                                            ),
+                                          ),
+
+                                        // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
                                         Positioned(
                                           left: 0,
                                           right: 0,
                                           top: 0,
                                           height: 64.0,
-                                          child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
-                                        ),
-
-                                      // Card Content (fades in as container expands upwards)
-                                      if (contentProgress > 0.001 || _isDragging)
-                                        Positioned.fill(
-                                          child: Opacity(
-                                            opacity: contentProgress,
-                                            child: AddAccountSheet(
-                                              vaultState: widget.vaultState,
-                                              onClose: _closeNavbarMorph,
-                                              isEmbedded: true,
-                                            ),
+                                          child: Listener(
+                                            behavior: HitTestBehavior.translucent,
+                                            onPointerDown: _onPointerDown,
+                                            onPointerMove: _onPointerMove,
+                                            onPointerUp: _onPointerUp,
+                                            onPointerCancel: _onPointerCancel,
+                                            child: const SizedBox.expand(),
                                           ),
                                         ),
-
-                                      // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        top: 0,
-                                        height: 64.0,
-                                        child: Listener(
-                                          behavior: HitTestBehavior.translucent,
-                                          onPointerDown: _onPointerDown,
-                                          onPointerMove: _onPointerMove,
-                                          onPointerUp: _onPointerUp,
-                                          onPointerCancel: _onPointerCancel,
-                                          child: const SizedBox.expand(),
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

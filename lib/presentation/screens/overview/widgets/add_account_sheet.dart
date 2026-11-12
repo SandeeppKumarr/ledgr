@@ -151,22 +151,22 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    Text(
+                    const Text(
                       'New Account',
                       style: TextStyle(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
-                        color: AppColors.textPrimary,
+                        color: Colors.white,
                         fontFamily: 'PlusJakartaSans',
                       ),
                     ),
-                    SizedBox(height: 1),
-                    Text(
+                    const SizedBox(height: 1),
+                    const Text(
                       'Add a balance to your offline vault',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.textMuted,
+                        color: Color(0xFFC4CBDD),
                         fontFamily: 'PlusJakartaSans',
                       ),
                     ),
@@ -178,16 +178,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
+                      color: Colors.white.withOpacity(0.12),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.12),
+                        color: Colors.white.withOpacity(0.18),
                         width: 0.8,
                       ),
                     ),
                     child: const Icon(
                       Icons.close_rounded,
-                      color: AppColors.textSecondary,
+                      color: Colors.white,
                       size: 16,
                     ),
                   ),
@@ -203,7 +203,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
-              color: AppColors.textSecondary,
+              color: Color(0xFFA6AFCA),
             ),
           ),
           const SizedBox(height: 6),
@@ -277,10 +277,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.04),
+              color: Colors.white.withOpacity(0.06),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withOpacity(0.12),
                 width: 1.0,
               ),
             ),
@@ -293,7 +293,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: AppColors.textMuted,
+                    color: Color(0xFFA6AFCA),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -314,7 +314,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         controller: _balanceController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         style: const TextStyle(
-                          color: AppColors.textPrimary,
+                          color: Colors.white,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.8,
@@ -324,7 +324,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         decoration: InputDecoration(
                           hintText: '0.00',
                           hintStyle: TextStyle(
-                            color: Colors.white.withOpacity(0.20),
+                            color: Colors.white.withOpacity(0.28),
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                           ),
@@ -345,10 +345,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.04),
+              color: Colors.white.withOpacity(0.06),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withOpacity(0.12),
                 width: 1.0,
               ),
             ),
@@ -356,7 +356,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               children: [
                 Icon(
                   Icons.bookmark_outline_rounded,
-                  color: accentColor.withOpacity(0.7),
+                  color: accentColor.withOpacity(0.85),
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -364,7 +364,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   child: TextField(
                     controller: _nameController,
                     style: const TextStyle(
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -372,7 +372,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     decoration: InputDecoration(
                       hintText: 'Account Nickname (e.g. Chase Main)',
                       hintStyle: TextStyle(
-                        color: Colors.white.withOpacity(0.28),
+                        color: Colors.white.withOpacity(0.35),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
                       ),
@@ -394,17 +394,17 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             width: double.infinity,
             shape: const LiquidRoundedRectangle(borderRadius: 14.0),
             settings: LiquidGlassSettings(
-              glassColor: accentColor.withOpacity(0.38),
+              glassColor: accentColor.withOpacity(0.45),
               thickness: 24,
               blur: 2.0,
               chromaticAberration: 0.015,
               saturation: 1.8,
-              lightIntensity: 0.40,
-              ambientStrength: 0.35,
+              lightIntensity: 0.45,
+              ambientStrength: 0.40,
               shadowElevation: 8.0,
             ),
             quality: GlassQuality.premium,
-            useOwnLayer: true,
+            useOwnLayer: !widget.isEmbedded,
             child: Center(
               child: _isSubmitting
                   ? const SizedBox(
