@@ -99,17 +99,9 @@ class _MainShellState extends State<MainShell>
       reverseDuration: const Duration(milliseconds: 1050),
     );
 
-    _morphController.addListener(() {
-      if (_morphController.value <= 0.001 && _isNavbarMorphed && !_isDragging) {
-        setState(() {
-          _isNavbarMorphed = false;
-        });
-      }
-    });
-
     _morphController.addStatusListener((status) {
       if (status == AnimationStatus.dismissed ||
-          (_morphController.value <= 0.001 && status == AnimationStatus.completed)) {
+          (status == AnimationStatus.completed && _morphController.value <= 0.001)) {
         if (mounted) {
           setState(() {
             _isNavbarMorphed = false;

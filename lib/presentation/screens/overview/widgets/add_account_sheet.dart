@@ -202,7 +202,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             ),
           const SizedBox(height: 10),
 
-          // 1. Account Type (Liquid Glass Morphing Segmented Capsule)
+          // 1. Account Type (Navbar-style GlassTabBar with draggable pill & spring physics)
           Text(
             'ACCOUNT TYPE',
             style: TextStyle(
@@ -213,108 +213,69 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final selectedIndex = _accountTypes
+          SizedBox(
+            height: 52,
+            child: GlassTabBar.bottom(
+              selectedIndex: _accountTypes
                   .indexWhere((t) => t['type'] == _selectedType)
-                  .clamp(0, _accountTypes.length - 1);
-              final totalWidth = constraints.maxWidth;
-              final segmentWidth = (totalWidth - 6.0) / _accountTypes.length;
-
-              return Container(
-                height: 52,
-                padding: const EdgeInsets.all(3.0),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.12),
-                    width: 1.0,
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    // Fluid sliding indicator matching navbar frosted liquid glass
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      left: selectedIndex * segmentWidth,
-                      top: 0,
-                      bottom: 0,
-                      width: segmentWidth,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0x38FFFFFF),
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.28),
-                            width: 1.0,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.12),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // Segments row (icon on top, label below - matching navbar tabs)
-                    Row(
-                      children: List.generate(_accountTypes.length, (index) {
-                        final item = _accountTypes[index];
-                        final isSelected = index == selectedIndex;
-
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _selectedType = item['type'] as String);
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    item['icon'] as IconData,
-                                    size: 19,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : const Color(0xFF8E93A2),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    item['shortLabel'] as String,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? Colors.white
-                                          : const Color(0xFF8E93A2),
-                                      letterSpacing: -0.2,
-                                      fontFamily: 'PlusJakartaSans',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-              );
-            },
+                  .clamp(0, _accountTypes.length - 1),
+              onTabSelected: (index) {
+                HapticFeedback.selectionClick();
+                setState(() => _selectedType = _accountTypes[index]['type'] as String);
+              },
+              horizontalPadding: 0,
+              verticalPadding: 0,
+              barHeight: 52,
+              barBorderRadius: 16,
+              settings: const LiquidGlassSettings(
+                glassColor: Color(0x0AFFFFFF),
+                thickness: 24,
+                blur: 1.5,
+                chromaticAberration: 0.015,
+                saturation: 1.6,
+                lightIntensity: 0.15,
+                ambientStrength: 0.2,
+              ),
+              indicatorColor: const Color(0x38FFFFFF),
+              indicatorSettings: const LiquidGlassSettings(
+                glassColor: Color(0x40FFFFFF),
+                thickness: 24,
+                blur: 2.0,
+                chromaticAberration: 0.01,
+                lightIntensity: 0.40,
+                ambientStrength: 0.35,
+              ),
+              quality: GlassQuality.premium,
+              backgroundQuality: GlassQuality.premium,
+              springDescription: GlassSpring.snappy(
+                duration: const Duration(milliseconds: 550),
+              ),
+              selectedIconColor: Colors.white,
+              unselectedIconColor: const Color(0xFF8E93A2),
+              selectedLabelColor: Colors.white,
+              unselectedLabelColor: const Color(0xFF8E93A2),
+              labelFontSize: 9.5,
+              iconSize: 19.0,
+              iconLabelSpacing: 3.0,
+              selectedLabelStyle: const TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'PlusJakartaSans',
+                letterSpacing: -0.2,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'PlusJakartaSans',
+                letterSpacing: -0.2,
+              ),
+              tabs: _accountTypes.map((item) {
+                return GlassTab(
+                  icon: Icon(item['icon'] as IconData),
+                  label: item['shortLabel'] as String,
+                );
+              }).toList(),
+            ),
           ),
           const SizedBox(height: 10),
 
