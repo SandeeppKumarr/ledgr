@@ -95,8 +95,8 @@ class _MainShellState extends State<MainShell>
 
     _morphController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
-      reverseDuration: const Duration(milliseconds: 1150),
+      duration: const Duration(milliseconds: 1100),
+      reverseDuration: const Duration(milliseconds: 1050),
     );
 
     _morphAnimation = CurvedAnimation(
@@ -206,19 +206,17 @@ class _MainShellState extends State<MainShell>
     final desiredTopY = event.position.dy - _dragTouchOffsetFromTop;
     final newHeight = (cardBottomY - desiredTopY).clamp(64.0, targetHeight);
 
-    // AUTO-FINISH: If dragged sufficiently down (below 150px / ~32% remaining height):
-    // Smoothly finish the close animation at the same slow, luxurious speed as background tap
-    if (newHeight <= 150.0) {
+    // If dragged all the way down to the resting navbar height:
+    // Smoothly and slowly unmerge the droplets (Phase 1) over a dedicated 650ms timeline
+    if (newHeight <= 68.0) {
       _isDragging = false;
-      final hProgress = ((newHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
-      _morphController.value = 0.30 + (hProgress * 0.70);
+      _morphController.value = 0.42;
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
-      final remainingMs = (_morphController.value * 1150).round().clamp(600, 1150);
       _morphController.animateTo(
         0.0,
-        duration: Duration(milliseconds: remainingMs),
-        curve: Curves.linear,
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeInOutCubic,
       ).then((_) {
         if (mounted) {
           setState(() {
@@ -231,7 +229,7 @@ class _MainShellState extends State<MainShell>
     }
 
     final hProgress = ((newHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
-    _morphController.value = 0.30 + (hProgress * 0.70);
+    _morphController.value = 0.42 + (hProgress * 0.58);
     setState(() {
       _dragHeight = newHeight;
     });
@@ -254,7 +252,7 @@ class _MainShellState extends State<MainShell>
 
     setState(() => _isDragging = false);
 
-    _morphController.value = 0.30 + (hProgress * 0.70);
+    _morphController.value = 0.42 + (hProgress * 0.58);
 
     // If dragged downward by more than 40px or progress is below 70%:
     // Finish slowly and smoothly at the same pace as tapping the background
@@ -262,11 +260,11 @@ class _MainShellState extends State<MainShell>
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       final remainingMs =
-          (_morphController.value * 1150).round().clamp(600, 1150);
+          (_morphController.value * 1050).round().clamp(600, 1050);
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.linear,
+        curve: Curves.easeInOutCubic,
       ).then((_) {
         if (mounted) {
           setState(() {
@@ -277,11 +275,11 @@ class _MainShellState extends State<MainShell>
       });
     } else {
       final remainingMs =
-          ((1.0 - _morphController.value) * 600).round().clamp(250, 600);
+          ((1.0 - _morphController.value) * 450).round().clamp(220, 450);
       _morphController.animateTo(
         1.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.linear,
+        curve: Curves.easeOutCubic,
       );
     }
   }
@@ -658,8 +656,8 @@ class _MainShellState extends State<MainShell>
                       builder: (context, _) {
                         final progress = _isDragging
                             ? ((_dragHeight - 64.0) / (330.0 - 64.0)).clamp(0.0, 1.0)
-                            : ((_morphAnimation.value - 0.30) / 0.70).clamp(0.0, 1.0);
-                        final alpha = (progress * 0.45).clamp(0.0, 0.45);
+                            : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
+                        final alpha = (progress * 0.55).clamp(0.0, 0.55);
                         return Container(color: Colors.black.withOpacity(alpha));
                       },
                     ),
@@ -675,30 +673,30 @@ class _MainShellState extends State<MainShell>
                       const targetHeight = 330.0; // Fits full card with zero wasted space
 
                       final morph = _isDragging
-                          ? (0.30 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.70))
+                          ? (0.42 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.58))
                           : _morphAnimation.value;
 
                       if (morph <= 0.001) return const SizedBox.shrink();
 
-                      // Phase 1: 0.0 to 0.38 -> Droplets attract, stretch, bridge, and merge
-                      final phase1 = const Interval(0.0, 0.38, curve: Curves.easeInOutCubic).transform(morph);
+                      // Phase 1: 0.0 to 0.48 -> Droplets attract, stretch, bridge, and merge (SLOWER, MORE LIQUID!)
+                      final phase1 = const Interval(0.0, 0.48, curve: Curves.easeInOutCubic).transform(morph);
                       final currentRight = lerpDouble(90.0, 16.0, phase1)!;
                       final attraction = math.sin(phase1 * math.pi);
                       final fabRight = 16.0 + (attraction * 8.0);
                       final fabScaleX = 1.0 + (attraction * 0.16);
                       final fabScaleY = 1.0 - (attraction * 0.10);
                       final plusAngle = phase1 * 0.35;
-                      final plusOpacity = (1.0 - phase1 * 2.8).clamp(0.0, 1.0);
-                      final fabOpacity = (1.0 - (phase1 - 0.70) / 0.30).clamp(0.0, 1.0);
-                      final navIconsOpacity = (1.0 - (morph / 0.28)).clamp(0.0, 1.0);
-                      final dynamicBlend = const Interval(0.08, 0.50, curve: Curves.easeInOutCubic).transform(phase1) * 28.0;
+                      final plusOpacity = (1.0 - phase1 * 2.5).clamp(0.0, 1.0);
+                      final fabOpacity = (1.0 - (phase1 - 0.65) / 0.35).clamp(0.0, 1.0);
+                      final navIconsOpacity = (1.0 - (morph / 0.38)).clamp(0.0, 1.0);
+                      final dynamicBlend = const Interval(0.06, 0.60, curve: Curves.easeInOutCubic).transform(phase1) * 28.0;
 
-                      // Phase 2: 0.30 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
-                      final phase2 = ((morph - 0.30) / 0.70).clamp(0.0, 1.0);
-                      final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, phase2)!;
+                      // Phase 2: 0.42 to 1.0 -> Top border expanding upwards (FASTER, SNAPPY!)
+                      final phase2 = ((morph - 0.42) / 0.58).clamp(0.0, 1.0);
+                      final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, Curves.easeOutCubic.transform(phase2))!;
                       final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
                       // Fade in once card is tall enough to prevent overflow
-                      final contentProgress = ((morph - 0.48) / 0.52).clamp(0.0, 1.0);
+                      final contentProgress = ((phase2 - 0.10) / 0.90).clamp(0.0, 1.0);
 
                       return AdaptiveLiquidGlassLayer(
                         settings: const LiquidGlassSettings(
@@ -784,15 +782,18 @@ class _MainShellState extends State<MainShell>
                                             child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
                                           ),
 
-                                        // Card Content (strictly clipped and faded in once height permits)
+                                        // Card Content with deep obsidian glass surface (never dimmed by background scrim)
                                         if (contentProgress > 0.001 || _isDragging)
                                           Positioned.fill(
                                             child: Opacity(
                                               opacity: contentProgress,
-                                              child: AddAccountSheet(
-                                                vaultState: widget.vaultState,
-                                                onClose: _closeNavbarMorph,
-                                                isEmbedded: true,
+                                              child: Container(
+                                                color: const Color(0xE8101524),
+                                                child: AddAccountSheet(
+                                                  vaultState: widget.vaultState,
+                                                  onClose: _closeNavbarMorph,
+                                                  isEmbedded: true,
+                                                ),
                                               ),
                                             ),
                                           ),
