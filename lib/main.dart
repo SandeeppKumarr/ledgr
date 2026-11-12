@@ -586,142 +586,153 @@ class _MainShellState extends State<MainShell>
                   ),
                 ),
 
-                // Animated Choreography: True AdaptiveGlass Navbar expanding & morphing
-                AnimatedBuilder(
-                  animation: _morphAnimation,
-                  builder: (context, _) {
-                    final morph = _morphAnimation.value;
-                    if (morph <= 0.001) return const SizedBox.shrink();
+                // Animated Choreography: Droplet Coalescence & Expansion
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _morphAnimation,
+                    builder: (context, _) {
+                      final morph = _morphAnimation.value;
+                      if (morph <= 0.001) return const SizedBox.shrink();
 
-                    // Phase 1: 0.0 to 0.35 -> Horizontal expansion & '+' button dives DOWN out of screen
-                    final phase1 = const Interval(0.0, 0.35, curve: Curves.easeInOutCubic).transform(morph);
-                    final fabDownOffset = phase1 * 120.0;
-                    final fabOpacity = (1.0 - phase1 * 1.5).clamp(0.0, 1.0);
-                    final currentRight = lerpDouble(90.0, 16.0, phase1)!;
-                    final navIconsOpacity = (1.0 - (morph / 0.30)).clamp(0.0, 1.0);
+                      // Phase 1: 0.0 to 0.38 -> Droplets attract, stretch, bridge, and merge
+                      final phase1 = const Interval(0.0, 0.38, curve: Curves.easeInOutCubic).transform(morph);
+                      
+                      // Navbar expands horizontally to cover the FAB space
+                      final currentRight = lerpDouble(90.0, 16.0, phase1)!;
+                      
+                      // FAB droplet physics: surface tension pull and fluid stretch toward navbar
+                      final attraction = math.sin(phase1 * math.pi);
+                      final fabRight = 16.0 + (attraction * 8.0);
+                      final fabScaleX = 1.0 + (attraction * 0.16);
+                      final fabScaleY = 1.0 - (attraction * 0.10);
+                      
+                      // '+' icon inside FAB rotates smoothly and dissolves into the liquid
+                      final plusAngle = phase1 * 0.35;
+                      final plusOpacity = (1.0 - phase1 * 2.8).clamp(0.0, 1.0);
+                      
+                      // FAB droplet fades out cleanly as navbar fully engulfs it
+                      final fabOpacity = (1.0 - (phase1 - 0.70) / 0.30).clamp(0.0, 1.0);
+                      
+                      // Resting tabs and indicator fade out smoothly during Phase 1
+                      final navIconsOpacity = (1.0 - (morph / 0.28)).clamp(0.0, 1.0);
 
-                    // Phase 2: 0.25 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
-                    final phase2 = const Interval(0.25, 1.0, curve: Curves.easeInOutCubic).transform(morph);
-                    const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
-                    const targetHeight = 330.0; // Perfectly fits form with zero wasted space below button
-                    final currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
-                    final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
+                      // Phase 2: 0.28 to 1.0 -> Top border expanding upwards (BOTTOM BORDER NEVER MOVES!)
+                      final phase2 = const Interval(0.28, 1.0, curve: Curves.easeInOutCubic).transform(morph);
+                      const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
+                      const targetHeight = 330.0; // Perfectly fits form with zero wasted space below button
+                      final currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
+                      final currentRadius = lerpDouble(32.0, 24.0, phase2)!;
 
-                    // Phase 3: 0.35 to 1.0 -> Card content fades in
-                    final contentProgress = const Interval(0.35, 1.0, curve: Curves.easeInOutCubic).transform(morph);
+                      // Phase 3: 0.38 to 1.0 -> Card content fades in
+                      final contentProgress = const Interval(0.38, 1.0, curve: Curves.easeInOutCubic).transform(morph);
 
-                    return Stack(
-                      children: [
-                        // The Circular '+' FAB using authentic AdaptiveGlass diving down
-                        if (fabOpacity > 0.001)
-                          Positioned(
-                            right: 16.0,
-                            bottom: currentBottom - fabDownOffset,
-                            width: 64,
-                            height: 64,
-                            child: Opacity(
-                              opacity: fabOpacity,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.35 * fabOpacity),
-                                      blurRadius: 18,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: const AdaptiveGlass(
-                                  shape: LiquidOval(),
-                                  settings: LiquidGlassSettings(
-                                    glassColor: Color(0x0AFFFFFF),
-                                    thickness: 24,
-                                    blur: 1.5,
-                                    chromaticAberration: 0.015,
-                                    saturation: 1.6,
-                                    lightIntensity: 0.15,
-                                    ambientStrength: 0.2,
-                                  ),
-                                  quality: GlassQuality.premium,
-                                  useOwnLayer: true,
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.add_rounded,
-                                      color: Colors.white,
-                                      size: 28,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        // The Navbar expanding to the right, then top expanding upwards
-                        Positioned(
-                          left: 16.0,
-                          right: currentRight,
-                          bottom: currentBottom,
-                          height: currentHeight,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(currentRadius),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.40 * morph),
-                                  blurRadius: 24 * morph,
-                                  offset: Offset(0, 6 * morph),
-                                ),
-                              ],
-                            ),
-                            child: AdaptiveGlass(
-                              shape: LiquidRoundedRectangle(borderRadius: currentRadius),
-                              settings: const LiquidGlassSettings(
-                                glassColor: Color(0x0AFFFFFF),
-                                thickness: 24,
-                                blur: 1.5,
-                                chromaticAberration: 0.015,
-                                saturation: 1.6,
-                                lightIntensity: 0.15,
-                                ambientStrength: 0.2,
-                              ),
-                              quality: GlassQuality.premium,
-                              useOwnLayer: true,
-                              child: Stack(
-                                children: [
-                                  // 1. Resting navbar tabs with active indicator and labels (fades out as morph progresses)
-                                  if (navIconsOpacity > 0.001)
-                                    Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      top: 0,
-                                      height: 64.0,
-                                      child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
-                                    ),
-
-                                  // 2. Card Content (fades in as container expands upwards)
-                                  if (contentProgress > 0.001)
-                                    Positioned.fill(
-                                      child: Opacity(
-                                        opacity: contentProgress,
-                                        child: AddAccountSheet(
-                                          vaultState: widget.vaultState,
-                                          onClose: _closeNavbarMorph,
-                                          isEmbedded: true,
-                                          onDragStart: _onDragStart,
-                                          onDragUpdate: _onDragUpdate,
-                                          onDragEnd: _onDragEnd,
+                      return AdaptiveLiquidGlassLayer(
+                        settings: const LiquidGlassSettings(
+                          glassColor: Color(0x0AFFFFFF),
+                          thickness: 24,
+                          blur: 1.5,
+                          chromaticAberration: 0.015,
+                          saturation: 1.6,
+                          lightIntensity: 0.15,
+                          ambientStrength: 0.2,
+                        ),
+                        quality: GlassQuality.premium,
+                        blendAmount: 30.0, // Rich fluid metaball meniscus blending
+                        clipExpansion: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // 1. The '+' Circular FAB Droplet (Stretches, bridges, and merges)
+                            if (fabOpacity > 0.001)
+                              Positioned(
+                                right: fabRight,
+                                bottom: currentBottom,
+                                width: 64,
+                                height: 64,
+                                child: Opacity(
+                                  opacity: fabOpacity,
+                                  child: Transform.scale(
+                                    scaleX: fabScaleX,
+                                    scaleY: fabScaleY,
+                                    alignment: Alignment.center,
+                                    child: AdaptiveGlass.grouped(
+                                      shape: const LiquidOval(),
+                                      quality: GlassQuality.premium,
+                                      child: Center(
+                                        child: Opacity(
+                                          opacity: plusOpacity,
+                                          child: Transform.rotate(
+                                            angle: plusAngle,
+                                            child: const Icon(
+                                              Icons.add_rounded,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                ],
+                                  ),
+                                ),
+                              ),
+
+                            // 2. The Main Navbar Droplet (Expands rightward, merges with FAB, then expands upward into sheet)
+                            Positioned(
+                              left: 16.0,
+                              right: currentRight,
+                              bottom: currentBottom,
+                              height: currentHeight,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(currentRadius),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.40 * phase2),
+                                      blurRadius: 24 * phase2,
+                                      offset: Offset(0, 6 * phase2),
+                                    ),
+                                  ],
+                                ),
+                                child: AdaptiveGlass.grouped(
+                                  shape: LiquidRoundedRectangle(borderRadius: currentRadius),
+                                  quality: GlassQuality.premium,
+                                  child: Stack(
+                                    children: [
+                                      // Resting navbar tabs with active indicator and labels (fades out during Phase 1)
+                                      if (navIconsOpacity > 0.001)
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          top: 0,
+                                          height: 64.0,
+                                          child: _buildMorphNavbarTabs(currentTab, navIconsOpacity),
+                                        ),
+
+                                      // Card Content (fades in as container expands upwards)
+                                      if (contentProgress > 0.001)
+                                        Positioned.fill(
+                                          child: Opacity(
+                                            opacity: contentProgress,
+                                            child: AddAccountSheet(
+                                              vaultState: widget.vaultState,
+                                              onClose: _closeNavbarMorph,
+                                              isEmbedded: true,
+                                              onDragStart: _onDragStart,
+                                              onDragUpdate: _onDragUpdate,
+                                              onDragEnd: _onDragEnd,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ],
             ],
