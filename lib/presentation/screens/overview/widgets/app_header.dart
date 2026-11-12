@@ -58,7 +58,7 @@ class AppHeader extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       const Text(
-                        'VAULT ACTIVE',
+                        'ALL SECURE',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,

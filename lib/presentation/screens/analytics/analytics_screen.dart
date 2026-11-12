@@ -42,7 +42,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Text(
-                    'Financial Analytics',
+                    'Spending Insights',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,

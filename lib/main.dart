@@ -79,7 +79,7 @@ class _MainShellState extends State<MainShell> {
                   ),
                   SizedBox(height: 16),
                   Text(
-                    'Opening Rust Encrypted SQLite Vault...',
+                    'Loading your finances...',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,

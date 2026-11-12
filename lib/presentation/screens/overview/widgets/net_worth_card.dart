@@ -95,7 +95,7 @@ class NetWorthCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${CurrencyFormatter.formatCents(netGain, showSign: true)} net cash flow this period',
+              '${CurrencyFormatter.formatCents(netGain, showSign: true)} net savings this month',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -103,7 +103,7 @@ class NetWorthCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            // Inflow & Outflow dual pills
+            // Income & Expenses dual pills
             Row(
               children: [
                 Expanded(
@@ -132,7 +132,7 @@ class NetWorthCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             const Text(
-                              'Inflow',
+                              'Income',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -181,7 +181,7 @@ class NetWorthCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             const Text(
-                              'Outflow',
+                              'Expenses',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,

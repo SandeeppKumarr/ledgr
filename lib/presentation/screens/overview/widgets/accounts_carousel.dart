@@ -24,7 +24,7 @@ class AccountsCarousel extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'ACCOUNTS & VAULTS',
+                'ACCOUNTS',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -39,7 +39,7 @@ class AccountsCarousel extends StatelessWidget {
                     const Icon(Icons.add_rounded, size: 14, color: AppColors.cyan),
                     const SizedBox(width: 2),
                     Text(
-                      '${accounts.length} linked',
+                      '${accounts.length} Total',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

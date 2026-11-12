@@ -120,7 +120,7 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Log Transaction',
+                    'New Transaction',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -234,9 +234,9 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
                       ),
                       child: const Center(
                         child: Text(
-                          'Confirm & Commit to SQLite Vault',
+                          'Save Transaction',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF080C14),
                           ),

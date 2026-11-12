@@ -26,7 +26,7 @@ class CashflowTrendCard extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'CASH FLOW (6 MO)',
+                    'INCOME VS EXPENSES',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -38,9 +38,9 @@ class CashflowTrendCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildLegendPill('Inflow', AppColors.cyan),
+                    _buildLegendPill('Income', AppColors.cyan),
                     const SizedBox(width: 8),
-                    _buildLegendPill('Outflow', AppColors.coral),
+                    _buildLegendPill('Expenses', AppColors.coral),
                   ],
                 ),
               ],

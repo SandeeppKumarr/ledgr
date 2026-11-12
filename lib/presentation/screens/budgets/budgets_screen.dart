@@ -55,7 +55,7 @@ class BudgetsScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Budget & Pacing',
+                        'Monthly Budgets',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,

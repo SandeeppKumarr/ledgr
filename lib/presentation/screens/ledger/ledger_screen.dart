@@ -51,7 +51,7 @@ class LedgerScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'Transaction Ledger',
+                      'Transactions',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,

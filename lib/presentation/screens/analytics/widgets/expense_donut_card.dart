@@ -47,7 +47,7 @@ class ExpenseDonutCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'EXPENSE DISTRIBUTION',
+              'SPENDING BY CATEGORY',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -92,7 +92,7 @@ class ExpenseDonutCard extends StatelessWidget {
                           ),
                         ),
                         const Text(
-                          'Total Outflow',
+                          'Total Spent',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w500,

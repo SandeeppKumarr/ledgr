@@ -24,7 +24,7 @@ class QuickActionsRow extends StatelessWidget {
         children: [
           _buildQuickAction(
             icon: Icons.add_rounded,
-            label: 'Log Entry',
+            label: 'Add',
             color: AppColors.cyan,
             onTap: onLogEntry,
           ),

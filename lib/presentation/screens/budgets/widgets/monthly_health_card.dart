@@ -32,7 +32,7 @@ class MonthlyHealthCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'MONTHLY SPENDING HEALTH',
+                  'MONTHLY BUDGET',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -122,7 +122,7 @@ class MonthlyHealthCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${(progressPct * 100).toInt()}% consumed',
+                  '${(progressPct * 100).toInt()}% spent',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
