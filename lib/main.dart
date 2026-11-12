@@ -99,11 +99,7 @@ class _MainShellState extends State<MainShell>
       reverseDuration: const Duration(milliseconds: 1050),
     );
 
-    _morphAnimation = CurvedAnimation(
-      parent: _morphController,
-      curve: Curves.easeInOutCubic,
-      reverseCurve: Curves.easeInOutCubic,
-    );
+    _morphAnimation = _morphController;
 
     // Rotates '+' into '×' (45 degrees = 0.125 turns)
     _rotationAnimation = Tween<double>(begin: 0.0, end: 0.125).animate(
@@ -155,14 +151,22 @@ class _MainShellState extends State<MainShell>
     _dragHeight = 330.0;
     _dragStartY = 0.0;
     setState(() => _isNavbarMorphed = true);
-    _morphController.forward();
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 1100),
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   void _closeNavbarMorph() {
     HapticFeedback.lightImpact();
     FocusScope.of(context).unfocus();
     _isDragging = false;
-    _morphController.reverse().then((_) {
+    _morphController.animateTo(
+      0.0,
+      duration: const Duration(milliseconds: 1050),
+      curve: Curves.easeInOutCubic,
+    ).then((_) {
       if (mounted) {
         setState(() {
           _isNavbarMorphed = false;
@@ -185,8 +189,7 @@ class _MainShellState extends State<MainShell>
         : lerpDouble(
             64.0,
             targetHeight,
-            const Interval(0.28, 1.0, curve: Curves.easeInOutCubic)
-                .transform(_morphAnimation.value),
+            ((_morphController.value - 0.42) / 0.58).clamp(0.0, 1.0),
           )!;
     final currentTopY = cardBottomY - currentH;
 
@@ -254,13 +257,14 @@ class _MainShellState extends State<MainShell>
 
     _morphController.value = 0.42 + (hProgress * 0.58);
 
-    // If dragged downward by more than 40px or progress is below 70%:
-    // Finish slowly and smoothly at the same pace as tapping the background
-    if (hProgress < 0.70 || (currentY - _dragStartY) > 40.0) {
+    // Single clear 50% threshold (no overlapping 40px rule):
+    // If dragged below halfway (< 50% height) -> smoothly finish close animation
+    // If released in the top half (>= 50% height) -> smoothly return back to top
+    if (hProgress < 0.50) {
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       final remainingMs =
-          (_morphController.value * 1050).round().clamp(600, 1050);
+          (_morphController.value * 1050).round().clamp(500, 1050);
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
@@ -275,7 +279,7 @@ class _MainShellState extends State<MainShell>
       });
     } else {
       final remainingMs =
-          ((1.0 - _morphController.value) * 450).round().clamp(220, 450);
+          ((1.0 - _morphController.value) * 600).round().clamp(250, 600);
       _morphController.animateTo(
         1.0,
         duration: Duration(milliseconds: remainingMs),
