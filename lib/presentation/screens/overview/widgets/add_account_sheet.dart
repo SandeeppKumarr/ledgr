@@ -387,55 +387,55 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           ),
           const SizedBox(height: 12),
 
-          // 4. Action Button: Official Liquid Glass Button with Touch Physics
-          GlassButton.custom(
+          // 4. Action Button: Vibrant Accent Action Button
+          GestureDetector(
             onTap: _isSubmitting ? () {} : _submit,
-            height: 44,
-            width: double.infinity,
-            shape: const LiquidRoundedRectangle(borderRadius: 14.0),
-            settings: LiquidGlassSettings(
-              glassColor: accentColor.withOpacity(0.45),
-              thickness: 24,
-              blur: 2.0,
-              chromaticAberration: 0.015,
-              saturation: 1.8,
-              lightIntensity: 0.45,
-              ambientStrength: 0.40,
-              shadowElevation: 8.0,
-            ),
-            quality: GlassQuality.premium,
-            useOwnLayer: !widget.isEmbedded,
-            child: Center(
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.0,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.add_rounded,
-                          color: Colors.white,
-                          size: 17,
+            child: Container(
+              height: 44,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: accentColor,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withOpacity(0.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.0,
+                          color: Colors.black,
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Create ${selectedInfo['label']} Account',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'PlusJakartaSans',
-                            letterSpacing: -0.2,
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.add_rounded,
+                            color: Colors.black,
+                            size: 18,
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Create ${selectedInfo['label']} Account',
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'PlusJakartaSans',
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
             ),
           ),
         ],

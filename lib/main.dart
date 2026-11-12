@@ -741,14 +741,14 @@ class _MainShellState extends State<MainShell>
                       }
 
                       return AdaptiveLiquidGlassLayer(
-                        settings: LiquidGlassSettings(
-                          glassColor: Color.lerp(const Color(0x0AFFFFFF), const Color(0x22FFFFFF), phase2)!,
+                        settings: const LiquidGlassSettings(
+                          glassColor: Color(0x0AFFFFFF),
                           thickness: 24,
                           blur: 1.5,
                           chromaticAberration: 0.015,
                           saturation: 1.6,
-                          lightIntensity: lerpDouble(0.15, 0.45, phase2)!,
-                          ambientStrength: lerpDouble(0.20, 0.40, phase2)!,
+                          lightIntensity: 0.15,
+                          ambientStrength: 0.2,
                         ),
                         quality: GlassQuality.premium,
                         blendAmount: dynamicBlend, // Smooth dynamic blend from 0 to 28 (zero resting snap!)
@@ -799,16 +799,11 @@ class _MainShellState extends State<MainShell>
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(currentRadius),
-                                  color: Color.lerp(Colors.transparent, const Color(0x38192236), phase2)!,
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.18 * phase2),
-                                    width: 1.0,
-                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.50 * phase2),
-                                      blurRadius: 30 * phase2,
-                                      offset: Offset(0, 8 * phase2),
+                                      color: Colors.black.withOpacity(0.40 * phase2),
+                                      blurRadius: 24 * phase2,
+                                      offset: Offset(0, 6 * phase2),
                                     ),
                                   ],
                                 ),
