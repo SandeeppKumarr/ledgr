@@ -10,20 +10,12 @@ class AddAccountSheet extends StatefulWidget {
   final VaultState vaultState;
   final VoidCallback? onClose;
   final bool isEmbedded;
-  final GestureDragStartCallback? onDragStart;
-  final GestureDragUpdateCallback? onDragUpdate;
-  final GestureDragEndCallback? onDragEnd;
-  final VoidCallback? onDragCancel;
 
   const AddAccountSheet({
     super.key,
     required this.vaultState,
     this.onClose,
     this.isEmbedded = false,
-    this.onDragStart,
-    this.onDragUpdate,
-    this.onDragEnd,
-    this.onDragCancel,
   });
 
   @override
@@ -134,38 +126,25 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Drag Indicator with generous hit target
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onVerticalDragStart: widget.onDragStart,
-            onVerticalDragUpdate: widget.onDragUpdate,
-            onVerticalDragEnd: widget.onDragEnd,
-            onVerticalDragCancel: widget.onDragCancel,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.only(top: 4, bottom: 6),
-              child: Center(
-                child: Container(
-                  width: 40,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.35),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+          // Top Drag Indicator
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 4.5,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.35),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 2),
 
-          // Header Row with Title and Dismiss (Also responds to drag-down)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onVerticalDragStart: widget.onDragStart,
-            onVerticalDragUpdate: widget.onDragUpdate,
-            onVerticalDragEnd: widget.onDragEnd,
-            onVerticalDragCancel: widget.onDragCancel,
-            child: Row(
+          // Header Row with Title and Dismiss
+          Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -215,7 +194,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 ),
               ],
             ),
-          ),
           const SizedBox(height: 10),
 
           // 1. Account Type (Fluid Glass Pills)

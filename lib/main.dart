@@ -81,6 +81,7 @@ class _MainShellState extends State<MainShell>
   bool _isDragging = false;
   double _dragHeight = 330.0;
   double _dragTouchOffsetFromTop = 0.0;
+  double _dragStartY = 0.0;
 
   @override
   void initState() {
@@ -152,6 +153,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _dragHeight = 330.0;
+    _dragStartY = 0.0;
     setState(() => _isNavbarMorphed = true);
     _morphController.forward();
   }
@@ -170,14 +172,13 @@ class _MainShellState extends State<MainShell>
     });
   }
 
-  void _onDragStart(DragStartDetails details) {
-    final screenH = MediaQuery.of(context).size.height;
-    final cardBottomY = screenH - 20.0;
-    const targetHeight = 330.0;
-
+  void _onPointerDown(PointerDownEvent event) {
     if (_morphController.isAnimating) {
       _morphController.stop();
     }
+    final screenH = MediaQuery.of(context).size.height;
+    final cardBottomY = screenH - 20.0;
+    const targetHeight = 330.0;
 
     final currentH = _isDragging
         ? _dragHeight
@@ -189,40 +190,74 @@ class _MainShellState extends State<MainShell>
           )!;
     final currentTopY = cardBottomY - currentH;
 
-    _dragTouchOffsetFromTop = details.globalPosition.dy - currentTopY;
+    _dragTouchOffsetFromTop = event.position.dy - currentTopY;
+    _dragStartY = event.position.dy;
     _dragHeight = currentH;
     setState(() => _isDragging = true);
   }
 
-  void _onDragUpdate(DragUpdateDetails details) {
+  void _onPointerMove(PointerMoveEvent event) {
+    if (!_isDragging) return;
+
     final screenH = MediaQuery.of(context).size.height;
     final cardBottomY = screenH - 20.0;
     const targetHeight = 330.0;
 
-    // Card top strictly tracks the finger 1:1 with zero artificial acceleration
-    final desiredTopY = details.globalPosition.dy - _dragTouchOffsetFromTop;
+    final desiredTopY = event.position.dy - _dragTouchOffsetFromTop;
     final newHeight = (cardBottomY - desiredTopY).clamp(64.0, targetHeight);
 
+    // AUTO-FINISH: If dragged sufficiently down (below 150px / ~32% remaining height):
+    // Automatically transition to finish the close animation smoothly!
+    if (newHeight <= 150.0) {
+      _isDragging = false;
+      final progress = ((newHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
+      _morphController.value = progress;
+      HapticFeedback.lightImpact();
+      FocusScope.of(context).unfocus();
+      final remainingMs = (progress * 280).clamp(140.0, 280.0).toInt();
+      _morphController.animateTo(
+        0.0,
+        duration: Duration(milliseconds: remainingMs),
+        curve: Curves.easeOutCubic,
+      ).then((_) {
+        if (mounted) {
+          setState(() {
+            _isNavbarMorphed = false;
+            _isDragging = false;
+          });
+        }
+      });
+      return;
+    }
+
     setState(() {
-      _isDragging = true;
       _dragHeight = newHeight;
     });
   }
 
-  void _onDragEnd(DragEndDetails details) {
-    final velocityY = details.primaryVelocity ?? 0.0;
+  void _onPointerUp(PointerUpEvent event) {
+    if (!_isDragging) return;
+    _finishDrag(event.position.dy);
+  }
+
+  void _onPointerCancel(PointerCancelEvent event) {
+    if (!_isDragging) return;
+    _finishDrag(event.position.dy);
+  }
+
+  void _finishDrag(double currentY) {
     const targetHeight = 330.0;
     final progress =
         ((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
 
     setState(() => _isDragging = false);
 
-    // If dragged below 75% height or flicked downward with velocity:
-    if (progress < 0.75 || velocityY > 150) {
+    // If dragged downward by more than 40px or progress is below 70%:
+    if (progress < 0.70 || (currentY - _dragStartY) > 40.0) {
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       _morphController.value = progress;
-      final remainingMs = (progress * 380).clamp(160.0, 380.0).toInt();
+      final remainingMs = (progress * 350).clamp(160.0, 350.0).toInt();
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
@@ -238,17 +273,13 @@ class _MainShellState extends State<MainShell>
     } else {
       _morphController.value = progress;
       final remainingMs =
-          ((1.0 - progress) * 300).clamp(150.0, 300.0).toInt();
+          ((1.0 - progress) * 280).clamp(140.0, 280.0).toInt();
       _morphController.animateTo(
         1.0,
         duration: Duration(milliseconds: remainingMs),
         curve: Curves.easeOutCubic,
       );
     }
-  }
-
-  void _onDragCancel() {
-    _onDragEnd(DragEndDetails(primaryVelocity: 0.0));
   }
 
   Widget _buildMorphNavbarTabs(int selectedIndex, double opacity) {
@@ -613,40 +644,21 @@ class _MainShellState extends State<MainShell>
 
               // 5. Morphing Navbar & Plus Button (Liquid Droplet Merging & Upward Expansion)
               if (_isNavbarMorphed || _morphAnimation.value > 0.001 || _isDragging) ...[
-                // Translucent dim scrim (Dims ONLY the background ABOVE the card!)
+                // Translucent full-screen dim scrim (Uniform, deep ambient dimming behind entire card)
                 Positioned.fill(
-                  child: AnimatedBuilder(
-                    animation: _morphAnimation,
-                    builder: (context, _) {
-                      final screenH = MediaQuery.of(context).size.height;
-                      const currentBottom = 20.0;
-                      const targetHeight = 330.0;
-                      
-                      final double currentHeight;
-                      final double dimAlpha;
-                      if (_isDragging) {
-                        currentHeight = _dragHeight;
-                        final dragProgress = ((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
-                        dimAlpha = (dragProgress * 0.45).clamp(0.0, 0.45);
-                      } else {
-                        final morph = _morphAnimation.value;
-                        final phase2 = const Interval(0.28, 1.0, curve: Curves.easeInOutCubic).transform(morph);
-                        currentHeight = lerpDouble(64.0, targetHeight, phase2)!;
-                        dimAlpha = (morph * 0.45).clamp(0.0, 0.45);
-                      }
-                      final cardTopY = screenH - currentBottom - currentHeight;
-
-                      return GestureDetector(
-                        onTap: _closeNavbarMorph,
-                        behavior: HitTestBehavior.opaque,
-                        child: CustomPaint(
-                          painter: _ScrimPainter(
-                            cardTopY: cardTopY,
-                            opacity: dimAlpha,
-                          ),
-                        ),
-                      );
-                    },
+                  child: GestureDetector(
+                    onTap: _closeNavbarMorph,
+                    behavior: HitTestBehavior.opaque,
+                    child: AnimatedBuilder(
+                      animation: _morphAnimation,
+                      builder: (context, _) {
+                        final progress = _isDragging
+                            ? ((_dragHeight - 64.0) / (330.0 - 64.0)).clamp(0.0, 1.0)
+                            : _morphAnimation.value;
+                        final alpha = (progress * 0.50).clamp(0.0, 0.50);
+                        return Container(color: Colors.black.withOpacity(alpha));
+                      },
+                    ),
                   ),
                 ),
 
@@ -698,7 +710,7 @@ class _MainShellState extends State<MainShell>
                         }
 
                         navIconsOpacity = (1.0 - (dragProgress / 0.20)).clamp(0.0, 1.0);
-                        contentProgress = ((dragProgress - 0.15) / 0.85).clamp(0.0, 1.0);
+                        contentProgress = ((dragProgress - 0.12) / 0.88).clamp(0.0, 1.0);
                       } else {
                         final morph = _morphAnimation.value;
                         if (morph <= 0.001) return const SizedBox.shrink();
@@ -813,26 +825,22 @@ class _MainShellState extends State<MainShell>
                                               vaultState: widget.vaultState,
                                               onClose: _closeNavbarMorph,
                                               isEmbedded: true,
-                                              onDragStart: _onDragStart,
-                                              onDragUpdate: _onDragUpdate,
-                                              onDragEnd: _onDragEnd,
-                                              onDragCancel: _onDragCancel,
                                             ),
                                           ),
                                         ),
 
-                                      // Dedicated top handle drag overlay (guaranteed capture even at low opacity)
+                                      // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
                                       Positioned(
                                         left: 0,
                                         right: 0,
                                         top: 0,
-                                        height: 48.0,
-                                        child: GestureDetector(
+                                        height: 64.0,
+                                        child: Listener(
                                           behavior: HitTestBehavior.translucent,
-                                          onVerticalDragStart: _onDragStart,
-                                          onVerticalDragUpdate: _onDragUpdate,
-                                          onVerticalDragEnd: _onDragEnd,
-                                          onVerticalDragCancel: _onDragCancel,
+                                          onPointerDown: _onPointerDown,
+                                          onPointerMove: _onPointerMove,
+                                          onPointerUp: _onPointerUp,
+                                          onPointerCancel: _onPointerCancel,
                                           child: const SizedBox.expand(),
                                         ),
                                       ),
@@ -909,33 +917,5 @@ class _MainShellState extends State<MainShell>
         );
       },
     );
-  }
-}
-
-/// Custom scrim painter that dims strictly the background ABOVE the active card,
-/// leaving the focused card in crystal-clear, undimmed 100% brightness.
-class _ScrimPainter extends CustomPainter {
-  final double cardTopY;
-  final double opacity;
-
-  const _ScrimPainter({
-    required this.cardTopY,
-    required this.opacity,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (opacity <= 0.001 || cardTopY <= 0) return;
-
-    final paint = Paint()
-      ..color = Colors.black.withOpacity(opacity.clamp(0.0, 0.45));
-
-    // Dulls strictly the background region above the top of the card
-    canvas.drawRect(Rect.fromLTRB(0, 0, size.width, cardTopY), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScrimPainter oldDelegate) {
-    return oldDelegate.cardTopY != cardTopY || oldDelegate.opacity != opacity;
   }
 }
