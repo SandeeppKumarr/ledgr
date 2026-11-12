@@ -99,6 +99,17 @@ class _MainShellState extends State<MainShell>
       reverseDuration: const Duration(milliseconds: 1050),
     );
 
+    _morphController.addStatusListener((status) {
+      if (status == AnimationStatus.dismissed) {
+        if (mounted) {
+          setState(() {
+            _isNavbarMorphed = false;
+            _isDragging = false;
+          });
+        }
+      }
+    });
+
     _morphAnimation = _morphController;
 
     // Rotates '+' into '×' (45 degrees = 0.125 turns)
@@ -166,14 +177,7 @@ class _MainShellState extends State<MainShell>
       0.0,
       duration: const Duration(milliseconds: 1050),
       curve: Curves.easeInOutCubic,
-    ).then((_) {
-      if (mounted) {
-        setState(() {
-          _isNavbarMorphed = false;
-          _isDragging = false;
-        });
-      }
-    });
+    ).orCancel.catchError((_) {});
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -220,14 +224,7 @@ class _MainShellState extends State<MainShell>
         0.0,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
-      ).then((_) {
-        if (mounted) {
-          setState(() {
-            _isNavbarMorphed = false;
-            _isDragging = false;
-          });
-        }
-      });
+      ).orCancel.catchError((_) {});
       return;
     }
 
@@ -269,14 +266,7 @@ class _MainShellState extends State<MainShell>
         0.0,
         duration: Duration(milliseconds: remainingMs),
         curve: Curves.easeInOutCubic,
-      ).then((_) {
-        if (mounted) {
-          setState(() {
-            _isNavbarMorphed = false;
-            _isDragging = false;
-          });
-        }
-      });
+      ).orCancel.catchError((_) {});
     } else {
       final remainingMs =
           ((1.0 - _morphController.value) * 600).round().clamp(250, 600);
@@ -284,7 +274,7 @@ class _MainShellState extends State<MainShell>
         1.0,
         duration: Duration(milliseconds: remainingMs),
         curve: Curves.easeOutCubic,
-      );
+      ).orCancel.catchError((_) {});
     }
   }
 
@@ -650,20 +640,23 @@ class _MainShellState extends State<MainShell>
 
               // 5. Morphing Navbar & Plus Button (Liquid Droplet Merging & Upward Expansion)
               if (_isNavbarMorphed || _morphAnimation.value > 0.001 || _isDragging) ...[
-                // Translucent full-screen dim scrim (Uniform, deep ambient dimming behind entire card)
+                // Translucent full-screen dim scrim
                 Positioned.fill(
-                  child: GestureDetector(
-                    onTap: _closeNavbarMorph,
-                    behavior: HitTestBehavior.opaque,
-                    child: AnimatedBuilder(
-                      animation: _morphAnimation,
-                      builder: (context, _) {
-                        final progress = _isDragging
-                            ? ((_dragHeight - 64.0) / (330.0 - 64.0)).clamp(0.0, 1.0)
-                            : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
-                        final alpha = (progress * 0.55).clamp(0.0, 0.55);
-                        return Container(color: Colors.black.withOpacity(alpha));
-                      },
+                  child: IgnorePointer(
+                    ignoring: _morphController.value <= 0.001,
+                    child: GestureDetector(
+                      onTap: _closeNavbarMorph,
+                      behavior: HitTestBehavior.opaque,
+                      child: AnimatedBuilder(
+                        animation: _morphAnimation,
+                        builder: (context, _) {
+                          final progress = _isDragging
+                              ? ((_dragHeight - 64.0) / (330.0 - 64.0)).clamp(0.0, 1.0)
+                              : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
+                          final alpha = (progress * 0.55).clamp(0.0, 0.55);
+                          return Container(color: Colors.black.withOpacity(alpha));
+                        },
+                      ),
                     ),
                   ),
                 ),

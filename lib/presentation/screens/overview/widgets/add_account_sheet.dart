@@ -33,30 +33,35 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     {
       'type': 'BANK',
       'label': 'Checking',
+      'shortLabel': 'Checking',
       'icon': Icons.account_balance_rounded,
       'color': AppColors.cyan,
     },
     {
       'type': 'HIGH_YIELD',
       'label': 'Savings',
+      'shortLabel': 'Savings',
       'icon': Icons.savings_rounded,
       'color': AppColors.emerald,
     },
     {
       'type': 'CREDIT',
       'label': 'Credit Card',
+      'shortLabel': 'Credit',
       'icon': Icons.credit_card_rounded,
       'color': AppColors.coral,
     },
     {
       'type': 'CASH',
       'label': 'Cash Wallet',
+      'shortLabel': 'Cash',
       'icon': Icons.account_balance_wallet_rounded,
       'color': AppColors.amber,
     },
     {
       'type': 'INVESTMENT',
       'label': 'Investment',
+      'shortLabel': 'Invest',
       'icon': Icons.trending_up_rounded,
       'color': AppColors.purple,
     },
@@ -197,7 +202,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             ),
           const SizedBox(height: 10),
 
-          // 1. Account Type (Fluid Glass Pills)
+          // 1. Account Type (Liquid Glass Morphing Segmented Capsule)
           Text(
             'ACCOUNT TYPE',
             style: TextStyle(
@@ -208,69 +213,110 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: _accountTypes.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final item = _accountTypes[index];
-                final isSelected = item['type'] == _selectedType;
-                final itemColor = item['color'] as Color;
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final selectedIndex = _accountTypes
+                  .indexWhere((t) => t['type'] == _selectedType)
+                  .clamp(0, _accountTypes.length - 1);
+              final activeColor = _accountTypes[selectedIndex]['color'] as Color;
+              final totalWidth = constraints.maxWidth;
+              final segmentWidth = (totalWidth - 6.0) / _accountTypes.length;
 
-                return GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    setState(() => _selectedType = item['type'] as String);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? itemColor.withOpacity(0.28)
-                          : Colors.white.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? itemColor
-                            : Colors.white.withOpacity(0.22),
-                        width: isSelected ? 1.5 : 1.0,
-                      ),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: itemColor.withOpacity(0.40),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          item['icon'] as IconData,
-                          size: 14,
-                          color: isSelected ? itemColor : Colors.white.withOpacity(0.85),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                            color: isSelected ? Colors.white : Colors.white.withOpacity(0.92),
-                          ),
-                        ),
-                      ],
-                    ),
+              return Container(
+                height: 38,
+                padding: const EdgeInsets.all(3.0),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.12),
+                    width: 1.0,
                   ),
-                );
-              },
-            ),
+                ),
+                child: Stack(
+                  children: [
+                    // Fluid sliding liquid glass capsule indicator
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      left: selectedIndex * segmentWidth,
+                      top: 0,
+                      bottom: 0,
+                      width: segmentWidth,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: activeColor.withOpacity(0.24),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: activeColor.withOpacity(0.90),
+                            width: 1.4,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeColor.withOpacity(0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Segments row
+                    Row(
+                      children: List.generate(_accountTypes.length, (index) {
+                        final item = _accountTypes[index];
+                        final isSelected = index == selectedIndex;
+                        final itemColor = item['color'] as Color;
+
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedType = item['type'] as String);
+                            },
+                            behavior: HitTestBehavior.opaque,
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    item['icon'] as IconData,
+                                    size: 13,
+                                    color: isSelected
+                                        ? itemColor
+                                        : Colors.white.withOpacity(0.65),
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Flexible(
+                                    child: Text(
+                                      item['shortLabel'] as String,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : Colors.white.withOpacity(0.70),
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: 10),
 
