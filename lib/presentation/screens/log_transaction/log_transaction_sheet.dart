@@ -9,10 +9,12 @@ import 'widgets/transaction_type_selector.dart';
 
 class LogTransactionSheet extends StatefulWidget {
   final VaultState vaultState;
+  final String initialType;
 
   const LogTransactionSheet({
     super.key,
     required this.vaultState,
+    this.initialType = 'EXPENSE',
   });
 
   @override
@@ -20,7 +22,7 @@ class LogTransactionSheet extends StatefulWidget {
 }
 
 class _LogTransactionSheetState extends State<LogTransactionSheet> {
-  String _txType = 'EXPENSE';
+  late String _txType;
   String _amountString = '0.00';
   String _selectedCategory = 'Dining';
   String _selectedAccountId = '';
@@ -30,6 +32,7 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
   @override
   void initState() {
     super.initState();
+    _txType = widget.initialType;
     final accounts = widget.vaultState.summary?.accounts ?? [];
     if (accounts.isNotEmpty) {
       _selectedAccountId = accounts.first.id;

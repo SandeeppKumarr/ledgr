@@ -53,12 +53,15 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  void _openLogSheet() {
+  void _openLogSheet([String initialType = 'EXPENSE']) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => LogTransactionSheet(vaultState: widget.vaultState),
+      builder: (_) => LogTransactionSheet(
+        vaultState: widget.vaultState,
+        initialType: initialType,
+      ),
     );
   }
 
@@ -103,29 +106,26 @@ class _MainShellState extends State<MainShell> {
                 children: [
                   OverviewScreen(
                     vaultState: widget.vaultState,
-                    onLogEntryPressed: _openLogSheet,
+                    onLogEntryPressed: () => _openLogSheet('EXPENSE'),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
                   ),
                   LedgerScreen(
                     vaultState: widget.vaultState,
-                    onLogEntryPressed: _openLogSheet,
-                  ),
-                  BudgetsScreen(
-                    vaultState: widget.vaultState,
+                    onLogEntryPressed: () => _openLogSheet('EXPENSE'),
                   ),
                   AnalyticsScreen(
                     vaultState: widget.vaultState,
                   ),
+                  BudgetsScreen(
+                    vaultState: widget.vaultState,
+                  ),
                 ],
               ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
+              Positioned.fill(
                 child: LiquidBottomBar(
                   currentIndex: currentTab,
                   onTabSelected: (index) => widget.vaultState.switchTab(index),
-                  onLogPressed: _openLogSheet,
+                  onActionSelected: (type) => _openLogSheet(type),
                 ),
               ),
             ],

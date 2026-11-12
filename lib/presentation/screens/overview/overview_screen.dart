@@ -51,8 +51,8 @@ class OverviewScreen extends StatelessWidget {
                 child: QuickActionsRow(
                   onLogEntry: onLogEntryPressed,
                   onTransfer: onLogEntryPressed,
-                  onBudgets: () => onNavigateTab(2),
-                  onAnalytics: () => onNavigateTab(3),
+                  onAnalytics: () => onNavigateTab(2),
+                  onBudgets: () => onNavigateTab(3),
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 28)),
