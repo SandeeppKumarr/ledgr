@@ -801,7 +801,11 @@ class _MainShellState extends State<MainShell>
 
                                         // Card Content (strictly clipped and faded in once height permits)
                                         if (contentProgress > 0.001 || _isDragging)
-                                          Positioned.fill(
+                                          Positioned(
+                                            top: 0,
+                                            left: 0,
+                                            right: 0,
+                                            height: targetHeight,
                                             child: Opacity(
                                               opacity: contentProgress,
                                               child: GlassIsolationScope(

@@ -126,7 +126,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     final accentColor = selectedInfo['color'] as Color;
 
     final content = SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: widget.isEmbedded
+          ? const NeverScrollableScrollPhysics()
+          : const BouncingScrollPhysics(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
