@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  // Ultra-dark Obsidian Surfaces
+  static const Color background = Color(0xFF090B10);
+  static const Color surface = Color(0xFF10131C);
+  static const Color surfaceElevated = Color(0xFF161B28);
+  
+  // Signature Liquid Neon Accents
+  static const Color cyan = Color(0xFF00F2FE);
+  static const Color cyanDark = Color(0xFF4FACFE);
+  static const Color emerald = Color(0xFF00F5A0);
+  static const Color emeraldDark = Color(0xFF00D26A);
+  static const Color purple = Color(0xFFA18CD1);
+  static const Color purpleDeep = Color(0xFF7000FF);
+  static const Color coral = Color(0xFFFF5277);
+  static const Color amber = Color(0xFFFFB800);
+  
+  // Glassmorphic Overlays
+  static final Color glassBackground = const Color(0xFF161A26).withOpacity(0.65);
+  static final Color glassCard = const Color(0xFF171B26).withOpacity(0.55);
+  static final Color glassBorder = Colors.white.withOpacity(0.12);
+  static final Color glassBorderLight = Colors.white.withOpacity(0.22);
+  
+  // Typography
+  static const Color textPrimary = Color(0xFFF1F5FD);
+  static const Color textSecondary = Color(0xFF8E9BB5);
+  static const Color textMuted = Color(0xFF5B667D);
+}

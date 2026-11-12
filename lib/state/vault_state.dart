@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import '../data/repositories/vault_repository.dart';
+import '../src/rust/api/expense.dart';
+
+class VaultState extends ChangeNotifier {
+  final VaultRepository _repository = VaultRepository.instance;
+
+  bool _isLoading = true;
+  FinancialSummary? _summary;
+  int _currentTabIndex = 0;
+  String _searchQuery = '';
+  String _selectedFilter = 'All';
+
+  bool get isLoading => _isLoading;
+  FinancialSummary? get summary => _summary;
+  int get currentTabIndex => _currentTabIndex;
+  String get searchQuery => _searchQuery;
+  String get selectedFilter => _selectedFilter;
+
+  Future<void> initialize() async {
+    _isLoading = true;
+    notifyListeners();
+
+    await _repository.init();
+    await refresh();
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> refresh() async {
+    _summary = await _repository.fetchSummary();
+    notifyListeners();
+  }
+
+  void switchTab(int index) {
+    if (_currentTabIndex != index) {
+      _currentTabIndex = index;
+      notifyListeners();
+    }
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void setFilter(String filter) {
+    _selectedFilter = filter;
+    notifyListeners();
+  }
+
+  Future<bool> createTransaction({
+    required String accountId,
+    required String txType,
+    required int amountCents,
+    required String category,
+    required String payee,
+    required String notes,
+  }) async {
+    final success = await _repository.insertTransaction(
+      accountId: accountId,
+      txType: txType,
+      amountCents: amountCents,
+      category: category,
+      payee: payee,
+      notes: notes,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> deleteTx(String id) async {
+    final success = await _repository.removeTransaction(id);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> createAccount({
+    required String name,
+    required String accountType,
+    required int balanceCents,
+    required String currency,
+    required String subtitle,
+  }) async {
+    final success = await _repository.insertAccount(
+      name: name,
+      accountType: accountType,
+      balanceCents: balanceCents,
+      currency: currency,
+      subtitle: subtitle,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> removeAccount(String id) async {
+    final success = await _repository.removeAccount(id);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> updateBudget({
+    required String category,
+    required int limitCents,
+    String period = 'MONTHLY',
+  }) async {
+    final success = await _repository.saveBudget(
+      category: category,
+      limitCents: limitCents,
+      period: period,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> removeBudget(String id) async {
+    final success = await _repository.removeBudget(id);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+}
