@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/repositories/vault_repository.dart';
-import '../src/rust/api/expense.dart';
+import '../domain/models/models.dart';
 
 class VaultState extends ChangeNotifier {
   final VaultRepository _repository = VaultRepository.instance;

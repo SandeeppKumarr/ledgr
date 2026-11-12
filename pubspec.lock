@@ -25,14 +25,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
-  build_cli_annotations:
-    dependency: transitive
-    description:
-      name: build_cli_annotations
-      sha256: e563c2e01de8974566a1998410d3f6f03521788160a02503b0b1f1a46c7b3d95
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.1"
   characters:
     dependency: transitive
     description:
@@ -147,14 +139,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_rust_bridge:
-    dependency: "direct main"
-    description:
-      name: flutter_rust_bridge
-      sha256: "3292ad6085552987b8b3b9a7e5805567f4013372d302736b702801acb001ee00"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.7.1"
   flutter_shaders:
     dependency: transitive
     description:
@@ -272,6 +256,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.14"
+  liquid_glass_widgets:
+    dependency: "direct main"
+    description:
+      name: liquid_glass_widgets
+      sha256: bd6c27d70dff598920cb96b03018a044fe75306ee1c23bd0f480a98bac673edd
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.17.2"
   listen:
     dependency: transitive
     description:
@@ -432,13 +424,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  rust_lib_expense_app:
-    dependency: "direct main"
-    description:
-      path: rust_builder
-      relative: true
-    source: path
-    version: "0.0.1"
   sky_engine:
     dependency: transitive
     description: flutter

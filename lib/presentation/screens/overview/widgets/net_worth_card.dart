@@ -24,8 +24,8 @@ class NetWorthCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassCard(
-        padding: const EdgeInsets.all(22),
-        borderRadius: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        borderRadius: 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -36,14 +36,14 @@ class NetWorthCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.auto_awesome,
-                      size: 14,
+                      size: 13,
                       color: AppColors.cyan.withOpacity(0.8),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     const Text(
                       'NET WORTH',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
                         color: AppColors.textSecondary,
@@ -52,10 +52,10 @@ class NetWorthCard extends StatelessWidget {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: (netGain >= 0 ? AppColors.emerald : AppColors.coral).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: (netGain >= 0 ? AppColors.emerald : AppColors.coral).withOpacity(0.3),
                       width: 0.8,
@@ -66,14 +66,14 @@ class NetWorthCard extends StatelessWidget {
                     children: [
                       Icon(
                         netGain >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                        size: 12,
+                        size: 11,
                         color: netGain >= 0 ? AppColors.emerald : AppColors.coral,
                       ),
                       const SizedBox(width: 3),
                       Text(
                         '$savingsRatePct% saved',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: netGain >= 0 ? AppColors.emerald : AppColors.coral,
                         ),
@@ -83,35 +83,35 @@ class NetWorthCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               CurrencyFormatter.formatCents(totalNetBalanceCents),
               style: const TextStyle(
-                fontSize: 38,
+                fontSize: 30,
                 fontWeight: FontWeight.w800,
-                letterSpacing: -1.2,
+                letterSpacing: -1.0,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             Text(
               '${CurrencyFormatter.formatCents(netGain, showSign: true)} net savings this month',
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textMuted,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             // Income & Expenses dual pills
             Row(
               children: [
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.04),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: Colors.white.withOpacity(0.08),
                         width: 1,
@@ -130,22 +130,22 @@ class NetWorthCard extends StatelessWidget {
                                 color: AppColors.emerald,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 5),
                             const Text(
                               'Income',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
                           CurrencyFormatter.formatCents(monthlyIncomeCents),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
@@ -154,13 +154,13 @@ class NetWorthCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.04),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: Colors.white.withOpacity(0.08),
                         width: 1,
@@ -179,22 +179,22 @@ class NetWorthCard extends StatelessWidget {
                                 color: AppColors.coral,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 5),
                             const Text(
                               'Expenses',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
                           CurrencyFormatter.formatCents(monthlyExpensesCents),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),

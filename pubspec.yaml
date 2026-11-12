@@ -11,15 +11,13 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^2.0.0
-  rust_lib_expense_app:
-    path: rust_builder
-  flutter_rust_bridge: 2.7.1
   google_fonts: ^9.0.0
   fl_chart: ^1.3.1
   flutter_animate: ^4.5.2
   intl: ^0.20.3
   path_provider: ^2.1.6
   liquid_glass_bottom_nav: ^0.0.14
+  liquid_glass_widgets: ^1.17.2
 
 dev_dependencies:
   flutter_test:

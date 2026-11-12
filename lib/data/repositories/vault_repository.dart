@@ -1,35 +1,261 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import '../../src/rust/api/expense.dart';
-import '../../src/rust/frb_generated.dart';
+import '../../domain/models/models.dart';
 
 class VaultRepository {
   static final VaultRepository instance = VaultRepository._();
   VaultRepository._();
 
   bool _initialized = false;
+  File? _dataFile;
+
+  final List<Account> _accounts = [];
+  final List<Transaction> _transactions = [];
+  final List<Budget> _budgets = [];
 
   Future<void> init() async {
     if (_initialized) return;
     try {
-      await RustLib.init();
       final docsDir = await getApplicationDocumentsDirectory();
-      final dbPath = '${docsDir.path}${Platform.pathSeparator}ledgr_vault.db';
-      await initVault(dbPath: dbPath);
+      _dataFile = File('${docsDir.path}${Platform.pathSeparator}ledgr_vault.json');
+
+      if (await _dataFile!.exists()) {
+        final content = await _dataFile!.readAsString();
+        if (content.isNotEmpty) {
+          final data = jsonDecode(content) as Map<String, dynamic>;
+          _accounts.clear();
+          _transactions.clear();
+          _budgets.clear();
+
+          if (data['accounts'] is List) {
+            for (final a in data['accounts']) {
+              _accounts.add(Account.fromJson(a as Map<String, dynamic>));
+            }
+          }
+          if (data['transactions'] is List) {
+            for (final t in data['transactions']) {
+              _transactions.add(Transaction.fromJson(t as Map<String, dynamic>));
+            }
+          }
+          if (data['budgets'] is List) {
+            for (final b in data['budgets']) {
+              _budgets.add(Budget.fromJson(b as Map<String, dynamic>));
+            }
+          }
+        }
+      }
+
+      // If empty, seed initial starter data matching original
+      if (_accounts.isEmpty) {
+        _seedStarterData();
+        await _persist();
+      }
+
       _initialized = true;
     } catch (e) {
-      debugPrint('VaultRepository init error: $e');
+      debugPrint('VaultRepository pure Dart init error: $e');
+      if (_accounts.isEmpty) {
+        _seedStarterData();
+      }
+      _initialized = true;
+    }
+  }
+
+  void _seedStarterData() {
+    _accounts.addAll([
+      const Account(
+        id: 'acc_1',
+        name: 'Chase Checking',
+        accountType: 'BANK',
+        balanceCents: 2415000,
+        currency: 'USD',
+        subtitle: '',
+      ),
+      const Account(
+        id: 'acc_2',
+        name: 'Apple Card',
+        accountType: 'CREDIT',
+        balanceCents: 342050,
+        currency: 'USD',
+        subtitle: '',
+      ),
+      const Account(
+        id: 'acc_3',
+        name: 'Fidelity HYSA',
+        accountType: 'HIGH_YIELD',
+        balanceCents: 1872000,
+        currency: 'USD',
+        subtitle: '',
+      ),
+      const Account(
+        id: 'acc_4',
+        name: 'Cash Wallet',
+        accountType: 'CASH',
+        balanceCents: 200000,
+        currency: 'USD',
+        subtitle: '',
+      ),
+    ]);
+
+    _budgets.addAll([
+      const Budget(id: 'b_1', category: 'Housing', limitCents: 185000, spentCents: 0, period: 'MONTHLY'),
+      const Budget(id: 'b_2', category: 'Dining', limitCents: 80000, spentCents: 0, period: 'MONTHLY'),
+      const Budget(id: 'b_3', category: 'Groceries', limitCents: 60000, spentCents: 0, period: 'MONTHLY'),
+      const Budget(id: 'b_4', category: 'Tech', limitCents: 50000, spentCents: 0, period: 'MONTHLY'),
+      const Budget(id: 'b_5', category: 'Entertainment', limitCents: 25000, spentCents: 0, period: 'MONTHLY'),
+    ]);
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    _transactions.addAll([
+      Transaction(
+        id: 'tx_1',
+        accountId: 'acc_1',
+        txType: 'INCOME',
+        amountCents: 845000,
+        category: 'Salary',
+        payee: 'Acme Tech Corp',
+        notes: 'Bi-weekly payroll',
+        timestampMs: now - 86400000 * 2,
+      ),
+      Transaction(
+        id: 'tx_2',
+        accountId: 'acc_1',
+        txType: 'EXPENSE',
+        amountCents: 185000,
+        category: 'Housing',
+        payee: 'Equinox Tower Rent',
+        notes: 'Monthly apartment lease',
+        timestampMs: now - 86400000 * 3,
+      ),
+      Transaction(
+        id: 'tx_3',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 32540,
+        category: 'Dining',
+        payee: 'Nobu Downtown',
+        notes: 'Dinner with team',
+        timestampMs: now - 86400000 * 1,
+      ),
+      Transaction(
+        id: 'tx_4',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 14580,
+        category: 'Groceries',
+        payee: 'Whole Foods Market',
+        notes: 'Weekly organic groceries',
+        timestampMs: now - 3600000 * 5,
+      ),
+      Transaction(
+        id: 'tx_5',
+        accountId: 'acc_1',
+        txType: 'EXPENSE',
+        amountCents: 29900,
+        category: 'Tech',
+        payee: 'Apple Store',
+        notes: 'USB-C Studio Cable & MagSafe',
+        timestampMs: now - 3600000 * 2,
+      ),
+    ]);
+  }
+
+  Future<void> _persist() async {
+    try {
+      if (_dataFile != null) {
+        final data = {
+          'accounts': _accounts.map((a) => a.toJson()).toList(),
+          'transactions': _transactions.map((t) => t.toJson()).toList(),
+          'budgets': _budgets.map((b) => b.toJson()).toList(),
+        };
+        await _dataFile!.writeAsString(jsonEncode(data), flush: true);
+      }
+    } catch (e) {
+      debugPrint('VaultRepository persist error: $e');
     }
   }
 
   Future<FinancialSummary?> fetchSummary() async {
-    try {
-      return await getFinancialSummary();
-    } catch (e) {
-      debugPrint('VaultRepository fetchSummary error: $e');
-      return null;
+    if (!_initialized) await init();
+
+    // 1. Sort accounts by balance
+    final sortedAccounts = List<Account>.from(_accounts)
+      ..sort((a, b) => b.balanceCents.compareTo(a.balanceCents));
+
+    // 2. Sort transactions by timestamp desc
+    final sortedTxs = List<Transaction>.from(_transactions)
+      ..sort((a, b) => b.timestampMs.compareTo(a.timestampMs));
+
+    // 3. Compute live spent per budget category
+    final liveBudgets = _budgets.map((b) {
+      final spent = _transactions
+          .where((t) => t.txType == 'EXPENSE' && t.category == b.category)
+          .fold<int>(0, (sum, t) => sum + t.amountCents);
+      return Budget(
+        id: b.id,
+        category: b.category,
+        limitCents: b.limitCents,
+        spentCents: spent,
+        period: b.period,
+      );
+    }).toList();
+
+    // 4. Aggregate totals
+    final totalNetBalance = _accounts.fold<int>(0, (sum, a) => sum + a.balanceCents);
+    final monthlyIncome = _transactions
+        .where((t) => t.txType == 'INCOME')
+        .fold<int>(0, (sum, t) => sum + t.amountCents);
+    final monthlyExpenses = _transactions
+        .where((t) => t.txType == 'EXPENSE')
+        .fold<int>(0, (sum, t) => sum + t.amountCents);
+
+    final savingsRate = monthlyIncome > 0
+        ? (((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100).clamp(0, 100).toInt()
+        : 0;
+
+    // 5. Category breakdown
+    final Map<String, int> catTotals = {};
+    for (final tx in _transactions.where((t) => t.txType == 'EXPENSE')) {
+      catTotals[tx.category] = (catTotals[tx.category] ?? 0) + tx.amountCents;
     }
+
+    final breakdown = catTotals.entries.map((entry) {
+      final pct = monthlyExpenses > 0 ? (entry.value / monthlyExpenses) * 100 : 0.0;
+      return CategoryBreakdown(
+        category: entry.key,
+        totalCents: entry.value,
+        percentage: pct,
+      );
+    }).toList()
+      ..sort((a, b) => b.totalCents.compareTo(a.totalCents));
+
+    // 6. Monthly cashflow
+    final cashflow = [
+      MonthlyCashflow(monthName: 'Jun', incomeCents: 750000, expenseCents: 310000),
+      MonthlyCashflow(monthName: 'Jul', incomeCents: 780000, expenseCents: 295000),
+      MonthlyCashflow(monthName: 'Aug', incomeCents: 820000, expenseCents: 340000),
+      MonthlyCashflow(monthName: 'Sep', incomeCents: 810000, expenseCents: 315000),
+      MonthlyCashflow(monthName: 'Oct', incomeCents: 845000, expenseCents: 335000),
+      MonthlyCashflow(monthName: 'Nov', incomeCents: monthlyIncome, expenseCents: monthlyExpenses),
+    ];
+
+    return FinancialSummary(
+      totalNetBalanceCents: totalNetBalance,
+      monthlyIncomeCents: monthlyIncome,
+      monthlyExpensesCents: monthlyExpenses,
+      savingsRatePct: savingsRate,
+      accounts: sortedAccounts,
+      recentTransactions: sortedTxs,
+      budgets: liveBudgets,
+      analytics: AnalyticsSummary(
+        totalExpensesCents: monthlyExpenses,
+        totalIncomeCents: monthlyIncome,
+        categoryBreakdown: breakdown,
+        monthlyCashflow: cashflow,
+      ),
+    );
   }
 
   Future<bool> insertTransaction({
@@ -40,28 +266,63 @@ class VaultRepository {
     required String payee,
     required String notes,
   }) async {
-    try {
-      return await addTransaction(
-        accountId: accountId,
-        txType: txType,
-        amountCents: amountCents,
-        category: category,
-        payee: payee,
-        notes: notes,
+    final newTx = Transaction(
+      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      accountId: accountId,
+      txType: txType,
+      amountCents: amountCents,
+      category: category,
+      payee: payee,
+      notes: notes,
+      timestampMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    _transactions.insert(0, newTx);
+
+    // Update account balance
+    final accIndex = _accounts.indexWhere((a) => a.id == accountId);
+    if (accIndex != -1) {
+      final acc = _accounts[accIndex];
+      final newBalance = txType == 'INCOME'
+          ? acc.balanceCents + amountCents
+          : acc.balanceCents - amountCents;
+      _accounts[accIndex] = Account(
+        id: acc.id,
+        name: acc.name,
+        accountType: acc.accountType,
+        balanceCents: newBalance,
+        currency: acc.currency,
+        subtitle: acc.subtitle,
       );
-    } catch (e) {
-      debugPrint('VaultRepository insertTransaction error: $e');
-      return false;
     }
+
+    await _persist();
+    return true;
   }
 
   Future<bool> removeTransaction(String id) async {
-    try {
-      return await deleteTransaction(id: id);
-    } catch (e) {
-      debugPrint('VaultRepository removeTransaction error: $e');
-      return false;
+    final idx = _transactions.indexWhere((t) => t.id == id);
+    if (idx != -1) {
+      final tx = _transactions.removeAt(idx);
+      // Revert account balance
+      final accIndex = _accounts.indexWhere((a) => a.id == tx.accountId);
+      if (accIndex != -1) {
+        final acc = _accounts[accIndex];
+        final newBalance = tx.txType == 'INCOME'
+            ? acc.balanceCents - tx.amountCents
+            : acc.balanceCents + tx.amountCents;
+        _accounts[accIndex] = Account(
+          id: acc.id,
+          name: acc.name,
+          accountType: acc.accountType,
+          balanceCents: newBalance,
+          currency: acc.currency,
+          subtitle: acc.subtitle,
+        );
+      }
+      await _persist();
+      return true;
     }
+    return false;
   }
 
   Future<bool> insertAccount({
@@ -71,27 +332,24 @@ class VaultRepository {
     required String currency,
     required String subtitle,
   }) async {
-    try {
-      return await addAccount(
-        name: name,
-        accountType: accountType,
-        balanceCents: balanceCents,
-        currency: currency,
-        subtitle: subtitle,
-      );
-    } catch (e) {
-      debugPrint('VaultRepository insertAccount error: $e');
-      return false;
-    }
+    final newAcc = Account(
+      id: 'acc_${DateTime.now().millisecondsSinceEpoch}',
+      name: name,
+      accountType: accountType,
+      balanceCents: balanceCents,
+      currency: currency,
+      subtitle: subtitle,
+    );
+    _accounts.add(newAcc);
+    await _persist();
+    return true;
   }
 
   Future<bool> removeAccount(String id) async {
-    try {
-      return await deleteAccount(id: id);
-    } catch (e) {
-      debugPrint('VaultRepository removeAccount error: $e');
-      return false;
-    }
+    _accounts.removeWhere((a) => a.id == id);
+    _transactions.removeWhere((t) => t.accountId == id);
+    await _persist();
+    return true;
   }
 
   Future<bool> saveBudget({
@@ -99,24 +357,34 @@ class VaultRepository {
     required int limitCents,
     String period = 'MONTHLY',
   }) async {
-    try {
-      return await addOrUpdateBudget(
+    final idx = _budgets.indexWhere((b) => b.category == category);
+    if (idx != -1) {
+      final existing = _budgets[idx];
+      _budgets[idx] = Budget(
+        id: existing.id,
         category: category,
         limitCents: limitCents,
+        spentCents: existing.spentCents,
         period: period,
       );
-    } catch (e) {
-      debugPrint('VaultRepository saveBudget error: $e');
-      return false;
+    } else {
+      _budgets.add(Budget(
+        id: 'b_${DateTime.now().millisecondsSinceEpoch}',
+        category: category,
+        limitCents: limitCents,
+        spentCents: 0,
+        period: period,
+      ));
     }
+    await _persist();
+    return true;
   }
 
+  Future<bool> deleteBudget(String id) async => removeBudget(id);
+
   Future<bool> removeBudget(String id) async {
-    try {
-      return await deleteBudget(id: id);
-    } catch (e) {
-      debugPrint('VaultRepository removeBudget error: $e');
-      return false;
-    }
+    _budgets.removeWhere((b) => b.id == id);
+    await _persist();
+    return true;
   }
 }

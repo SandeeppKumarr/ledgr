@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../src/rust/api/expense.dart';
+import '../../../../domain/models/models.dart';
 import '../../../widgets/glass_card.dart';
 
 class CashflowTrendCard extends StatelessWidget {

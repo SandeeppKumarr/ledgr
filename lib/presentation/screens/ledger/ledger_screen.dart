@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../overview/widgets/app_header.dart';
 import 'widgets/filter_chips_row.dart';
 import 'widgets/search_filter_bar.dart';
 import 'widgets/transaction_card.dart';
@@ -44,28 +45,9 @@ class LedgerScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Transactions',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.cyan, size: 28),
-                      onPressed: onLogEntryPressed,
-                    ),
-                  ],
-                ),
-              ),
+              // Consistent App Title Bar
+              const AppHeader(),
+              const SizedBox(height: 4),
 
               // Search Filter Bar
               SearchFilterBar(onChanged: vaultState.setSearchQuery),

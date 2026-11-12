@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../overview/widgets/app_header.dart';
 import 'widgets/cashflow_trend_card.dart';
 import 'widgets/expense_donut_card.dart';
 import 'widgets/timeframe_selector.dart';
@@ -35,43 +36,41 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           secondaryColor: AppColors.cyan,
         ),
         SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Text(
-                    'Spending Insights',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                      color: AppColors.textPrimary,
-                    ),
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Consistent App Title Bar
+              const AppHeader(),
+              const SizedBox(height: 4),
+
+              // Timeframe Selector (Fixed)
+              TimeframeSelector(
+                selectedIndex: _selectedPeriodIndex,
+                onSelected: (idx) => setState(() => _selectedPeriodIndex = idx),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Scrollable Cards
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      ExpenseDonutCard(
+                        totalExpensesCents: totalExpenses,
+                        breakdown: breakdown,
+                      ),
+                      const SizedBox(height: 20),
+                      CashflowTrendCard(
+                        cashflow: cashflow,
+                      ),
+                      const SizedBox(height: 130),
+                    ],
                   ),
                 ),
               ),
-              SliverToBoxAdapter(
-                child: TimeframeSelector(
-                  selectedIndex: _selectedPeriodIndex,
-                  onSelected: (idx) => setState(() => _selectedPeriodIndex = idx),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              SliverToBoxAdapter(
-                child: ExpenseDonutCard(
-                  totalExpensesCents: totalExpenses,
-                  breakdown: breakdown,
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              SliverToBoxAdapter(
-                child: CashflowTrendCard(
-                  cashflow: cashflow,
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 130)),
             ],
           ),
         ),

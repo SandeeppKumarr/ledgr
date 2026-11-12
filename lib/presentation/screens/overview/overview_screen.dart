@@ -10,12 +10,14 @@ import 'widgets/recent_activity_section.dart';
 class OverviewScreen extends StatelessWidget {
   final VaultState vaultState;
   final VoidCallback onLogEntryPressed;
+  final VoidCallback onAddAccountPressed;
   final Function(int) onNavigateTab;
 
   const OverviewScreen({
     super.key,
     required this.vaultState,
     required this.onLogEntryPressed,
+    required this.onAddAccountPressed,
     required this.onNavigateTab,
   });
 
@@ -33,43 +35,50 @@ class OverviewScreen extends StatelessWidget {
       children: [
         const AmbientGlowOrbs(),
         SafeArea(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              const SliverToBoxAdapter(child: AppHeader()),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              SliverToBoxAdapter(
-                child: NetWorthCard(
-                  totalNetBalanceCents: totalBalance,
-                  monthlyIncomeCents: income,
-                  monthlyExpensesCents: expenses,
-                  savingsRatePct: savingsPct,
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Fixed Top Section
+              const AppHeader(),
+              const SizedBox(height: 4),
+              NetWorthCard(
+                totalNetBalanceCents: totalBalance,
+                monthlyIncomeCents: income,
+                monthlyExpensesCents: expenses,
+                savingsRatePct: savingsPct,
+              ),
+              const SizedBox(height: 12),
+              QuickActionsRow(
+                onLogEntry: onLogEntryPressed,
+                onTransfer: onLogEntryPressed,
+                onAnalytics: () => onNavigateTab(2),
+                onBudgets: () => onNavigateTab(3),
+              ),
+              const SizedBox(height: 14),
+
+              // Scrollable Section: Accounts & Everything Below
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AccountsCarousel(
+                        accounts: accounts,
+                        onAddAccount: onAddAccountPressed,
+                      ),
+                      const SizedBox(height: 24),
+                      RecentActivitySection(
+                        transactions: transactions,
+                        accounts: accounts,
+                        onViewAll: () => onNavigateTab(1),
+                      ),
+                      const SizedBox(height: 110),
+                    ],
+                  ),
                 ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 22)),
-              SliverToBoxAdapter(
-                child: QuickActionsRow(
-                  onLogEntry: onLogEntryPressed,
-                  onTransfer: onLogEntryPressed,
-                  onAnalytics: () => onNavigateTab(2),
-                  onBudgets: () => onNavigateTab(3),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 28)),
-              SliverToBoxAdapter(
-                child: AccountsCarousel(
-                  accounts: accounts,
-                  onAddAccount: onLogEntryPressed,
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 28)),
-              SliverToBoxAdapter(
-                child: RecentActivitySection(
-                  transactions: transactions,
-                  onViewAll: () => onNavigateTab(1),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 110)),
             ],
           ),
         ),

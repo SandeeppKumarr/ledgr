@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../src/rust/api/expense.dart';
+import '../../../../domain/models/models.dart';
+import '../../../widgets/glass_card.dart';
 import 'account_card.dart';
 
 class AccountsCarousel extends StatelessWidget {
@@ -32,21 +33,12 @@ class AccountsCarousel extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              GestureDetector(
-                onTap: onAddAccount,
-                child: Row(
-                  children: [
-                    const Icon(Icons.add_rounded, size: 14, color: AppColors.cyan),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${accounts.length} Total',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.cyan,
-                      ),
-                    ),
-                  ],
+              Text(
+                '${accounts.length}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMuted,
                 ),
               ),
             ],
@@ -59,9 +51,42 @@ class AccountsCarousel extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            itemCount: accounts.length,
+            itemCount: accounts.length + 1,
             itemBuilder: (context, index) {
-              return AccountCard(account: accounts[index]);
+              if (index < accounts.length) {
+                return AccountCard(account: accounts[index]);
+              }
+              return Container(
+                width: 130,
+                margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: GlassCard(
+                  borderRadius: 20,
+                  onTap: onAddAccount,
+                  backgroundColor: Colors.white.withOpacity(0.02),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.cyan.withOpacity(0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.add_rounded, color: AppColors.cyan, size: 22),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'New Account',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             },
           ),
         ),
