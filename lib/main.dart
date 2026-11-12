@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_bottom_nav/liquid_glass_bottom_nav.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/screens/analytics/analytics_screen.dart';
@@ -7,7 +8,6 @@ import 'presentation/screens/budgets/budgets_screen.dart';
 import 'presentation/screens/ledger/ledger_screen.dart';
 import 'presentation/screens/log_transaction/log_transaction_sheet.dart';
 import 'presentation/screens/overview/overview_screen.dart';
-import 'presentation/widgets/liquid_bottom_bar.dart';
 import 'state/vault_state.dart';
 
 void main() async {
@@ -121,12 +121,35 @@ class _MainShellState extends State<MainShell> {
                   ),
                 ],
               ),
-              Positioned.fill(
-                child: LiquidBottomBar(
-                  currentIndex: currentTab,
-                  onTabSelected: (index) => widget.vaultState.switchTab(index),
-                  onActionSelected: (type) => _openLogSheet(type),
-                ),
+              LiquidGlassNavBar(
+                items: const [
+                  LiquidGlassNavItem(
+                    id: 'overview',
+                    icon: Icons.grid_view_rounded,
+                    label: 'Overview',
+                  ),
+                  LiquidGlassNavItem(
+                    id: 'ledger',
+                    icon: Icons.folder_outlined,
+                    label: 'Ledger',
+                  ),
+                  LiquidGlassNavItem(
+                    id: 'analytics',
+                    icon: Icons.donut_large_rounded,
+                    label: 'Analytics',
+                  ),
+                  LiquidGlassNavItem(
+                    id: 'budgets',
+                    icon: Icons.tune_rounded,
+                    label: 'Budgets',
+                  ),
+                ],
+                selectedIndex: currentTab,
+                onTap: (index) => widget.vaultState.switchTab(index),
+                activeColor: Colors.white,
+                inactiveColor: const Color(0xFF8E93A2),
+                borderRadius: 34.0,
+                liquidActiveBubble: true,
               ),
             ],
           ),

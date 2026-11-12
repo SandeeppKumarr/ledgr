@@ -19,6 +19,7 @@ dependencies:
   flutter_animate: ^4.5.2
   intl: ^0.20.3
   path_provider: ^2.1.6
+  liquid_glass_bottom_nav: ^0.0.14
 
 dev_dependencies:
   flutter_test:
