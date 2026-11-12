@@ -8,8 +8,21 @@ import '../../../../state/vault_state.dart';
 
 class AddAccountSheet extends StatefulWidget {
   final VaultState vaultState;
+  final VoidCallback? onClose;
+  final bool isEmbedded;
+  final GestureDragStartCallback? onDragStart;
+  final GestureDragUpdateCallback? onDragUpdate;
+  final GestureDragEndCallback? onDragEnd;
 
-  const AddAccountSheet({super.key, required this.vaultState});
+  const AddAccountSheet({
+    super.key,
+    required this.vaultState,
+    this.onClose,
+    this.isEmbedded = false,
+    this.onDragStart,
+    this.onDragUpdate,
+    this.onDragEnd,
+  });
 
   @override
   State<AddAccountSheet> createState() => _AddAccountSheetState();
@@ -87,8 +100,21 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     if (mounted) {
       setState(() => _isSubmitting = false);
       if (success) {
-        Navigator.of(context).pop();
+        if (widget.onClose != null) {
+          widget.onClose!();
+        } else {
+          Navigator.of(context).pop();
+        }
       }
+    }
+  }
+
+  void _handleClose() {
+    HapticFeedback.lightImpact();
+    if (widget.onClose != null) {
+      widget.onClose!();
+    } else {
+      Navigator.of(context).pop();
     }
   }
 
@@ -99,6 +125,347 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       orElse: () => _accountTypes.first,
     );
     final accentColor = selectedInfo['color'] as Color;
+
+    final content = SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Drag Indicator with generous hit target
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: widget.onDragStart,
+            onVerticalDragUpdate: widget.onDragUpdate,
+            onVerticalDragEnd: widget.onDragEnd,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(top: 4, bottom: 6),
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 4.5,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.35),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+
+          // Header Row with Title and Dismiss (Also responds to drag-down)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: widget.onDragStart,
+            onVerticalDragUpdate: widget.onDragUpdate,
+            onVerticalDragEnd: widget.onDragEnd,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Text(
+                      'New Account',
+                      style: TextStyle(
+                        fontSize: 18.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: AppColors.textPrimary,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                    SizedBox(height: 1),
+                    Text(
+                      'Add a balance to your offline vault',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textMuted,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                  ],
+                ),
+                GestureDetector(
+                  onTap: _handleClose,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.12),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // 1. Account Type (Fluid Glass Pills)
+          const Text(
+            'ACCOUNT TYPE',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: _accountTypes.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final item = _accountTypes[index];
+                final isSelected = item['type'] == _selectedType;
+                final itemColor = item['color'] as Color;
+
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedType = item['type'] as String);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? itemColor.withOpacity(0.20)
+                          : Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? itemColor.withOpacity(0.70)
+                            : Colors.white.withOpacity(0.10),
+                        width: isSelected ? 1.4 : 1.0,
+                      ),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: itemColor.withOpacity(0.25),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          item['icon'] as IconData,
+                          size: 14,
+                          color: isSelected ? itemColor : AppColors.textMuted,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          item['label'] as String,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected ? Colors.white : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // 2. Starting Balance (Hero Glass Well)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.04),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.08),
+                width: 1.0,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'STARTING BALANCE',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      '\$',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: accentColor,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: TextField(
+                        controller: _balanceController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                          fontFamily: 'PlusJakartaSans',
+                        ),
+                        cursorColor: accentColor,
+                        decoration: InputDecoration(
+                          hintText: '0.00',
+                          hintStyle: TextStyle(
+                            color: Colors.white.withOpacity(0.20),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 3. Account Nickname / Name (Glass Input Well)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.04),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.08),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.bookmark_outline_rounded,
+                  color: accentColor.withOpacity(0.7),
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _nameController,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    cursorColor: accentColor,
+                    decoration: InputDecoration(
+                      hintText: 'Account Nickname (e.g. Chase Main)',
+                      hintStyle: TextStyle(
+                        color: Colors.white.withOpacity(0.28),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 4. Action Button: Official Liquid Glass Button with Touch Physics
+          GlassButton.custom(
+            onTap: _isSubmitting ? () {} : _submit,
+            height: 44,
+            width: double.infinity,
+            shape: const LiquidRoundedRectangle(borderRadius: 14.0),
+            settings: LiquidGlassSettings(
+              glassColor: accentColor.withOpacity(0.38),
+              thickness: 24,
+              blur: 2.0,
+              chromaticAberration: 0.015,
+              saturation: 1.8,
+              lightIntensity: 0.40,
+              ambientStrength: 0.35,
+              shadowElevation: 8.0,
+            ),
+            quality: GlassQuality.premium,
+            useOwnLayer: true,
+            child: Center(
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.0,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.add_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Create ${selectedInfo['label']} Account',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'PlusJakartaSans',
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (widget.isEmbedded) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: content,
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(
@@ -125,326 +492,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
             child: Container(
-              color: const Color(0x650D111E), // Translucent obsidian liquid smoke
+              color: const Color(0x650D111E),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top Drag Indicator
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4.5,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.24),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Header Row with Title and Dismiss
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'New Account',
-                              style: TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.5,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Add a balance to your offline vault',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            Navigator.of(context).pop();
-                          },
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.12),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.close_rounded,
-                              color: AppColors.textSecondary,
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // 1. Account Type (Fluid Glass Pills)
-                    const Text(
-                      'ACCOUNT TYPE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 44,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: _accountTypes.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final item = _accountTypes[index];
-                          final isSelected = item['type'] == _selectedType;
-                          final itemColor = item['color'] as Color;
-
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _selectedType = item['type'] as String);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? itemColor.withOpacity(0.22)
-                                    : Colors.white.withOpacity(0.05),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? itemColor.withOpacity(0.65)
-                                      : Colors.white.withOpacity(0.10),
-                                  width: isSelected ? 1.4 : 1.0,
-                                ),
-                                boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: itemColor.withOpacity(0.25),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    item['icon'] as IconData,
-                                    size: 16,
-                                    color: isSelected ? itemColor : AppColors.textMuted,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    item['label'] as String,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-
-                    // 2. Starting Balance (Hero Glass Well)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.04),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'STARTING BALANCE',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                '\$',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w800,
-                                  color: accentColor,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: TextField(
-                                  controller: _balanceController,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.8,
-                                    fontFamily: 'PlusJakartaSans',
-                                  ),
-                                  cursorColor: accentColor,
-                                  decoration: InputDecoration(
-                                    hintText: '0.00',
-                                    hintStyle: TextStyle(
-                                      color: Colors.white.withOpacity(0.20),
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // 3. Account Name / Nickname (Glass Input Well)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.04),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.08),
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.bookmark_outline_rounded,
-                            color: accentColor.withOpacity(0.7),
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextField(
-                              controller: _nameController,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              cursorColor: accentColor,
-                              decoration: InputDecoration(
-                                hintText: 'Account Nickname (e.g. Chase Main)',
-                                hintStyle: TextStyle(
-                                  color: Colors.white.withOpacity(0.28),
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                                border: InputBorder.none,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-
-                    // 4. Action Button: Official Liquid Glass Button with Touch Physics
-                    GlassButton.custom(
-                      onTap: _isSubmitting ? () {} : _submit,
-                      height: 54,
-                      width: double.infinity,
-                      shape: const LiquidRoundedRectangle(borderRadius: 18.0),
-                      settings: LiquidGlassSettings(
-                        glassColor: accentColor.withOpacity(0.38),
-                        thickness: 24,
-                        blur: 2.0,
-                        chromaticAberration: 0.015,
-                        saturation: 1.8,
-                        lightIntensity: 0.40,
-                        ambientStrength: 0.35,
-                        shadowElevation: 10.0,
-                      ),
-                      quality: GlassQuality.premium,
-                      useOwnLayer: true,
-                      child: Center(
-                        child: _isSubmitting
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.add_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Create ${selectedInfo['label']} Account',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: 'PlusJakartaSans',
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                ),
-              ),
+              child: content,
             ),
           ),
         ),
