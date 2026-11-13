@@ -8,6 +8,7 @@ import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/morphing_privacy_amount.dart';
+import '../../../widgets/obsidian_confirm_dialog.dart';
 
 class AccountCard extends StatelessWidget {
   final Account account;
@@ -78,26 +79,17 @@ class AccountCard extends StatelessWidget {
   }
 
   void _openDelete(BuildContext context) {
-    GlassDialog.show(
+    showObsidianConfirmDialog(
       context: context,
       title: 'Delete "${account.name}"?',
       message:
-          'This will permanently remove this account and all associated transactions from your offline vault.',
-      actions: [
-        GlassDialogAction(
-          label: 'Cancel',
-          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-        ),
-        GlassDialogAction(
-          label: 'Delete',
-          isDestructive: true,
-          onPressed: () async {
-            Navigator.of(context, rootNavigator: true).pop();
-            HapticFeedback.heavyImpact();
-            await vaultState.removeAccount(account.id);
-          },
-        ),
-      ],
+          'This will remove "${account.name}" from your active accounts. Past transactions associated with it will remain in your vault under Archived.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      onConfirm: () async {
+        HapticFeedback.heavyImpact();
+        await vaultState.removeAccount(account.id);
+      },
     );
   }
 
@@ -205,8 +197,8 @@ class AccountCard extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: Icon(
-                          CupertinoIcons.ellipsis,
-                          size: 15,
+                          Icons.more_horiz_rounded,
+                          size: 16,
                           color: Colors.white.withOpacity(0.85),
                         ),
                       ),
@@ -215,7 +207,7 @@ class AccountCard extends StatelessWidget {
                   items: [
                     GlassMenuItem(
                       title: 'Edit',
-                      icon: const Icon(CupertinoIcons.pencil, size: 16),
+                      icon: const Icon(Icons.edit_rounded, size: 16, color: Colors.white),
                       height: 38,
                       titleStyle: const TextStyle(
                         fontSize: 13.5,
@@ -234,7 +226,7 @@ class AccountCard extends StatelessWidget {
                     const GlassMenuDivider(height: 4),
                     GlassMenuItem(
                       title: 'Delete',
-                      icon: const Icon(CupertinoIcons.trash, size: 16),
+                      icon: const Icon(Icons.delete_rounded, size: 16, color: Color(0xFFEF4444)),
                       height: 38,
                       isDestructive: true,
                       titleStyle: const TextStyle(

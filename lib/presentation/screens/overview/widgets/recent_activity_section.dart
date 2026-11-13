@@ -296,7 +296,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
 
   Widget _buildTransactionRow(Transaction tx, Account? account) {
     final isIncome = tx.txType == 'INCOME';
-    final accountName = account?.name ?? 'Account';
+    final accountName = account?.name ?? (tx.accountId == 'archived' ? 'Archived Account' : 'Account');
     final categoryDisplay = tx.category.isNotEmpty ? tx.category : 'General';
     final subtitleText = '$accountName  •  $categoryDisplay';
     final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
@@ -384,12 +384,26 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            // 1. Background Action Buttons (Revealed only when swiping left)
+            // 1. Foreground Sliding Transaction Row (100% transparent, identical to original visuals)
+            Transform.translate(
+              offset: Offset(currentOffset, 0),
+              child: GestureDetector(
+                onHorizontalDragStart: _onHorizontalDragStart,
+                onHorizontalDragUpdate: _onHorizontalDragUpdate,
+                onHorizontalDragEnd: _onHorizontalDragEnd,
+                onTap: progress > 0.05 ? _close : null,
+                behavior: HitTestBehavior.opaque,
+                child: _buildTransactionRow(widget.transaction, widget.account),
+              ),
+            ),
+
+            // 2. Action Buttons placed ON TOP of foreground, pinned to the right
             if (progress > 0.001)
               Positioned(
                 right: 0,
                 top: 0,
                 bottom: 0,
+                width: _revealDistance,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: Opacity(
@@ -398,10 +412,11 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Edit Button (Slate circular container with sky-blue pencil icon)
+                        // Edit Button (Slate circular container with sky-blue edit icon)
                         Transform.scale(
                           scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () {
                               _close();
                               HapticFeedback.lightImpact();
@@ -426,7 +441,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                                 ],
                               ),
                               child: const Icon(
-                                Icons.mode_edit_outline_rounded,
+                                Icons.edit_rounded,
                                 size: 18,
                                 color: Color(0xFF60A5FA),
                               ),
@@ -435,10 +450,11 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                         ),
                         const SizedBox(width: 8),
 
-                        // Delete Button (Crimson red circular container with white trashcan icon)
+                        // Delete Button (Crimson red circular container with solid white trash icon)
                         Transform.scale(
                           scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () {
                               _close();
                               HapticFeedback.mediumImpact();
@@ -463,7 +479,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                                 ],
                               ),
                               child: const Icon(
-                                Icons.delete_outline_rounded,
+                                Icons.delete_rounded,
                                 size: 19,
                                 color: Colors.white,
                               ),
@@ -475,19 +491,6 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                   ),
                 ),
               ),
-
-            // 2. Foreground Sliding Transaction Row (100% transparent, identical to original visuals)
-            Transform.translate(
-              offset: Offset(currentOffset, 0),
-              child: GestureDetector(
-                onHorizontalDragStart: _onHorizontalDragStart,
-                onHorizontalDragUpdate: _onHorizontalDragUpdate,
-                onHorizontalDragEnd: _onHorizontalDragEnd,
-                onTap: progress > 0.05 ? _close : null,
-                behavior: HitTestBehavior.opaque,
-                child: _buildTransactionRow(widget.transaction, widget.account),
-              ),
-            ),
           ],
         );
       },

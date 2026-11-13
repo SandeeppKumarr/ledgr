@@ -148,9 +148,9 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'New Transaction',
-                    style: TextStyle(
+                  Text(
+                    widget.transaction != null ? 'Edit Transaction' : 'New Transaction',
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,

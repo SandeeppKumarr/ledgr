@@ -350,8 +350,8 @@ class _MainShellState extends State<MainShell>
               child: Row(
                 children: [
                   Expanded(child: _buildMorphTabItem(0, Icons.grid_view_rounded, 'Overview', selectedIndex == 0)),
-                  Expanded(child: _buildMorphTabItem(1, Icons.folder_outlined, 'Ledger', selectedIndex == 1)),
-                  Expanded(child: _buildMorphTabItem(2, Icons.donut_large_rounded, 'Analytics', selectedIndex == 2)),
+                  Expanded(child: _buildMorphTabItem(1, Icons.receipt_long_rounded, 'Ledger', selectedIndex == 1)),
+                  Expanded(child: _buildMorphTabItem(2, Icons.insights_rounded, 'Analytics', selectedIndex == 2)),
                   Expanded(child: _buildMorphTabItem(3, Icons.tune_rounded, 'Budgets', selectedIndex == 3)),
                 ],
               ),
@@ -657,11 +657,11 @@ class _MainShellState extends State<MainShell>
                           label: 'Overview',
                         ),
                         GlassTab(
-                          icon: Icon(Icons.folder_outlined),
+                          icon: Icon(Icons.receipt_long_rounded),
                           label: 'Ledger',
                         ),
                         GlassTab(
-                          icon: Icon(Icons.donut_large_rounded),
+                          icon: Icon(Icons.insights_rounded),
                           label: 'Analytics',
                         ),
                         GlassTab(

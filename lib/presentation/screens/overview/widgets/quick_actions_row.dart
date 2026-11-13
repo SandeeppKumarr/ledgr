@@ -130,9 +130,9 @@ class _QuickActionsRowState extends State<QuickActionsRow>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // 1. Scanner (Camera viewfinder, index 0)
+            // 1. Scanner (QR / Doc Scanner, index 0)
             _CircleGlassActionButton(
-              icon: CupertinoIcons.camera_viewfinder,
+              icon: Icons.qr_code_scanner_rounded,
               label: 'Scanner',
               scrollProgress: widget.scrollProgress,
               useOwnLayer: _shouldUseOwnLayer(0),
@@ -143,7 +143,7 @@ class _QuickActionsRowState extends State<QuickActionsRow>
 
             // 2. Search (index 1)
             _CircleGlassActionButton(
-              icon: CupertinoIcons.search,
+              icon: Icons.search_rounded,
               label: 'Search',
               scrollProgress: widget.scrollProgress,
               useOwnLayer: _shouldUseOwnLayer(1),
@@ -155,8 +155,8 @@ class _QuickActionsRowState extends State<QuickActionsRow>
             // 3. Privacy Eye ("Ghost Mode", index 2)
             _CircleGlassActionButton(
               icon: isPrivacy
-                  ? CupertinoIcons.eye_slash_fill
-                  : CupertinoIcons.eye_fill,
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
               label: isPrivacy ? 'Hidden' : 'Privacy',
               isActive: isPrivacy,
               scrollProgress: widget.scrollProgress,
@@ -168,7 +168,7 @@ class _QuickActionsRowState extends State<QuickActionsRow>
 
             // 4. Export (index 3)
             _CircleGlassActionButton(
-              icon: CupertinoIcons.square_arrow_up,
+              icon: Icons.ios_share_rounded,
               label: 'Export',
               scrollProgress: widget.scrollProgress,
               useOwnLayer: _shouldUseOwnLayer(3),

@@ -434,7 +434,22 @@ class VaultRepository {
 
   Future<bool> removeAccount(String id) async {
     _accounts.removeWhere((a) => a.id == id);
-    _transactions.removeWhere((t) => t.accountId == id);
+    // Retain all transactions associated with this account, marking their account as 'archived'
+    for (int i = 0; i < _transactions.length; i++) {
+      if (_transactions[i].accountId == id) {
+        final t = _transactions[i];
+        _transactions[i] = Transaction(
+          id: t.id,
+          accountId: 'archived',
+          txType: t.txType,
+          amountCents: t.amountCents,
+          category: t.category,
+          payee: t.payee,
+          notes: t.notes,
+          timestampMs: t.timestampMs,
+        );
+      }
+    }
     await _persist();
     return true;
   }

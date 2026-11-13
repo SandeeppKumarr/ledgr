@@ -10,6 +10,7 @@ import 'widgets/app_header.dart';
 import 'widgets/net_worth_card.dart';
 import 'widgets/quick_actions_row.dart';
 import 'widgets/recent_activity_section.dart';
+import '../../widgets/obsidian_confirm_dialog.dart';
 
 class OverviewScreen extends StatefulWidget {
   final VaultState vaultState;
@@ -51,63 +52,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
     super.dispose();
   }
 
-  void _confirmDeleteTransaction(BuildContext context, Transaction tx) {
-    HapticFeedback.mediumImpact();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141824),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withOpacity(0.12), width: 1),
-        ),
-        title: const Text(
-          'Delete Transaction?',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'PlusJakartaSans',
-          ),
-        ),
-        content: Text(
-          'Are you sure you want to delete "${tx.payee}"? This will revert its effect on your balance.',
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13.5,
-            fontFamily: 'PlusJakartaSans',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(
-                color: AppColors.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              HapticFeedback.heavyImpact();
-              await widget.vaultState.deleteTx(tx.id);
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(
-                color: Color(0xFFEF4444),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _onScroll() {
     final offset = _scrollController.hasClients ? _scrollController.offset : 0.0;
     // Fluid non-linear scroll response: smoothly ramps over 75px of scroll travel via cubic easing
@@ -120,6 +64,23 @@ class _OverviewScreenState extends State<OverviewScreen> {
     }
   }
 
+  void _confirmDeleteTransaction(BuildContext context, Transaction tx) {
+    final payeeOrCat = tx.payee.isNotEmpty ? tx.payee : tx.category;
+    final amountStr = (tx.amountCents / 100.0).toStringAsFixed(2);
+    showObsidianConfirmDialog(
+      context: context,
+      title: 'Delete Transaction?',
+      message:
+          'Are you sure you want to delete this \$$amountStr transaction for "$payeeOrCat"? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      onConfirm: () async {
+        HapticFeedback.mediumImpact();
+        await widget.vaultState.deleteTx(tx.id);
+      },
+    );
+  }
+
   void _showExportModal(BuildContext context) {
     HapticFeedback.mediumImpact();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -127,7 +88,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(CupertinoIcons.checkmark_shield_fill,
+            const Icon(Icons.shield_rounded,
                 color: AppColors.emerald, size: 20),
             const SizedBox(width: 12),
             Expanded(
@@ -246,6 +207,8 @@ class _OverviewScreenState extends State<OverviewScreen> {
                               transactions: transactions,
                               accounts: accounts,
                               onViewAll: () => widget.onNavigateTab(1),
+                              onEditTransaction: widget.onEditTransactionPressed,
+                              onDeleteTransaction: (tx) => _confirmDeleteTransaction(context, tx),
                             ),
                             // Exactly 16px clearance above floating navbar (100 - 84 navbar footprint = 16)
                             const SizedBox(height: 100),
