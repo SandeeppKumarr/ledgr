@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/utils/currency_formatter.dart';
 
 /// An expressive Material 3 Shape-Morphing privacy dot widget.
-/// Cycles through 4 M3 shapes:
-/// 1. 4-sided cookie
-/// 2. 9-sided cookie
-/// 3. 4-point diamond sparkle
-/// 4. 8-petal flower
-/// With asynchronous phase offsets across consecutive dots.
+/// Cycles through the 4 exact M3 shapes requested by the user:
+/// 1. 4-sided cookie (concave sides, 4 rounded corner lobes)
+/// 2. 9-sided cookie (9 soft rippling scallops)
+/// 3. 4-point diamond sparkle (✦ sharp cardinal tips, deep concave swoops)
+/// 4. 8-petal flower (8 distinct rounded oval petals)
+/// With asynchronous phase offsets across consecutive dots and M3 spring morphing.
 class MorphingPrivacyAmount extends StatelessWidget {
   final int cents;
   final TextStyle style;
@@ -134,7 +134,7 @@ class _MorphingShapeDotsRowState extends State<MorphingShapeDotsRow>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: List.generate(widget.count, (index) {
-            // Asynchronous stagger: each dot is offset by a golden fraction of the cycle
+            // Asynchronous stagger: each dot is offset by a fraction of the cycle
             final phase = (globalProgress + (index * 0.17)) % 1.0;
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: widget.spacing / 2),
@@ -154,10 +154,10 @@ class _MorphingShapeDotsRowState extends State<MorphingShapeDotsRow>
 }
 
 /// CustomPainter that renders continuous M3 shape morphing between:
-/// 0: 4-sided cookie
-/// 1: 9-sided cookie
-/// 2: 4-point diamond sparkle
-/// 3: 8-petal flower
+/// 0: 4-sided cookie (concave sides, 4 rounded corner lobes)
+/// 1: 9-sided cookie (9 delicate rippling scallops)
+/// 2: 4-point diamond sparkle (✦ sharp cardinal tips, deep concave swoops)
+/// 3: 8-petal flower (8 distinct rounded oval petals)
 class _M3MorphingShapePainter extends CustomPainter {
   final double progress; // 0.0 .. 1.0
   final Color color;
@@ -172,19 +172,30 @@ class _M3MorphingShapePainter extends CustomPainter {
     for (int i = 0; i < _sampleCount; i++) {
       final theta = (i * 2.0 * math.pi) / _sampleCount;
 
-      // 1. 4-sided cookie: 4 pronounced rounded scallops
-      profiles[0][i] = 0.70 + 0.30 * math.cos(4.0 * theta);
+      // 1. 4-sided cookie: concave indentations on top/bottom/left/right,
+      //    and 4 prominent rounded corner lobes at 45°, 135°, 225°, 315°
+      //    (Matches the M3 "4-sided cookie" reference image exactly)
+      profiles[0][i] = (0.82 - 0.22 * math.cos(4.0 * theta) + 0.04 * math.cos(8.0 * theta)).clamp(0.40, 1.0);
 
-      // 2. 9-sided cookie: 9 delicate rippling scallops
-      profiles[1][i] = 0.82 + 0.18 * math.cos(9.0 * theta);
+      // 2. 9-sided cookie: 9 delicate rounded scallops around perimeter
+      //    with top scallop at 12 o'clock
+      //    (Matches the M3 "9-sided cookie" reference image exactly)
+      profiles[1][i] = (0.84 + 0.16 * math.sin(9.0 * theta)).clamp(0.60, 1.0);
 
-      // 3. 4-point diamond sparkle: deep concave swoops to needle tips
+      // 3. 4-point diamond sparkle (✦):
+      //    4 sharp needle tips at 0°, 90°, 180°, 270° (top, bottom, left, right)
+      //    with deep concave swoops into the center
+      //    (Matches the classic "✦" symbol)
       final cos2 = math.cos(2.0 * theta);
-      final cos4 = cos2 * cos2;
-      profiles[2][i] = 0.20 + 0.80 * (cos4 * cos4);
+      final cos6 = math.pow(cos2, 6).toDouble();
+      profiles[2][i] = (0.16 + 0.84 * cos6).clamp(0.16, 1.0);
 
-      // 4. 8-petal flower: smooth rounded convex petals
-      profiles[3][i] = 0.68 + 0.32 * math.cos(8.0 * theta);
+      // 4. 8-petal flower: 8 distinct rounded oval petals
+      //    with deep crevices between them and top petal at 12 o'clock
+      //    (Matches the M3 "Flower" reference image exactly)
+      final cos8 = math.cos(8.0 * theta);
+      final petal = cos8 > 0 ? math.pow(cos8, 0.75).toDouble() : 0.0;
+      profiles[3][i] = (0.44 + 0.56 * petal).clamp(0.44, 1.0);
     }
     return profiles;
   }
@@ -206,7 +217,7 @@ class _M3MorphingShapePainter extends CustomPainter {
     final subProgress = continuousStage - continuousStage.floor();
 
     // M3 Expressive motion curve:
-    // Dwell for 18% of step, then elastic spring morph for remaining 82%
+    // Dwell for 18% of step (settled recognition), then elastic spring morph for remaining 82%
     final double morphT;
     final double scale;
     if (subProgress < 0.18) {
@@ -215,11 +226,11 @@ class _M3MorphingShapePainter extends CustomPainter {
     } else {
       final s = (subProgress - 0.18) / 0.82;
       morphT = Curves.easeInOutCubic.transform(s);
-      // M3 subtle anticipation squash + bloom overshoot
-      scale = 1.0 - 0.08 * math.sin(s * math.pi) + 0.04 * math.sin(s * 2.0 * math.pi);
+      // M3 signature subtle anticipation squash (-6%) + bloom overshoot (+4%)
+      scale = 1.0 - 0.06 * math.sin(s * math.pi) + 0.04 * math.sin(s * 2.0 * math.pi);
     }
 
-    // Rotation: 45 degrees rotation per morph
+    // M3 Rotation: continuous smooth 45° spin per morph step
     final rotation = (stageIndex * (math.pi / 4.0)) + (morphT * (math.pi / 4.0));
 
     final rA = _shapeRadii[stageIndex];
