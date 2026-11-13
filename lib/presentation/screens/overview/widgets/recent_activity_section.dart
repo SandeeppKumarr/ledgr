@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -96,7 +95,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: GlassCard(
               borderRadius: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: [
                   for (int i = 0; i < displayItems.length; i++) ...[
@@ -113,8 +112,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
                         height: 1,
                         thickness: 0.6,
                         color: Colors.white.withOpacity(0.06),
-                        indent: 70,
-                        endIndent: 16,
+                        indent: 58,
                       ),
                   ],
                 ],
@@ -127,6 +125,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
 }
 
 /// A smooth swipe-to-reveal transaction row revealing circular Edit and Delete action buttons
+/// while preserving the 100% exact continuous unified GlassCard appearance at rest.
 class SwipeableTransactionTile extends StatefulWidget {
   final Transaction transaction;
   final Account? account;
@@ -151,14 +150,14 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   double _dragExtent = 0.0;
-  static const double _revealDistance = 104.0;
+  static const double _revealDistance = 96.0;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 260),
     );
 
     widget.openTileIdNotifier.addListener(_onOpenTileChanged);
@@ -184,11 +183,11 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
   void _onHorizontalDragUpdate(DragUpdateDetails details) {
     setState(() {
       _dragExtent += details.primaryDelta ?? 0.0;
-      // Allow swiping left with rubber band past threshold, forbid swiping right
+      // Allow swiping left, forbid swiping right
       if (_dragExtent > 0.0) {
         _dragExtent = 0.0;
-      } else if (_dragExtent < -(_revealDistance + 24.0)) {
-        _dragExtent = -(_revealDistance + 24.0);
+      } else if (_dragExtent < -(_revealDistance + 20.0)) {
+        _dragExtent = -(_revealDistance + 20.0);
       }
       _controller.value = (-_dragExtent / _revealDistance).clamp(0.0, 1.0);
     });
@@ -196,7 +195,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
 
   void _onHorizontalDragEnd(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0.0;
-    if (velocity < -300 || _dragExtent < -40.0) {
+    if (velocity < -250 || _dragExtent < -38.0) {
       // Snap open
       HapticFeedback.lightImpact();
       _controller.animateTo(1.0, curve: Curves.easeOutCubic);
@@ -295,41 +294,113 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final tx = widget.transaction;
+  Widget _buildTransactionRow(Transaction tx, Account? account) {
     final isIncome = tx.txType == 'INCOME';
-    final accountName = widget.account?.name ?? 'Account';
+    final accountName = account?.name ?? 'Account';
     final categoryDisplay = tx.category.isNotEmpty ? tx.category : 'General';
     final subtitleText = '$accountName  •  $categoryDisplay';
     final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
     final dateText = _formatDate(tx.timestampMs);
 
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          _buildCategoryIcon(tx.category, tx.txType),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  tx.payee,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    letterSpacing: -0.3,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitleText,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textMuted,
+                    letterSpacing: -0.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MorphingPrivacyAmount(
+                cents: tx.amountCents,
+                prefix: isIncome ? '+\$' : '-\$',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                  color: amountColor,
+                  letterSpacing: -0.3,
+                ),
+                dotSize: 7.5,
+                dotSpacing: 3.0,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                dateText,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textMuted,
+                  letterSpacing: -0.1,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final progress = _controller.value;
         final currentOffset = -progress * _revealDistance;
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            children: [
-              // 1. Background Action Buttons (Revealed on slide)
-              Positioned.fill(
-                child: Container(
-                  color: const Color(0xFF0F121A), // Seamless dark obsidian background
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // 1. Background Action Buttons (Revealed only when swiping left)
+            if (progress > 0.001)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: Align(
                   alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Edit Button (Circular slate container with sky-blue pencil icon)
-                      Transform.scale(
-                        scale: (0.45 + (0.55 * progress)).clamp(0.0, 1.0),
-                        child: Opacity(
-                          opacity: progress.clamp(0.0, 1.0),
+                  child: Opacity(
+                    opacity: progress.clamp(0.0, 1.0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Edit Button (Slate circular container with sky-blue pencil icon)
+                        Transform.scale(
+                          scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
                             onTap: () {
                               _close();
@@ -349,7 +420,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.35),
-                                    blurRadius: 4,
+                                    blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
@@ -362,14 +433,11 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
+                        const SizedBox(width: 8),
 
-                      // Delete Button (Circular crimson red container with white trashcan icon)
-                      Transform.scale(
-                        scale: (0.45 + (0.55 * progress)).clamp(0.0, 1.0),
-                        child: Opacity(
-                          opacity: progress.clamp(0.0, 1.0),
+                        // Delete Button (Crimson red circular container with white trashcan icon)
+                        Transform.scale(
+                          scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
                             onTap: () {
                               _close();
@@ -402,98 +470,25 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // 2. Foreground Sliding Transaction Row
-              Transform.translate(
-                offset: Offset(currentOffset, 0),
-                child: GestureDetector(
-                  onHorizontalDragStart: _onHorizontalDragStart,
-                  onHorizontalDragUpdate: _onHorizontalDragUpdate,
-                  onHorizontalDragEnd: _onHorizontalDragEnd,
-                  onTap: progress > 0.05 ? _close : null,
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF131620), // Matches GlassCard internal dark fill
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    child: Row(
-                      children: [
-                        _buildCategoryIcon(tx.category, tx.txType),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                tx.payee,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
-                                  letterSpacing: -0.3,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                subtitleText,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.textMuted,
-                                  letterSpacing: -0.1,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            MorphingPrivacyAmount(
-                              cents: tx.amountCents,
-                              prefix: isIncome ? '+\$' : '-\$',
-                              style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: amountColor,
-                                letterSpacing: -0.3,
-                              ),
-                              dotSize: 7.5,
-                              dotSpacing: 3.0,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              dateText,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textMuted,
-                                letterSpacing: -0.1,
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+
+            // 2. Foreground Sliding Transaction Row (100% transparent, identical to original visuals)
+            Transform.translate(
+              offset: Offset(currentOffset, 0),
+              child: GestureDetector(
+                onHorizontalDragStart: _onHorizontalDragStart,
+                onHorizontalDragUpdate: _onHorizontalDragUpdate,
+                onHorizontalDragEnd: _onHorizontalDragEnd,
+                onTap: progress > 0.05 ? _close : null,
+                behavior: HitTestBehavior.opaque,
+                child: _buildTransactionRow(widget.transaction, widget.account),
+              ),
+            ),
+          ],
         );
       },
     );
