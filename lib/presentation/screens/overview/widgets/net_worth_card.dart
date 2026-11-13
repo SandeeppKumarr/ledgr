@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/currency_formatter.dart';
 import '../../../widgets/glass_card.dart';
+import '../../../widgets/morphing_privacy_amount.dart';
 
 class NetWorthCard extends StatefulWidget {
   final int totalNetBalanceCents;
@@ -115,14 +115,16 @@ class _NetWorthCardState extends State<NetWorthCard> {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              CurrencyFormatter.formatCents(widget.totalNetBalanceCents),
+            MorphingPrivacyAmount(
+              cents: widget.totalNetBalanceCents,
               style: const TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -1.0,
                 color: AppColors.textPrimary,
               ),
+              dotSize: 13.0,
+              dotSpacing: 5.0,
             ),
             const SizedBox(height: 12),
             // Unified Cash Flow Split Capsule
@@ -220,14 +222,6 @@ class _NetWorthCardState extends State<NetWorthCard> {
     final incomePct = (incomeRatio * 100).round();
     final expensePct = (expenseRatio * 100).round();
     final hasBoth = currentIncomeCents > 0 && currentExpensesCents > 0;
-    final isPrivacy = CurrencyFormatter.isPrivacyMode;
-
-    final incomeText = isPrivacy
-        ? '+\$••••••'
-        : '+${CurrencyFormatter.formatCents(currentIncomeCents)}';
-    final expenseText = isPrivacy
-        ? '-\$••••••'
-        : '-${CurrencyFormatter.formatCents(currentExpensesCents)}';
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -267,8 +261,9 @@ class _NetWorthCardState extends State<NetWorthCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                incomeText,
+              MorphingPrivacyAmount(
+                cents: currentIncomeCents,
+                prefix: '+\$',
                 style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
@@ -276,9 +271,12 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   color: Color(0xFF10B981), // Consistent Emerald
                   letterSpacing: -0.3,
                 ),
+                dotSize: 8.0,
+                dotSpacing: 3.5,
               ),
-              Text(
-                expenseText,
+              MorphingPrivacyAmount(
+                cents: currentExpensesCents,
+                prefix: '-\$',
                 style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
@@ -286,6 +284,8 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   color: maroonText, // High-contrast readable maroon
                   letterSpacing: -0.3,
                 ),
+                dotSize: 8.0,
+                dotSpacing: 3.5,
               ),
             ],
           ),

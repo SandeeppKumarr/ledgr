@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
-import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
 import '../../../widgets/glass_card.dart';
+import '../../../widgets/morphing_privacy_amount.dart';
 
 class AccountCard extends StatelessWidget {
   final Account account;
@@ -272,14 +272,16 @@ class AccountCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  CurrencyFormatter.formatCents(account.balanceCents),
+                MorphingPrivacyAmount(
+                  cents: account.balanceCents,
                   style: const TextStyle(
                     fontSize: 19.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                     color: AppColors.textPrimary,
                   ),
+                  dotSize: 9.5,
+                  dotSpacing: 3.5,
                 ),
               ],
             ),

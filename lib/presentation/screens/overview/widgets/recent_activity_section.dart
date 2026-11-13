@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../../widgets/glass_card.dart';
+import '../../../widgets/morphing_privacy_amount.dart';
 
 class RecentActivitySection extends StatelessWidget {
   final List<Transaction> transactions;
@@ -110,11 +110,6 @@ class RecentActivitySection extends StatelessWidget {
     final categoryDisplay = tx.category.isNotEmpty ? tx.category : 'General';
     final subtitleText = '$accountName  •  $categoryDisplay';
 
-    final isPrivate = CurrencyFormatter.isPrivacyMode;
-    final formattedAmount = CurrencyFormatter.formatCents(tx.amountCents);
-    final amountText = isPrivate
-        ? '\$••••••'
-        : (isIncome ? '+$formattedAmount' : '-$formattedAmount');
     final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
 
     final dateText = _formatDate(tx.timestampMs);
@@ -161,14 +156,17 @@ class RecentActivitySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                amountText,
+              MorphingPrivacyAmount(
+                cents: tx.amountCents,
+                prefix: isIncome ? '+\$' : '-\$',
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   color: amountColor,
                   letterSpacing: -0.3,
                 ),
+                dotSize: 7.5,
+                dotSpacing: 3.0,
               ),
               const SizedBox(height: 3),
               Text(
