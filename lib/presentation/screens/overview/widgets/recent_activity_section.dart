@@ -412,7 +412,7 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Edit Button (Slate circular container with sky-blue edit icon)
+                        // Edit Button (Frosted obsidian glass droplet with crisp white icon)
                         Transform.scale(
                           scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
@@ -423,34 +423,34 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                               widget.onEdit?.call();
                             },
                             child: Container(
-                              width: 38,
-                              height: 38,
+                              width: 36,
+                              height: 36,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF232836),
+                                color: Colors.white.withOpacity(0.08),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white.withOpacity(0.12),
-                                  width: 1.0,
+                                  color: Colors.white.withOpacity(0.16),
+                                  width: 0.8,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.35),
-                                    blurRadius: 6,
+                                    color: Colors.black.withOpacity(0.30),
+                                    blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.edit_rounded,
-                                size: 18,
-                                color: Color(0xFF60A5FA),
+                                size: 16.5,
+                                color: Colors.white.withOpacity(0.92),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
 
-                        // Delete Button (Crimson red circular container with solid white trash icon)
+                        // Delete Button (Frosted crimson obsidian glass droplet with coral icon)
                         Transform.scale(
                           scale: (0.50 + (0.50 * progress)).clamp(0.0, 1.0),
                           child: GestureDetector(
@@ -461,27 +461,27 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                               widget.onDelete?.call();
                             },
                             child: Container(
-                              width: 38,
-                              height: 38,
+                              width: 36,
+                              height: 36,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFB91C1C),
+                                color: const Color(0x22EF4444),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFFEF4444).withOpacity(0.40),
-                                  width: 1.0,
+                                  color: const Color(0x55EF4444),
+                                  width: 0.8,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0x66B91C1C),
-                                    blurRadius: 8,
+                                    color: const Color(0x30EF4444),
+                                    blurRadius: 10,
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
                               child: const Icon(
                                 Icons.delete_rounded,
-                                size: 19,
-                                color: Colors.white,
+                                size: 17,
+                                color: Color(0xFFF87171),
                               ),
                             ),
                           ),
