@@ -223,74 +223,88 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                     ),
                   ],
                 ),
-                // Top Badge: In Hidden Mode, shows neutral "Protected" shield pill (NO financial leak, NO arrows, NO dots!)
-                // In Visible Mode, shows real savings or overspent percentage.
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
-                  child: _effectivePrivacyMode
-                      ? Container(
-                          key: const ValueKey('privacy_badge'),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: AppColors.cyan.withOpacity(0.30),
-                              width: 0.8,
-                            ),
+                // Top Badge: Smooth morphing pill transitioning between neutral Protected vault badge
+                // and visible savings/overspent status with animated width, color, and icon/text crossfade.
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 380),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(horizontal: 8.5, vertical: 3.5),
+                  decoration: BoxDecoration(
+                    color: _effectivePrivacyMode
+                        ? Colors.white.withOpacity(0.06)
+                        : (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: _effectivePrivacyMode
+                          ? AppColors.cyan.withOpacity(0.32)
+                          : (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 380),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.center,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: Tween<double>(begin: 0.88, end: 1.0).animate(animation),
+                            child: child,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.shield_outlined,
-                                size: 11,
-                                color: AppColors.cyan.withOpacity(0.9),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Protected',
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.cyan.withOpacity(0.9),
+                        );
+                      },
+                      child: _effectivePrivacyMode
+                          ? Row(
+                              key: const ValueKey('privacy_badge_content'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.shield_outlined,
+                                  size: 11,
+                                  color: AppColors.cyan.withOpacity(0.95),
                                 ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : Container(
-                          key: const ValueKey('visible_badge'),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                                size: 11,
-                                color: isPositive ? const Color(0xFF10B981) : maroonText,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                badgeLabel,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Protected',
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.cyan.withOpacity(0.95),
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              key: const ValueKey('visible_badge_content'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                                  size: 11,
                                   color: isPositive ? const Color(0xFF10B981) : maroonText,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  badgeLabel,
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isPositive ? const Color(0xFF10B981) : maroonText,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
                 ),
               ],
             ),
