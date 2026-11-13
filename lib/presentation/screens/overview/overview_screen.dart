@@ -153,6 +153,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 savingsRatePct: savingsPct,
                 todayIncomeCents: todayIncome,
                 todayExpensesCents: todayExpenses,
+                isPrivacyMode: widget.vaultState.isPrivacyMode,
               ),
               // Uniform 16px vertical rhythm: space above buttons
               const SizedBox(height: 16),
