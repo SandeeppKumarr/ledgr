@@ -19,7 +19,7 @@ class DeleteConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +45,7 @@ class DeleteConfirmSheet extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18.5,
+              fontSize: 18.0,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
               color: Colors.white,
@@ -54,14 +54,14 @@ class DeleteConfirmSheet extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // Message Description
           Text(
             message,
             style: TextStyle(
               fontSize: 13.5,
-              height: 1.45,
+              height: 1.40,
               fontWeight: FontWeight.w400,
               color: Colors.white.withOpacity(0.70),
               fontFamily: 'PlusJakartaSans',
@@ -69,7 +69,7 @@ class DeleteConfirmSheet extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // Two Action Buttons (Side by Side)
           Row(
@@ -80,10 +80,10 @@ class DeleteConfirmSheet extends StatelessWidget {
                   onTap: onCancel,
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    height: 48,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: Colors.white.withOpacity(0.14),
                         width: 0.8,
@@ -94,7 +94,7 @@ class DeleteConfirmSheet extends StatelessWidget {
                       'Cancel',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 14.5,
+                        fontSize: 14.0,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'PlusJakartaSans',
                       ),
@@ -110,10 +110,10 @@ class DeleteConfirmSheet extends StatelessWidget {
                   onTap: onConfirm,
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    height: 48,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: const Color(0x33EF4444),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: const Color(0x80EF4444),
                         width: 1.0,
@@ -131,7 +131,7 @@ class DeleteConfirmSheet extends StatelessWidget {
                       confirmLabel,
                       style: const TextStyle(
                         color: Color(0xFFFF6B6B),
-                        fontSize: 14.5,
+                        fontSize: 14.0,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'PlusJakartaSans',
                       ),
