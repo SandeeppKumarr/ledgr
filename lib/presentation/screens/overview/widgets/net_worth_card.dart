@@ -102,7 +102,7 @@ class NetWorthCard extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             // Unified Cash Flow Split Capsule
             _buildCashFlowSplitCapsule(),
           ],
@@ -126,123 +126,61 @@ class NetWorthCard extends StatelessWidget {
     final incomePct = (incomeRatio * 100).round();
     final expensePct = (expenseRatio * 100).round();
     final hasBoth = monthlyIncomeCents > 0 && monthlyExpensesCents > 0;
+    final isPrivacy = CurrencyFormatter.isPrivacyMode;
+
+    final incomeText = isPrivacy
+        ? '+\$••••••'
+        : '+${CurrencyFormatter.formatCents(monthlyIncomeCents)}';
+    final expenseText = isPrivacy
+        ? '-\$••••••'
+        : '-${CurrencyFormatter.formatCents(monthlyExpensesCents)}';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.04),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: Colors.white.withOpacity(0.08),
           width: 1,
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Income (left) vs Expenses (right)
+          // Top Row: +Income (emerald) on left vs -Expenses (coral) on right
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Income Side
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.emerald,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0x6000F5A0),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      const Text(
-                        'Income',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    CurrencyFormatter.formatCents(monthlyIncomeCents),
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ],
+              Text(
+                incomeText,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.emerald,
+                  letterSpacing: -0.3,
+                ),
               ),
-
-              // Expenses Side
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Expenses',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.coral,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0x60FF5277),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    CurrencyFormatter.formatCents(monthlyExpensesCents),
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ],
+              Text(
+                expenseText,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.coral,
+                  letterSpacing: -0.3,
+                ),
               ),
             ],
           ),
 
-          const SizedBox(height: 9),
+          const SizedBox(height: 6),
 
-          // Proportional Split Track
+          // Thick Proportional Split Gauge with embedded percentages
           ClipRRect(
             borderRadius: BorderRadius.circular(100),
             child: Container(
-              height: 6.0,
+              height: 17.0,
               width: double.infinity,
               color: Colors.white.withOpacity(0.06),
               child: Row(
@@ -251,59 +189,73 @@ class NetWorthCard extends StatelessWidget {
                     Flexible(
                       flex: (incomeRatio * 1000).toInt(),
                       child: Container(
+                        height: double.infinity,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             colors: [AppColors.emeraldDark, AppColors.emerald],
                           ),
                         ),
+                        alignment: Alignment.center,
+                        child: incomeRatio >= 0.08
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(
+                                    '$incomePct%',
+                                    style: const TextStyle(
+                                      fontFamily: 'PlusJakartaSans',
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF052B1E),
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
                     ),
                   if (hasBoth)
                     Container(
                       width: 2.0,
+                      height: double.infinity,
                       color: const Color(0xFF10131C),
                     ),
                   if (expenseRatio > 0)
                     Flexible(
                       flex: (expenseRatio * 1000).toInt(),
                       child: Container(
+                        height: double.infinity,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [AppColors.coral, Color(0xFFFF7A97)],
+                            colors: [Color(0xFFE03E65), AppColors.coral],
                           ),
                         ),
+                        alignment: Alignment.center,
+                        child: expenseRatio >= 0.08
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(
+                                    '$expensePct%',
+                                    style: const TextStyle(
+                                      fontFamily: 'PlusJakartaSans',
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
                     ),
                 ],
               ),
             ),
-          ),
-
-          const SizedBox(height: 5),
-
-          // Percentage Micro Labels
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$incomePct% flow',
-                style: TextStyle(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.emerald.withOpacity(0.85),
-                  letterSpacing: 0.1,
-                ),
-              ),
-              Text(
-                '$expensePct% flow',
-                style: TextStyle(
-                  fontSize: 10.0,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.coral.withOpacity(0.85),
-                  letterSpacing: 0.1,
-                ),
-              ),
-            ],
           ),
         ],
       ),
