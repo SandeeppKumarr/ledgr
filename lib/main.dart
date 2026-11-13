@@ -10,7 +10,9 @@ import 'presentation/screens/analytics/analytics_screen.dart';
 import 'presentation/screens/budgets/budgets_screen.dart';
 import 'presentation/screens/budgets/widgets/add_budget_sheet.dart';
 import 'presentation/screens/ledger/ledger_screen.dart';
-import 'presentation/screens/log_transaction/log_transaction_sheet.dart';
+import 'presentation/screens/transactions/log_expense_sheet.dart';
+import 'presentation/screens/transactions/log_income_sheet.dart';
+import 'presentation/screens/transactions/log_transfer_sheet.dart';
 import 'presentation/screens/overview/overview_screen.dart';
 import 'presentation/screens/overview/widgets/add_account_sheet.dart';
 import 'presentation/screens/overview/widgets/delete_confirm_sheet.dart';
@@ -103,7 +105,6 @@ class _MainShellState extends State<MainShell>
   late Animation<double> _transferAnim;
   late Animation<double> _incomeAnim;
   late Animation<double> _expenseAnim;
-  late Animation<double> _scrimAnim;
   late Animation<double> _morphAnimation;
   bool _isDialOpen = false;
   bool _isNavbarMorphed = false;
@@ -113,10 +114,9 @@ class _MainShellState extends State<MainShell>
   bool _isDragging = false;
   double _dragHeight = 346.0;
   double _dragTouchOffsetFromTop = 0.0;
-  double _dragStartY = 0.0;
 
   double get _currentCardTargetHeight =>
-      _morphCardMode == MorphCardMode.confirmDelete ? 194.0 : 308.0;
+      _morphCardMode == MorphCardMode.confirmDelete ? 194.0 : 342.0;
 
   @override
   void initState() {
@@ -174,12 +174,6 @@ class _MainShellState extends State<MainShell>
       curve: const Interval(0.30, 1.0, curve: Curves.easeOutBack),
       reverseCurve: const Interval(0.30, 1.0, curve: Curves.easeInCubic),
     );
-
-    _scrimAnim = CurvedAnimation(
-      parent: _dialController,
-      curve: Curves.easeOut,
-      reverseCurve: Curves.easeIn,
-    );
   }
 
   @override
@@ -196,8 +190,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.accountForm;
-    _dragHeight = 308.0;
-    _dragStartY = 0.0;
+    _dragHeight = 342.0;
     setState(() {
       _editingAccount = account;
       _deleteConfig = null;
@@ -222,7 +215,6 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _morphCardMode = MorphCardMode.confirmDelete;
     _dragHeight = 194.0;
-    _dragStartY = 0.0;
     setState(() {
       _deleteConfig = ConfirmDeleteConfig(
         title: title,
@@ -303,7 +295,6 @@ class _MainShellState extends State<MainShell>
     final currentTopY = cardBottomY - currentH;
 
     _dragTouchOffsetFromTop = event.position.dy - currentTopY;
-    _dragStartY = event.position.dy;
     _dragHeight = currentH;
     setState(() => _isDragging = true);
   }
@@ -528,23 +519,72 @@ class _MainShellState extends State<MainShell>
     });
   }
 
-  void _onPillTap(String action) {
-    HapticFeedback.mediumImpact();
-    _closeDial();
-    _openLogSheet(action);
-  }
-
-  void _openLogSheet([String initialType = 'EXPENSE', Transaction? transaction]) {
+  void _openLogExpenseSheet({Transaction? transaction}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => LogTransactionSheet(
+      builder: (_) => LogExpenseSheet(
         vaultState: widget.vaultState,
-        initialType: initialType,
         transaction: transaction,
       ),
     );
+  }
+
+  void _openLogIncomeSheet({Transaction? transaction}) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => LogIncomeSheet(
+        vaultState: widget.vaultState,
+        transaction: transaction,
+      ),
+    );
+  }
+
+  void _openLogTransferSheet({Transaction? transaction}) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => LogTransferSheet(
+        vaultState: widget.vaultState,
+        transaction: transaction,
+      ),
+    );
+  }
+
+  void _onPillTap(String action) {
+    HapticFeedback.mediumImpact();
+    _closeDial();
+    switch (action.toUpperCase()) {
+      case 'INCOME':
+        _openLogIncomeSheet();
+        break;
+      case 'TRANSFER':
+        _openLogTransferSheet();
+        break;
+      case 'EXPENSE':
+      default:
+        _openLogExpenseSheet();
+        break;
+    }
+  }
+
+  void _onEditTransaction(Transaction tx) {
+    switch (tx.txType.toUpperCase()) {
+      case 'INCOME':
+        _openLogIncomeSheet(transaction: tx);
+        break;
+      case 'TRANSFER':
+        _openLogTransferSheet(transaction: tx);
+        break;
+      case 'EXPENSE':
+      default:
+        _openLogExpenseSheet(transaction: tx);
+        break;
+    }
   }
 
   @override
@@ -593,17 +633,17 @@ class _MainShellState extends State<MainShell>
                 children: [
                   OverviewScreen(
                     vaultState: widget.vaultState,
-                    onLogEntryPressed: () => _openLogSheet('EXPENSE'),
+                    onLogEntryPressed: () => _openLogExpenseSheet(),
                     onAddAccountPressed: () => _openAddAccountSheet(),
                     onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
                     onDeleteAccountPressed: (acc) => _openDeleteAccountConfirmation(acc),
-                    onEditTransactionPressed: (tx) => _openLogSheet(tx.txType, tx),
+                    onEditTransactionPressed: (tx) => _onEditTransaction(tx),
                     onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
                   ),
                   LedgerScreen(
                     vaultState: widget.vaultState,
-                    onLogEntryPressed: () => _openLogSheet('EXPENSE'),
+                    onLogEntryPressed: () => _openLogExpenseSheet(),
                   ),
                   AnalyticsScreen(
                     vaultState: widget.vaultState,

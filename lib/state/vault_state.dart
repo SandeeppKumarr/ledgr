@@ -60,6 +60,37 @@ class VaultState extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<Account> get accounts => _summary?.accounts ?? [];
+  List<String> get categories => _repository.categories;
+
+  Future<bool> addCategory(String name) async {
+    final success = await _repository.addCategory(name);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> createTransfer({
+    required String fromAccountId,
+    required String toAccountId,
+    required int amountCents,
+    required String notes,
+    int? timestampMs,
+  }) async {
+    final success = await _repository.createTransfer(
+      fromAccountId: fromAccountId,
+      toAccountId: toAccountId,
+      amountCents: amountCents,
+      notes: notes,
+      timestampMs: timestampMs,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
   Future<bool> createTransaction({
     required String accountId,
     required String txType,
@@ -67,6 +98,7 @@ class VaultState extends ChangeNotifier {
     required String category,
     required String payee,
     required String notes,
+    int? timestampMs,
   }) async {
     final success = await _repository.insertTransaction(
       accountId: accountId,
@@ -75,6 +107,7 @@ class VaultState extends ChangeNotifier {
       category: category,
       payee: payee,
       notes: notes,
+      timestampMs: timestampMs,
     );
     if (success) {
       await refresh();
@@ -90,6 +123,7 @@ class VaultState extends ChangeNotifier {
     required String category,
     required String payee,
     required String notes,
+    int? timestampMs,
   }) async {
     final success = await _repository.updateTransaction(
       id: id,
@@ -99,6 +133,7 @@ class VaultState extends ChangeNotifier {
       category: category,
       payee: payee,
       notes: notes,
+      timestampMs: timestampMs,
     );
     if (success) {
       await refresh();

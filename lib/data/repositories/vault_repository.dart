@@ -14,6 +14,9 @@ class VaultRepository {
   final List<Account> _accounts = [];
   final List<Transaction> _transactions = [];
   final List<Budget> _budgets = [];
+  final List<String> _categories = [];
+
+  List<String> get categories => List.unmodifiable(_categories);
 
   Future<void> init() async {
     if (_initialized) return;
@@ -28,6 +31,7 @@ class VaultRepository {
           _accounts.clear();
           _transactions.clear();
           _budgets.clear();
+          _categories.clear();
 
           if (data['accounts'] is List) {
             for (final a in data['accounts']) {
@@ -44,12 +48,22 @@ class VaultRepository {
               _budgets.add(Budget.fromJson(b as Map<String, dynamic>));
             }
           }
+          if (data['categories'] is List) {
+            for (final c in data['categories']) {
+              if (c is String && c.trim().isNotEmpty && !_categories.contains(c.trim())) {
+                _categories.add(c.trim());
+              }
+            }
+          }
         }
       }
 
       // If empty, seed initial starter data matching original
       if (_accounts.isEmpty) {
         _seedStarterData();
+        await _persist();
+      } else if (_categories.isEmpty) {
+        _seedDefaultCategories();
         await _persist();
       }
 
@@ -160,6 +174,38 @@ class VaultRepository {
         timestampMs: now - 3600000 * 2,
       ),
     ]);
+
+    _seedDefaultCategories();
+  }
+
+  void _seedDefaultCategories() {
+    _categories.clear();
+    _categories.addAll([
+      'Dining',
+      'Groceries',
+      'Housing',
+      'Tech',
+      'Travel',
+      'Entertainment',
+      'Shopping',
+      'Health',
+      'Utilities',
+      'General',
+      'Salary',
+      'Freelance',
+      'Investments',
+    ]);
+  }
+
+  Future<bool> addCategory(String name) async {
+    final clean = name.trim();
+    if (clean.isEmpty) return false;
+    final formatted = clean[0].toUpperCase() + clean.substring(1);
+    if (_categories.contains(formatted)) return true;
+    if (_categories.length >= 20) return false; // Capped at 20 as requested!
+    _categories.add(formatted);
+    await _persist();
+    return true;
   }
 
   Future<void> _persist() async {
@@ -169,6 +215,7 @@ class VaultRepository {
           'accounts': _accounts.map((a) => a.toJson()).toList(),
           'transactions': _transactions.map((t) => t.toJson()).toList(),
           'budgets': _budgets.map((b) => b.toJson()).toList(),
+          'categories': _categories,
         };
         await _dataFile!.writeAsString(jsonEncode(data), flush: true);
       }
@@ -265,6 +312,7 @@ class VaultRepository {
     required String category,
     required String payee,
     required String notes,
+    int? timestampMs,
   }) async {
     final newTx = Transaction(
       id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
@@ -274,7 +322,7 @@ class VaultRepository {
       category: category,
       payee: payee,
       notes: notes,
-      timestampMs: DateTime.now().millisecondsSinceEpoch,
+      timestampMs: timestampMs ?? DateTime.now().millisecondsSinceEpoch,
     );
     _transactions.insert(0, newTx);
 
@@ -299,6 +347,60 @@ class VaultRepository {
     return true;
   }
 
+  Future<bool> createTransfer({
+    required String fromAccountId,
+    required String toAccountId,
+    required int amountCents,
+    required String notes,
+    int? timestampMs,
+  }) async {
+    final now = timestampMs ?? DateTime.now().millisecondsSinceEpoch;
+    final toAcc = _accounts.firstWhere((a) => a.id == toAccountId, orElse: () => _accounts.first);
+
+    final newTx = Transaction(
+      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      accountId: fromAccountId,
+      txType: 'TRANSFER',
+      amountCents: amountCents,
+      category: 'Transfer',
+      payee: 'Transfer to ${toAcc.name}',
+      notes: notes,
+      timestampMs: now,
+    );
+    _transactions.insert(0, newTx);
+
+    // Debit fromAccount
+    final fromIdx = _accounts.indexWhere((a) => a.id == fromAccountId);
+    if (fromIdx != -1) {
+      final acc = _accounts[fromIdx];
+      _accounts[fromIdx] = Account(
+        id: acc.id,
+        name: acc.name,
+        accountType: acc.accountType,
+        balanceCents: acc.balanceCents - amountCents,
+        currency: acc.currency,
+        subtitle: acc.subtitle,
+      );
+    }
+
+    // Credit toAccount
+    final toIdx = _accounts.indexWhere((a) => a.id == toAccountId);
+    if (toIdx != -1) {
+      final acc = _accounts[toIdx];
+      _accounts[toIdx] = Account(
+        id: acc.id,
+        name: acc.name,
+        accountType: acc.accountType,
+        balanceCents: acc.balanceCents + amountCents,
+        currency: acc.currency,
+        subtitle: acc.subtitle,
+      );
+    }
+
+    await _persist();
+    return true;
+  }
+
   Future<bool> updateTransaction({
     required String id,
     required String accountId,
@@ -307,6 +409,7 @@ class VaultRepository {
     required String category,
     required String payee,
     required String notes,
+    int? timestampMs,
   }) async {
     final idx = _transactions.indexWhere((t) => t.id == id);
     if (idx != -1) {
@@ -354,7 +457,7 @@ class VaultRepository {
         category: category,
         payee: payee,
         notes: notes,
-        timestampMs: oldTx.timestampMs,
+        timestampMs: timestampMs ?? oldTx.timestampMs,
       );
 
       await _persist();
@@ -396,6 +499,7 @@ class VaultRepository {
     required String currency,
     required String subtitle,
   }) async {
+    if (_accounts.length >= 20) return false; // Capped at 20 accounts!
     final newAcc = Account(
       id: 'acc_${DateTime.now().millisecondsSinceEpoch}',
       name: name,
