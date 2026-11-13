@@ -1,3 +1,4 @@
+import '../../../../domain/models/models.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,11 +11,13 @@ import 'widgets/transaction_type_selector.dart';
 class LogTransactionSheet extends StatefulWidget {
   final VaultState vaultState;
   final String initialType;
+  final Transaction? transaction;
 
   const LogTransactionSheet({
     super.key,
     required this.vaultState,
     this.initialType = 'EXPENSE',
+    this.transaction,
   });
 
   @override
@@ -32,10 +35,20 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
   @override
   void initState() {
     super.initState();
-    _txType = widget.initialType;
-    final accounts = widget.vaultState.summary?.accounts ?? [];
-    if (accounts.isNotEmpty) {
-      _selectedAccountId = accounts.first.id;
+    if (widget.transaction != null) {
+      final tx = widget.transaction!;
+      _txType = tx.txType;
+      _amountString = (tx.amountCents / 100.0).toStringAsFixed(2);
+      _selectedCategory = tx.category;
+      _selectedAccountId = tx.accountId;
+      _payeeController.text = tx.payee;
+      _notesController.text = tx.notes;
+    } else {
+      _txType = widget.initialType;
+      final accounts = widget.vaultState.summary?.accounts ?? [];
+      if (accounts.isNotEmpty) {
+        _selectedAccountId = accounts.first.id;
+      }
     }
   }
 
@@ -71,14 +84,27 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
         ? _selectedCategory
         : _payeeController.text.trim();
 
-    final success = await widget.vaultState.createTransaction(
-      accountId: _selectedAccountId,
-      txType: _txType,
-      amountCents: amountCents,
-      category: _selectedCategory,
-      payee: payee,
-      notes: _notesController.text.trim(),
-    );
+    final bool success;
+    if (widget.transaction != null) {
+      success = await widget.vaultState.editTransaction(
+        id: widget.transaction!.id,
+        accountId: _selectedAccountId,
+        txType: _txType,
+        amountCents: amountCents,
+        category: _selectedCategory,
+        payee: payee,
+        notes: _notesController.text.trim(),
+      );
+    } else {
+      success = await widget.vaultState.createTransaction(
+        accountId: _selectedAccountId,
+        txType: _txType,
+        amountCents: amountCents,
+        category: _selectedCategory,
+        payee: payee,
+        notes: _notesController.text.trim(),
+      );
+    }
 
     if (mounted && success) {
       Navigator.of(context).pop();
@@ -235,9 +261,9 @@ class _LogTransactionSheetState extends State<LogTransactionSheet> {
                           ),
                         ],
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
-                          'Save Transaction',
+                          widget.transaction != null ? 'Update Transaction' : 'Save Transaction',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

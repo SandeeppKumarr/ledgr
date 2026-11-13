@@ -82,6 +82,30 @@ class VaultState extends ChangeNotifier {
     return success;
   }
 
+  Future<bool> editTransaction({
+    required String id,
+    required String accountId,
+    required String txType,
+    required int amountCents,
+    required String category,
+    required String payee,
+    required String notes,
+  }) async {
+    final success = await _repository.updateTransaction(
+      id: id,
+      accountId: accountId,
+      txType: txType,
+      amountCents: amountCents,
+      category: category,
+      payee: payee,
+      notes: notes,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
   Future<bool> deleteTx(String id) async {
     final success = await _repository.removeTransaction(id);
     if (success) {

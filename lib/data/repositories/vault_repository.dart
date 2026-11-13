@@ -299,6 +299,70 @@ class VaultRepository {
     return true;
   }
 
+  Future<bool> updateTransaction({
+    required String id,
+    required String accountId,
+    required String txType,
+    required int amountCents,
+    required String category,
+    required String payee,
+    required String notes,
+  }) async {
+    final idx = _transactions.indexWhere((t) => t.id == id);
+    if (idx != -1) {
+      final oldTx = _transactions[idx];
+      // 1. Revert old transaction effect on old account
+      final oldAccIdx = _accounts.indexWhere((a) => a.id == oldTx.accountId);
+      if (oldAccIdx != -1) {
+        final acc = _accounts[oldAccIdx];
+        final revertedBalance = oldTx.txType == 'INCOME'
+            ? acc.balanceCents - oldTx.amountCents
+            : acc.balanceCents + oldTx.amountCents;
+        _accounts[oldAccIdx] = Account(
+          id: acc.id,
+          name: acc.name,
+          accountType: acc.accountType,
+          balanceCents: revertedBalance,
+          currency: acc.currency,
+          subtitle: acc.subtitle,
+        );
+      }
+
+      // 2. Apply new transaction effect on new account
+      final newAccIdx = _accounts.indexWhere((a) => a.id == accountId);
+      if (newAccIdx != -1) {
+        final acc = _accounts[newAccIdx];
+        final newBalance = txType == 'INCOME'
+            ? acc.balanceCents + amountCents
+            : acc.balanceCents - amountCents;
+        _accounts[newAccIdx] = Account(
+          id: acc.id,
+          name: acc.name,
+          accountType: acc.accountType,
+          balanceCents: newBalance,
+          currency: acc.currency,
+          subtitle: acc.subtitle,
+        );
+      }
+
+      // 3. Update transaction record
+      _transactions[idx] = Transaction(
+        id: id,
+        accountId: accountId,
+        txType: txType,
+        amountCents: amountCents,
+        category: category,
+        payee: payee,
+        notes: notes,
+        timestampMs: oldTx.timestampMs,
+      );
+
+      await _persist();
+      return true;
+    }
+    return false;
+  }
+
   Future<bool> removeTransaction(String id) async {
     final idx = _transactions.indexWhere((t) => t.id == id);
     if (idx != -1) {

@@ -444,7 +444,7 @@ class _MainShellState extends State<MainShell>
     _openLogSheet(action);
   }
 
-  void _openLogSheet([String initialType = 'EXPENSE']) {
+  void _openLogSheet([String initialType = 'EXPENSE', Transaction? transaction]) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -452,6 +452,7 @@ class _MainShellState extends State<MainShell>
       builder: (_) => LogTransactionSheet(
         vaultState: widget.vaultState,
         initialType: initialType,
+        transaction: transaction,
       ),
     );
   }
@@ -505,6 +506,7 @@ class _MainShellState extends State<MainShell>
                     onLogEntryPressed: () => _openLogSheet('EXPENSE'),
                     onAddAccountPressed: () => _openAddAccountSheet(),
                     onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
+                    onEditTransactionPressed: (tx) => _openLogSheet(tx.txType, tx),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
                   ),
                   LedgerScreen(
