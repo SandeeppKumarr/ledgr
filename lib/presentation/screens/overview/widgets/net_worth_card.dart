@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../widgets/glass_card.dart';
@@ -73,9 +74,9 @@ class _NetWorthCardState extends State<NetWorthCard> {
                     const Text(
                       'NET WORTH',
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 12.0,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
+                        letterSpacing: 1.2,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -132,101 +133,66 @@ class _NetWorthCardState extends State<NetWorthCard> {
     );
   }
 
-  // Account Type Selector-style sliding frosted glass period switcher
+  // Authentic Account-Type Selector using GlassTabBar.bottom with stretch physics
   Widget _buildAccountStylePeriodSwitcher() {
     return Container(
-      width: 124,
-      height: 28,
-      padding: const EdgeInsets.all(2.5),
+      width: 145,
+      height: 32,
       decoration: BoxDecoration(
         color: const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.08),
-          width: 0.8,
-        ),
       ),
-      child: Stack(
-        children: [
-          // 1. Sliding Frosted Glass Indicator Pill (mirrors Account Type GlassTabBar indicator)
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            alignment: _isToday ? Alignment.centerLeft : Alignment.centerRight,
-            child: FractionallySizedBox(
-              widthFactor: 0.5,
-              heightFactor: 1.0,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0x38FFFFFF),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.22),
-                    width: 0.8,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // 2. Interactive Clickable Labels Row
-          Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    if (!_isToday) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _isToday = true);
-                    }
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Center(
-                    child: Text(
-                      'Today',
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 10.0,
-                        fontWeight: _isToday ? FontWeight.w700 : FontWeight.w600,
-                        color: _isToday ? Colors.white : const Color(0xFF8E93A2),
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    if (_isToday) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _isToday = false);
-                    }
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Center(
-                    child: Text(
-                      'Month',
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 10.0,
-                        fontWeight: !_isToday ? FontWeight.w700 : FontWeight.w600,
-                        color: !_isToday ? Colors.white : const Color(0xFF8E93A2),
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+      child: GlassTabBar.bottom(
+        selectedIndex: _isToday ? 0 : 1,
+        onTabSelected: (index) {
+          HapticFeedback.selectionClick();
+          setState(() => _isToday = (index == 0));
+        },
+        horizontalPadding: 0,
+        verticalPadding: 0,
+        barHeight: 32,
+        barBorderRadius: 10,
+        settings: const LiquidGlassSettings(
+          glassColor: Color(0x0AFFFFFF),
+          thickness: 24,
+          blur: 1.5,
+          chromaticAberration: 0.015,
+          saturation: 1.6,
+          lightIntensity: 0.15,
+          ambientStrength: 0.2,
+        ),
+        indicatorColor: const Color(0x38FFFFFF),
+        indicatorSettings: const LiquidGlassSettings(
+          glassColor: Color(0x40FFFFFF),
+          thickness: 24,
+          blur: 2.0,
+          chromaticAberration: 0.01,
+          lightIntensity: 0.40,
+          ambientStrength: 0.35,
+        ),
+        quality: GlassQuality.premium,
+        backgroundQuality: GlassQuality.premium,
+        springDescription: GlassSpring.snappy(
+          duration: const Duration(milliseconds: 550),
+        ),
+        selectedLabelColor: Colors.white,
+        unselectedLabelColor: const Color(0xFF8E93A2),
+        labelFontSize: 10.0,
+        selectedLabelStyle: const TextStyle(
+          fontSize: 10.0,
+          fontWeight: FontWeight.w600,
+          fontFamily: 'PlusJakartaSans',
+          letterSpacing: -0.2,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 10.0,
+          fontWeight: FontWeight.w500,
+          fontFamily: 'PlusJakartaSans',
+          letterSpacing: -0.2,
+        ),
+        tabs: const [
+          GlassTab(label: 'Today'),
+          GlassTab(label: 'Month'),
         ],
       ),
     );
@@ -282,9 +248,9 @@ class _NetWorthCardState extends State<NetWorthCard> {
                 'CASH FLOW',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: 10.0,
+                  fontSize: 12.0,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.9,
+                  letterSpacing: 1.2,
                   color: AppColors.textSecondary,
                 ),
               ),
