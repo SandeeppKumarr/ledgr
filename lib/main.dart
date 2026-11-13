@@ -13,7 +13,27 @@ import 'presentation/screens/ledger/ledger_screen.dart';
 import 'presentation/screens/log_transaction/log_transaction_sheet.dart';
 import 'presentation/screens/overview/overview_screen.dart';
 import 'presentation/screens/overview/widgets/add_account_sheet.dart';
+import 'presentation/screens/overview/widgets/delete_confirm_sheet.dart';
 import 'state/vault_state.dart';
+
+enum MorphCardMode {
+  accountForm,
+  confirmDelete,
+}
+
+class ConfirmDeleteConfig {
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final Future<void> Function() onConfirm;
+
+  const ConfirmDeleteConfig({
+    required this.title,
+    required this.message,
+    this.confirmLabel = 'Delete',
+    required this.onConfirm,
+  });
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -87,11 +107,16 @@ class _MainShellState extends State<MainShell>
   late Animation<double> _morphAnimation;
   bool _isDialOpen = false;
   bool _isNavbarMorphed = false;
+  MorphCardMode _morphCardMode = MorphCardMode.accountForm;
+  ConfirmDeleteConfig? _deleteConfig;
   Account? _editingAccount;
   bool _isDragging = false;
   double _dragHeight = 346.0;
   double _dragTouchOffsetFromTop = 0.0;
   double _dragStartY = 0.0;
+
+  double get _currentCardTargetHeight =>
+      _morphCardMode == MorphCardMode.confirmDelete ? 230.0 : 346.0;
 
   @override
   void initState() {
@@ -170,16 +195,73 @@ class _MainShellState extends State<MainShell>
       _closeDial();
     }
     _isDragging = false;
+    _morphCardMode = MorphCardMode.accountForm;
     _dragHeight = 346.0;
     _dragStartY = 0.0;
     setState(() {
       _editingAccount = account;
+      _deleteConfig = null;
       _isNavbarMorphed = true;
     });
     _morphController.animateTo(
       1.0,
       duration: const Duration(milliseconds: 850),
       curve: Curves.linear,
+    );
+  }
+
+  void _openDeleteConfirmation({
+    required String title,
+    required String message,
+    required Future<void> Function() onConfirm,
+  }) {
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.confirmDelete;
+    _dragHeight = 230.0;
+    _dragStartY = 0.0;
+    setState(() {
+      _deleteConfig = ConfirmDeleteConfig(
+        title: title,
+        message: message,
+        onConfirm: onConfirm,
+      );
+      _editingAccount = null;
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
+    );
+  }
+
+  void _openDeleteAccountConfirmation(Account account) {
+    _openDeleteConfirmation(
+      title: 'Delete "${account.name}"?',
+      message:
+          'Are you sure you want to delete "${account.name}"? Past transactions will be kept and marked as Archived.',
+      onConfirm: () async {
+        HapticFeedback.heavyImpact();
+        await widget.vaultState.removeAccount(account.id);
+      },
+    );
+  }
+
+  void _openDeleteTransactionConfirmation(Transaction tx) {
+    final payeeOrCat = tx.payee.isNotEmpty ? tx.payee : tx.category;
+    final amountStr = (tx.amountCents / 100.0).toStringAsFixed(2);
+    _openDeleteConfirmation(
+      title: 'Delete Transaction?',
+      message:
+          'Are you sure you want to delete this \$$amountStr transaction for "$payeeOrCat"? This will revert its effect on your balance.',
+      onConfirm: () async {
+        HapticFeedback.heavyImpact();
+        await widget.vaultState.deleteTx(tx.id);
+      },
     );
   }
 
@@ -196,6 +278,8 @@ class _MainShellState extends State<MainShell>
         setState(() {
           _isNavbarMorphed = false;
           _editingAccount = null;
+          _deleteConfig = null;
+          _morphCardMode = MorphCardMode.accountForm;
         });
       }
     }).catchError((_) {});
@@ -207,7 +291,7 @@ class _MainShellState extends State<MainShell>
     }
     final screenH = MediaQuery.of(context).size.height;
     final cardBottomY = screenH - 20.0;
-    const targetHeight = 346.0;
+    final targetHeight = _currentCardTargetHeight;
 
     final currentH = _isDragging
         ? _dragHeight
@@ -229,7 +313,7 @@ class _MainShellState extends State<MainShell>
 
     final screenH = MediaQuery.of(context).size.height;
     final cardBottomY = screenH - 20.0;
-    const targetHeight = 346.0;
+    final targetHeight = _currentCardTargetHeight;
 
     final desiredTopY = event.position.dy - _dragTouchOffsetFromTop;
     final newHeight = (cardBottomY - desiredTopY).clamp(64.0, targetHeight);
@@ -249,6 +333,9 @@ class _MainShellState extends State<MainShell>
         if (mounted) {
           setState(() {
             _isNavbarMorphed = false;
+            _editingAccount = null;
+            _deleteConfig = null;
+            _morphCardMode = MorphCardMode.accountForm;
           });
         }
       }).catchError((_) {});
@@ -273,7 +360,7 @@ class _MainShellState extends State<MainShell>
   }
 
   void _finishDrag(double currentY) {
-    const targetHeight = 346.0;
+    final targetHeight = _currentCardTargetHeight;
     final hProgress =
         ((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
 
@@ -297,6 +384,9 @@ class _MainShellState extends State<MainShell>
         if (mounted) {
           setState(() {
             _isNavbarMorphed = false;
+            _editingAccount = null;
+            _deleteConfig = null;
+            _morphCardMode = MorphCardMode.accountForm;
           });
         }
       }).catchError((_) {});
@@ -506,7 +596,9 @@ class _MainShellState extends State<MainShell>
                     onLogEntryPressed: () => _openLogSheet('EXPENSE'),
                     onAddAccountPressed: () => _openAddAccountSheet(),
                     onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
+                    onDeleteAccountPressed: (acc) => _openDeleteAccountConfirmation(acc),
                     onEditTransactionPressed: (tx) => _openLogSheet(tx.txType, tx),
+                    onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
                   ),
                   LedgerScreen(
@@ -704,7 +796,7 @@ class _MainShellState extends State<MainShell>
                     animation: _morphAnimation,
                     builder: (context, _) {
                       const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
-                      const targetHeight = 346.0; // Fits full card with vertical icon+label selector
+                      final targetHeight = _currentCardTargetHeight;
 
                       final morph = _isDragging
                           ? (0.53 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.47))
@@ -832,13 +924,26 @@ class _MainShellState extends State<MainShell>
                                           left: 0,
                                           right: 0,
                                           height: targetHeight,
-                                          child: AddAccountSheet(
-                                            key: ValueKey(_editingAccount?.id ?? 'add'),
-                                            vaultState: widget.vaultState,
-                                            onClose: _closeNavbarMorph,
-                                            isEmbedded: true,
-                                            initialAccount: _editingAccount,
-                                          ),
+                                          child: _morphCardMode == MorphCardMode.confirmDelete && _deleteConfig != null
+                                              ? DeleteConfirmSheet(
+                                                  key: ValueKey(_deleteConfig!.title),
+                                                  title: _deleteConfig!.title,
+                                                  message: _deleteConfig!.message,
+                                                  confirmLabel: _deleteConfig!.confirmLabel,
+                                                  onCancel: _closeNavbarMorph,
+                                                  onConfirm: () async {
+                                                    final fn = _deleteConfig!.onConfirm;
+                                                    _closeNavbarMorph();
+                                                    await fn();
+                                                  },
+                                                )
+                                              : AddAccountSheet(
+                                                  key: ValueKey(_editingAccount?.id ?? 'add'),
+                                                  vaultState: widget.vaultState,
+                                                  onClose: _closeNavbarMorph,
+                                                  isEmbedded: true,
+                                                  initialAccount: _editingAccount,
+                                                ),
                                         ),
 
                                       // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)

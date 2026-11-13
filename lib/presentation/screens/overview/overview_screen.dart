@@ -10,14 +10,15 @@ import 'widgets/app_header.dart';
 import 'widgets/net_worth_card.dart';
 import 'widgets/quick_actions_row.dart';
 import 'widgets/recent_activity_section.dart';
-import '../../widgets/obsidian_confirm_dialog.dart';
 
 class OverviewScreen extends StatefulWidget {
   final VaultState vaultState;
   final VoidCallback onLogEntryPressed;
   final VoidCallback onAddAccountPressed;
   final Function(Account)? onEditAccountPressed;
+  final Function(Account)? onDeleteAccountPressed;
   final Function(Transaction)? onEditTransactionPressed;
+  final Function(Transaction)? onDeleteTransactionPressed;
   final Function(int) onNavigateTab;
 
   const OverviewScreen({
@@ -26,7 +27,9 @@ class OverviewScreen extends StatefulWidget {
     required this.onLogEntryPressed,
     required this.onAddAccountPressed,
     this.onEditAccountPressed,
+    this.onDeleteAccountPressed,
     this.onEditTransactionPressed,
+    this.onDeleteTransactionPressed,
     required this.onNavigateTab,
   });
 
@@ -62,23 +65,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
         _scrollProgress = progress;
       });
     }
-  }
-
-  void _confirmDeleteTransaction(BuildContext context, Transaction tx) {
-    final payeeOrCat = tx.payee.isNotEmpty ? tx.payee : tx.category;
-    final amountStr = (tx.amountCents / 100.0).toStringAsFixed(2);
-    showObsidianConfirmDialog(
-      context: context,
-      title: 'Delete Transaction?',
-      message:
-          'Are you sure you want to delete this \$$amountStr transaction for "$payeeOrCat"? This action cannot be undone.',
-      confirmLabel: 'Delete',
-      isDestructive: true,
-      onConfirm: () async {
-        HapticFeedback.mediumImpact();
-        await widget.vaultState.deleteTx(tx.id);
-      },
-    );
   }
 
   void _showExportModal(BuildContext context) {
@@ -200,6 +186,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                               vaultState: widget.vaultState,
                               onAddAccount: widget.onAddAccountPressed,
                               onEditAccount: widget.onEditAccountPressed,
+                              onDeleteAccount: widget.onDeleteAccountPressed,
                             ),
                             // Arrow 3: Exactly 16px between Accounts Card and RECENT ACTIVITY header (12 + 4 margin = 16)
                             const SizedBox(height: 12),
@@ -208,7 +195,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                               accounts: accounts,
                               onViewAll: () => widget.onNavigateTab(1),
                               onEditTransaction: widget.onEditTransactionPressed,
-                              onDeleteTransaction: (tx) => _confirmDeleteTransaction(context, tx),
+                              onDeleteTransaction: widget.onDeleteTransactionPressed,
                             ),
                             // Exactly 16px clearance above floating navbar (100 - 84 navbar footprint = 16)
                             const SizedBox(height: 100),

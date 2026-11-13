@@ -8,13 +8,13 @@ import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/morphing_privacy_amount.dart';
-import '../../../widgets/obsidian_confirm_dialog.dart';
 
 class AccountCard extends StatelessWidget {
   final Account account;
   final VaultState vaultState;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const AccountCard({
     super.key,
@@ -22,6 +22,7 @@ class AccountCard extends StatelessWidget {
     required this.vaultState,
     this.onTap,
     this.onEdit,
+    this.onDelete,
   });
 
   static Color getColorForType(String type) {
@@ -76,21 +77,6 @@ class AccountCard extends StatelessWidget {
       default:
         return type.toUpperCase();
     }
-  }
-
-  void _openDelete(BuildContext context) {
-    showObsidianConfirmDialog(
-      context: context,
-      title: 'Delete "${account.name}"?',
-      message:
-          'This will remove "${account.name}" from your active accounts. Past transactions associated with it will remain in your vault under Archived.',
-      confirmLabel: 'Delete',
-      isDestructive: true,
-      onConfirm: () async {
-        HapticFeedback.heavyImpact();
-        await vaultState.removeAccount(account.id);
-      },
-    );
   }
 
   @override
@@ -238,7 +224,7 @@ class AccountCard extends StatelessWidget {
                           const Duration(milliseconds: 150),
                           () {
                             if (context.mounted) {
-                              _openDelete(context);
+                              onDelete?.call();
                             }
                           },
                         );

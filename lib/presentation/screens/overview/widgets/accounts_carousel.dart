@@ -12,6 +12,7 @@ class AccountsCarousel extends StatelessWidget {
   final VaultState vaultState;
   final VoidCallback onAddAccount;
   final Function(Account)? onEditAccount;
+  final Function(Account)? onDeleteAccount;
 
   const AccountsCarousel({
     super.key,
@@ -19,6 +20,7 @@ class AccountsCarousel extends StatelessWidget {
     required this.vaultState,
     required this.onAddAccount,
     this.onEditAccount,
+    this.onDeleteAccount,
   });
 
   Widget _buildAddAccountCard(BuildContext context) {
@@ -122,6 +124,7 @@ class AccountsCarousel extends StatelessWidget {
                   account: accounts[index],
                   vaultState: vaultState,
                   onEdit: () => onEditAccount?.call(accounts[index]),
+                  onDelete: () => onDeleteAccount?.call(accounts[index]),
                 );
               }
               return _buildAddAccountCard(context);
