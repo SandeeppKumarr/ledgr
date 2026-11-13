@@ -14,9 +14,12 @@ class VaultRepository {
   final List<Account> _accounts = [];
   final List<Transaction> _transactions = [];
   final List<Budget> _budgets = [];
-  final List<String> _categories = [];
+  final List<String> _expenseCategories = [];
+  final List<String> _incomeCategories = [];
 
-  List<String> get categories => List.unmodifiable(_categories);
+  List<String> get expenseCategories => List.unmodifiable(_expenseCategories);
+  List<String> get incomeCategories => List.unmodifiable(_incomeCategories);
+  List<String> get categories => List.unmodifiable(_expenseCategories);
 
   Future<void> init() async {
     if (_initialized) return;
@@ -31,7 +34,8 @@ class VaultRepository {
           _accounts.clear();
           _transactions.clear();
           _budgets.clear();
-          _categories.clear();
+          _expenseCategories.clear();
+          _incomeCategories.clear();
 
           if (data['accounts'] is List) {
             for (final a in data['accounts']) {
@@ -48,10 +52,25 @@ class VaultRepository {
               _budgets.add(Budget.fromJson(b as Map<String, dynamic>));
             }
           }
-          if (data['categories'] is List) {
+          if (data['expenseCategories'] is List) {
+            for (final c in data['expenseCategories']) {
+              if (c is String && c.trim().isNotEmpty && !_expenseCategories.contains(c.trim())) {
+                _expenseCategories.add(c.trim());
+              }
+            }
+          }
+          if (data['incomeCategories'] is List) {
+            for (final c in data['incomeCategories']) {
+              if (c is String && c.trim().isNotEmpty && !_incomeCategories.contains(c.trim())) {
+                _incomeCategories.add(c.trim());
+              }
+            }
+          }
+          // Legacy fallback
+          if (_expenseCategories.isEmpty && data['categories'] is List) {
             for (final c in data['categories']) {
-              if (c is String && c.trim().isNotEmpty && !_categories.contains(c.trim())) {
-                _categories.add(c.trim());
+              if (c is String && c.trim().isNotEmpty && !_expenseCategories.contains(c.trim())) {
+                _expenseCategories.add(c.trim());
               }
             }
           }
@@ -62,7 +81,7 @@ class VaultRepository {
       if (_accounts.isEmpty) {
         _seedStarterData();
         await _persist();
-      } else if (_categories.isEmpty) {
+      } else if (_expenseCategories.isEmpty || _incomeCategories.isEmpty) {
         _seedDefaultCategories();
         await _persist();
       }
@@ -179,8 +198,8 @@ class VaultRepository {
   }
 
   void _seedDefaultCategories() {
-    _categories.clear();
-    _categories.addAll([
+    _expenseCategories.clear();
+    _expenseCategories.addAll([
       'Dining',
       'Groceries',
       'Housing',
@@ -191,19 +210,41 @@ class VaultRepository {
       'Health',
       'Utilities',
       'General',
+    ]);
+
+    _incomeCategories.clear();
+    _incomeCategories.addAll([
       'Salary',
       'Freelance',
       'Investments',
+      'Bonus',
+      'Rental',
+      'Refund',
+      'Dividends',
+      'General',
     ]);
   }
 
-  Future<bool> addCategory(String name) async {
+  Future<bool> addCategory(String name) => addExpenseCategory(name);
+
+  Future<bool> addExpenseCategory(String name) async {
     final clean = name.trim();
     if (clean.isEmpty) return false;
     final formatted = clean[0].toUpperCase() + clean.substring(1);
-    if (_categories.contains(formatted)) return true;
-    if (_categories.length >= 20) return false; // Capped at 20 as requested!
-    _categories.add(formatted);
+    if (_expenseCategories.contains(formatted)) return true;
+    if (_expenseCategories.length >= 20) return false; // Capped at 20
+    _expenseCategories.add(formatted);
+    await _persist();
+    return true;
+  }
+
+  Future<bool> addIncomeCategory(String name) async {
+    final clean = name.trim();
+    if (clean.isEmpty) return false;
+    final formatted = clean[0].toUpperCase() + clean.substring(1);
+    if (_incomeCategories.contains(formatted)) return true;
+    if (_incomeCategories.length >= 20) return false; // Capped at 20
+    _incomeCategories.add(formatted);
     await _persist();
     return true;
   }
@@ -215,7 +256,8 @@ class VaultRepository {
           'accounts': _accounts.map((a) => a.toJson()).toList(),
           'transactions': _transactions.map((t) => t.toJson()).toList(),
           'budgets': _budgets.map((b) => b.toJson()).toList(),
-          'categories': _categories,
+          'expenseCategories': _expenseCategories,
+          'incomeCategories': _incomeCategories,
         };
         await _dataFile!.writeAsString(jsonEncode(data), flush: true);
       }

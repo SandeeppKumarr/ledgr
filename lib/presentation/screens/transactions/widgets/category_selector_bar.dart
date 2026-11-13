@@ -8,6 +8,7 @@ class CategorySelectorBar extends StatefulWidget {
   final String selectedCategory;
   final ValueChanged<String> onCategorySelected;
   final Color accentColor;
+  final bool isIncome;
 
   const CategorySelectorBar({
     super.key,
@@ -15,6 +16,7 @@ class CategorySelectorBar extends StatefulWidget {
     required this.selectedCategory,
     required this.onCategorySelected,
     this.accentColor = AppColors.cyan,
+    this.isIncome = false,
   });
 
   @override
@@ -68,7 +70,9 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
       return;
     }
     HapticFeedback.mediumImpact();
-    final success = await widget.vaultState.addCategory(name);
+    final success = widget.isIncome
+        ? await widget.vaultState.addIncomeCategory(name)
+        : await widget.vaultState.addExpenseCategory(name);
     if (mounted) {
       if (success) {
         widget.onCategorySelected(name[0].toUpperCase() + name.substring(1));
@@ -88,7 +92,9 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = widget.vaultState.categories;
+    final categories = widget.isIncome
+        ? widget.vaultState.incomeCategories
+        : widget.vaultState.expenseCategories;
     final canAddMore = categories.length < 20;
 
     return SizedBox(

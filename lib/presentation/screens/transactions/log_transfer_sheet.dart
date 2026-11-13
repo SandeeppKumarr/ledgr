@@ -13,12 +13,14 @@ class LogTransferSheet extends StatefulWidget {
   final VaultState vaultState;
   final Transaction? transaction;
   final VoidCallback? onClose;
+  final bool isEmbedded;
 
   const LogTransferSheet({
     super.key,
     required this.vaultState,
     this.transaction,
     this.onClose,
+    this.isEmbedded = false,
   });
 
   @override
@@ -456,6 +458,13 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
         ],
       ),
     );
+
+    if (widget.isEmbedded) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+        child: content,
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(

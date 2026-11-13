@@ -62,9 +62,27 @@ class VaultState extends ChangeNotifier {
 
   List<Account> get accounts => _summary?.accounts ?? [];
   List<String> get categories => _repository.categories;
+  List<String> get expenseCategories => _repository.expenseCategories;
+  List<String> get incomeCategories => _repository.incomeCategories;
 
   Future<bool> addCategory(String name) async {
     final success = await _repository.addCategory(name);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> addExpenseCategory(String name) async {
+    final success = await _repository.addExpenseCategory(name);
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> addIncomeCategory(String name) async {
+    final success = await _repository.addIncomeCategory(name);
     if (success) {
       await refresh();
     }

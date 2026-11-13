@@ -21,6 +21,9 @@ import 'state/vault_state.dart';
 enum MorphCardMode {
   accountForm,
   confirmDelete,
+  logExpense,
+  logIncome,
+  logTransfer,
 }
 
 class ConfirmDeleteConfig {
@@ -111,12 +114,26 @@ class _MainShellState extends State<MainShell>
   MorphCardMode _morphCardMode = MorphCardMode.accountForm;
   ConfirmDeleteConfig? _deleteConfig;
   Account? _editingAccount;
+  Transaction? _editingTransaction;
   bool _isDragging = false;
   double _dragHeight = 346.0;
   double _dragTouchOffsetFromTop = 0.0;
 
-  double get _currentCardTargetHeight =>
-      _morphCardMode == MorphCardMode.confirmDelete ? 194.0 : 342.0;
+  double get _currentCardTargetHeight {
+    final screenH = MediaQuery.of(context).size.height;
+    final maxAllowed = screenH - 72.0;
+    switch (_morphCardMode) {
+      case MorphCardMode.confirmDelete:
+        return 194.0;
+      case MorphCardMode.accountForm:
+        return 342.0;
+      case MorphCardMode.logExpense:
+      case MorphCardMode.logIncome:
+        return math.min(588.0, maxAllowed);
+      case MorphCardMode.logTransfer:
+        return math.min(548.0, maxAllowed);
+    }
+  }
 
   @override
   void initState() {
@@ -270,6 +287,7 @@ class _MainShellState extends State<MainShell>
         setState(() {
           _isNavbarMorphed = false;
           _editingAccount = null;
+          _editingTransaction = null;
           _deleteConfig = null;
           _morphCardMode = MorphCardMode.accountForm;
         });
@@ -325,6 +343,7 @@ class _MainShellState extends State<MainShell>
           setState(() {
             _isNavbarMorphed = false;
             _editingAccount = null;
+            _editingTransaction = null;
             _deleteConfig = null;
             _morphCardMode = MorphCardMode.accountForm;
           });
@@ -376,6 +395,7 @@ class _MainShellState extends State<MainShell>
           setState(() {
             _isNavbarMorphed = false;
             _editingAccount = null;
+            _editingTransaction = null;
             _deleteConfig = null;
             _morphCardMode = MorphCardMode.accountForm;
           });
@@ -520,38 +540,68 @@ class _MainShellState extends State<MainShell>
   }
 
   void _openLogExpenseSheet({Transaction? transaction}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => LogExpenseSheet(
-        vaultState: widget.vaultState,
-        transaction: transaction,
-      ),
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.logExpense;
+    _editingTransaction = transaction;
+    _editingAccount = null;
+    _deleteConfig = null;
+    final screenH = MediaQuery.of(context).size.height;
+    _dragHeight = math.min(588.0, screenH - 72.0);
+    setState(() {
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
   void _openLogIncomeSheet({Transaction? transaction}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => LogIncomeSheet(
-        vaultState: widget.vaultState,
-        transaction: transaction,
-      ),
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.logIncome;
+    _editingTransaction = transaction;
+    _editingAccount = null;
+    _deleteConfig = null;
+    final screenH = MediaQuery.of(context).size.height;
+    _dragHeight = math.min(588.0, screenH - 72.0);
+    setState(() {
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
   void _openLogTransferSheet({Transaction? transaction}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => LogTransferSheet(
-        vaultState: widget.vaultState,
-        transaction: transaction,
-      ),
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.logTransfer;
+    _editingTransaction = transaction;
+    _editingAccount = null;
+    _deleteConfig = null;
+    final screenH = MediaQuery.of(context).size.height;
+    _dragHeight = math.min(548.0, screenH - 72.0);
+    setState(() {
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
@@ -964,26 +1014,7 @@ class _MainShellState extends State<MainShell>
                                           left: 0,
                                           right: 0,
                                           height: targetHeight,
-                                          child: _morphCardMode == MorphCardMode.confirmDelete && _deleteConfig != null
-                                              ? DeleteConfirmSheet(
-                                                  key: ValueKey(_deleteConfig!.title),
-                                                  title: _deleteConfig!.title,
-                                                  message: _deleteConfig!.message,
-                                                  confirmLabel: _deleteConfig!.confirmLabel,
-                                                  onCancel: _closeNavbarMorph,
-                                                  onConfirm: () async {
-                                                    final fn = _deleteConfig!.onConfirm;
-                                                    _closeNavbarMorph();
-                                                    await fn();
-                                                  },
-                                                )
-                                              : AddAccountSheet(
-                                                  key: ValueKey(_editingAccount?.id ?? 'add'),
-                                                  vaultState: widget.vaultState,
-                                                  onClose: _closeNavbarMorph,
-                                                  isEmbedded: true,
-                                                  initialAccount: _editingAccount,
-                                                ),
+                                          child: _buildMorphedCardContent(),
                                         ),
 
                                       // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
@@ -1021,6 +1052,57 @@ class _MainShellState extends State<MainShell>
   }
 
   // Speed Dial Liquid Glass Pill (Matching navbar fluid glass design)
+    Widget _buildMorphedCardContent() {
+    switch (_morphCardMode) {
+      case MorphCardMode.confirmDelete:
+        if (_deleteConfig == null) return const SizedBox.shrink();
+        return DeleteConfirmSheet(
+          key: ValueKey(_deleteConfig!.title),
+          title: _deleteConfig!.title,
+          message: _deleteConfig!.message,
+          confirmLabel: _deleteConfig!.confirmLabel,
+          onCancel: _closeNavbarMorph,
+          onConfirm: () async {
+            final fn = _deleteConfig!.onConfirm;
+            _closeNavbarMorph();
+            await fn();
+          },
+        );
+      case MorphCardMode.logExpense:
+        return LogExpenseSheet(
+          key: ValueKey(_editingTransaction?.id ?? 'add_expense'),
+          vaultState: widget.vaultState,
+          onClose: _closeNavbarMorph,
+          isEmbedded: true,
+          transaction: _editingTransaction,
+        );
+      case MorphCardMode.logIncome:
+        return LogIncomeSheet(
+          key: ValueKey(_editingTransaction?.id ?? 'add_income'),
+          vaultState: widget.vaultState,
+          onClose: _closeNavbarMorph,
+          isEmbedded: true,
+          transaction: _editingTransaction,
+        );
+      case MorphCardMode.logTransfer:
+        return LogTransferSheet(
+          key: ValueKey(_editingTransaction?.id ?? 'add_transfer'),
+          vaultState: widget.vaultState,
+          onClose: _closeNavbarMorph,
+          isEmbedded: true,
+          transaction: _editingTransaction,
+        );
+      case MorphCardMode.accountForm:
+        return AddAccountSheet(
+          key: ValueKey(_editingAccount?.id ?? 'add_account'),
+          vaultState: widget.vaultState,
+          onClose: _closeNavbarMorph,
+          isEmbedded: true,
+          initialAccount: _editingAccount,
+        );
+    }
+  }
+
   Widget _buildSpeedDialPill({
     required String label,
     required Animation<double> animation,

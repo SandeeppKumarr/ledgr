@@ -14,12 +14,14 @@ class LogExpenseSheet extends StatefulWidget {
   final VaultState vaultState;
   final Transaction? transaction;
   final VoidCallback? onClose;
+  final bool isEmbedded;
 
   const LogExpenseSheet({
     super.key,
     required this.vaultState,
     this.transaction,
     this.onClose,
+    this.isEmbedded = false,
   });
 
   @override
@@ -37,14 +39,14 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
   DateTime _selectedDateTime = DateTime.now();
   bool _isSubmitting = false;
 
-  static const Color _accentColor = AppColors.coral;
+  static const Color _accentColor = AppColors.cyan;
 
   @override
   void initState() {
     super.initState();
     final tx = widget.transaction;
     final accounts = widget.vaultState.accounts;
-    final categories = widget.vaultState.categories;
+    final categories = widget.vaultState.expenseCategories;
 
     if (tx != null) {
       _payeeController.text = tx.payee;
@@ -352,6 +354,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
             vaultState: widget.vaultState,
             selectedCategory: _selectedCategory,
             accentColor: _accentColor,
+            isIncome: false,
             onCategorySelected: (cat) => setState(() => _selectedCategory = cat),
           ),
           const SizedBox(height: 14),
@@ -499,6 +502,13 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
         ],
       ),
     );
+
+    if (widget.isEmbedded) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+        child: content,
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(
