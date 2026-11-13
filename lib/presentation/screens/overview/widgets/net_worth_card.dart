@@ -33,7 +33,8 @@ class _NetWorthCardState extends State<NetWorthCard> {
   Widget build(BuildContext context) {
     final netGain = widget.monthlyIncomeCents - widget.monthlyExpensesCents;
     final bool isPositive = netGain >= 0;
-    const expenseColor = Color(0xFFE11D48); // Refined dark-theme crimson
+    const maroonLiquid = Color(0xFFA81D37); // Deep velvet imperial maroon
+    const maroonText = Color(0xFFD63B59);   // High-contrast readable maroon tone
 
     // Calculate savings rate or overspent percentage
     final int badgePct;
@@ -83,10 +84,10 @@ class _NetWorthCardState extends State<NetWorthCard> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: (isPositive ? const Color(0xFF10B981) : expenseColor).withOpacity(0.12),
+                    color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isPositive ? const Color(0xFF10B981) : expenseColor).withOpacity(0.3),
+                      color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
                       width: 0.8,
                     ),
                   ),
@@ -96,7 +97,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                       Icon(
                         isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
                         size: 11,
-                        color: isPositive ? const Color(0xFF10B981) : expenseColor,
+                        color: isPositive ? const Color(0xFF10B981) : maroonText,
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -104,7 +105,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: isPositive ? const Color(0xFF10B981) : expenseColor,
+                          color: isPositive ? const Color(0xFF10B981) : maroonText,
                         ),
                       ),
                     ],
@@ -131,34 +132,109 @@ class _NetWorthCardState extends State<NetWorthCard> {
     );
   }
 
-  Widget _buildSegmentButton(String text, bool isSelected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white.withOpacity(0.14) : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
+  // Account Type Selector-style sliding frosted glass period switcher
+  Widget _buildAccountStylePeriodSwitcher() {
+    return Container(
+      width: 124,
+      height: 28,
+      padding: const EdgeInsets.all(2.5),
+      decoration: BoxDecoration(
+        color: const Color(0x0DFFFFFF),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.08),
+          width: 0.8,
         ),
-        alignment: Alignment.center,
-        child: Text(
-          text,
-          style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 9.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+      ),
+      child: Stack(
+        children: [
+          // 1. Sliding Frosted Glass Indicator Pill (mirrors Account Type GlassTabBar indicator)
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: _isToday ? Alignment.centerLeft : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              heightFactor: 1.0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0x38FFFFFF),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.22),
+                    width: 0.8,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+
+          // 2. Interactive Clickable Labels Row
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    if (!_isToday) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _isToday = true);
+                    }
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Center(
+                    child: Text(
+                      'Today',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10.0,
+                        fontWeight: _isToday ? FontWeight.w700 : FontWeight.w600,
+                        color: _isToday ? Colors.white : const Color(0xFF8E93A2),
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    if (_isToday) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _isToday = false);
+                    }
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Center(
+                    child: Text(
+                      'Month',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10.0,
+                        fontWeight: !_isToday ? FontWeight.w700 : FontWeight.w600,
+                        color: !_isToday ? Colors.white : const Color(0xFF8E93A2),
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildCashFlowSplitCapsule() {
-    const expenseColor = Color(0xFFE11D48); // Refined dark-theme crimson
+    const maroonLiquid = Color(0xFFA81D37); // Deep velvet imperial maroon
+    const maroonText = Color(0xFFD63B59);   // High-contrast readable maroon tone
     final currentIncomeCents = _isToday ? widget.todayIncomeCents : widget.monthlyIncomeCents;
     final currentExpensesCents = _isToday ? widget.todayExpensesCents : widget.monthlyExpensesCents;
     final totalFlow = currentIncomeCents + currentExpensesCents;
@@ -197,7 +273,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
       ),
       child: Column(
         children: [
-          // 1. Mini-Header Row: "CASH FLOW" (left) & Period Switcher (right)
+          // 1. Mini-Header Row: "CASH FLOW" (left) & Account-Style Period Switcher (right)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -212,36 +288,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   color: AppColors.textSecondary,
                 ),
               ),
-              // Segmented Switcher [ Today | Month ]
-              Container(
-                height: 22,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.08),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildSegmentButton('Today', _isToday, () {
-                      if (!_isToday) {
-                        HapticFeedback.selectionClick();
-                        setState(() => _isToday = true);
-                      }
-                    }),
-                    _buildSegmentButton('Month', !_isToday, () {
-                      if (_isToday) {
-                        HapticFeedback.selectionClick();
-                        setState(() => _isToday = false);
-                      }
-                    }),
-                  ],
-                ),
-              ),
+              _buildAccountStylePeriodSwitcher(),
             ],
           ),
 
@@ -268,7 +315,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: expenseColor, // Refined dark crimson
+                  color: maroonText, // High-contrast readable maroon
                   letterSpacing: -0.3,
                 ),
               ),
@@ -363,7 +410,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                             flex: (expenseRatio * 1000).toInt(),
                             child: Container(
                               height: double.infinity,
-                              color: expenseColor, // Refined dark crimson
+                              color: maroonLiquid, // Deep velvet imperial maroon
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 10),
                               child: expenseRatio >= 0.10

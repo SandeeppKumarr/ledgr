@@ -9,11 +9,12 @@ class AppColors {
   // Signature Liquid Neon Accents
   static const Color cyan = Color(0xFF00F2FE);
   static const Color cyanDark = Color(0xFF4FACFE);
-  static const Color emerald = Color(0xFF00F5A0);
-  static const Color emeraldDark = Color(0xFF00D26A);
+  static const Color emerald = Color(0xFF10B981); // User-approved Emerald (consistent app-wide)
+  static const Color emeraldDark = Color(0xFF059669);
   static const Color purple = Color(0xFFA18CD1);
   static const Color purpleDeep = Color(0xFF7000FF);
-  static const Color coral = Color(0xFFFF5277);
+  static const Color coral = Color(0xFFA81D37); // Velvet Imperial Maroon experiment
+  static const Color coralText = Color(0xFFD63B59); // Legible maroon text tone
   static const Color amber = Color(0xFFFFB800);
   
   // Glassmorphic Overlays
