@@ -146,15 +146,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     }
   }
 
-  void _handleClose() {
-    HapticFeedback.lightImpact();
-    if (widget.onClose != null) {
-      widget.onClose!();
-    } else {
-      Navigator.of(context).pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final selectedInfo = _accountTypes.firstWhere(
@@ -188,49 +179,17 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           ),
           const SizedBox(height: 2),
 
-          // Header Row with Title and Dismiss
-          Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.initialAccount != null ? 'Edit Account' : 'Add Account',
-                      style: const TextStyle(
-                        fontSize: 18.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: Colors.white,
-                        fontFamily: 'PlusJakartaSans',
-                      ),
-                    ),
-
-                  ],
-                ),
-                GestureDetector(
-                  onTap: _handleClose,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.20),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.35),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.close_rounded,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
+          // Header: Clean Title
+          Text(
+            widget.initialAccount != null ? 'Edit Account' : 'Add Account',
+            style: const TextStyle(
+              fontSize: 18.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: Colors.white,
+              fontFamily: 'PlusJakartaSans',
             ),
+          ),
           const SizedBox(height: 10),
 
           // 1. Account Type (Navbar-style GlassTabBar with draggable pill & spring physics)
