@@ -17,7 +17,7 @@ class VaultState extends ChangeNotifier {
 
   void togglePrivacyMode() {
     _isPrivacyMode = !_isPrivacyMode;
-    CurrencyFormatter.isPrivacyMode = _isPrivacyMode;
+    CurrencyFormatter.overviewPrivacyMode = _isPrivacyMode;
     notifyListeners();
   }
 

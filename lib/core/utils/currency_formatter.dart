@@ -1,15 +1,20 @@
 import 'package:intl/intl.dart';
 
 class CurrencyFormatter {
-  static bool isPrivacyMode = true;
+  /// Privacy mode toggle specific to the Overview screen.
+  static bool overviewPrivacyMode = true;
 
   static final NumberFormat _formatter = NumberFormat.currency(
     symbol: '\$',
     decimalDigits: 2,
   );
 
-  static String formatCents(int cents, {bool showSign = false, bool? isPrivate}) {
-    if (isPrivate ?? isPrivacyMode) {
+  /// Formats cents to standard currency text ($XX.XX).
+  ///
+  /// Note: Global privacy hiding is strictly scoped to the Overview screen.
+  /// All other screens/tabs always display the real formatted numbers.
+  static String formatCents(int cents, {bool showSign = false, bool isPrivate = false}) {
+    if (isPrivate) {
       return '\$••••••';
     }
     final dollars = cents / 100.0;

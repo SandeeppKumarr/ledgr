@@ -33,7 +33,7 @@ class MorphingPrivacyAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final private = isPrivate ?? CurrencyFormatter.isPrivacyMode;
+    final private = isPrivate ?? CurrencyFormatter.overviewPrivacyMode;
 
     if (!private) {
       final dollars = cents / 100.0;
@@ -182,13 +182,11 @@ class _M3MorphingShapePainter extends CustomPainter {
       //    (Matches the M3 "9-sided cookie" reference image exactly)
       profiles[1][i] = (0.84 + 0.16 * math.sin(9.0 * theta)).clamp(0.60, 1.0);
 
-      // 3. 4-point diamond sparkle (✦):
-      //    4 sharp needle tips at 0°, 90°, 180°, 270° (top, bottom, left, right)
-      //    with deep concave swoops into the center
-      //    (Matches the classic "✦" symbol)
+      // 3. Plump 4-point diamond star (✦):
+      //    Thick, elegant gemstone star with broad 42% waist and 4 distinct points
+      //    (Smoothly sweeps from 1.0 at tips to 0.42 at waists, never a skinny "+")
       final cos2 = math.cos(2.0 * theta);
-      final cos6 = math.pow(cos2, 6).toDouble();
-      profiles[2][i] = (0.16 + 0.84 * cos6).clamp(0.16, 1.0);
+      profiles[2][i] = (0.42 + 0.58 * (cos2 * cos2)).clamp(0.42, 1.0);
 
       // 4. 8-petal flower: 8 distinct rounded oval petals
       //    with deep crevices between them and top petal at 12 o'clock
