@@ -121,6 +121,20 @@ class _OverviewScreenState extends State<OverviewScreen> {
     final accounts = summary?.accounts ?? [];
     final transactions = summary?.recentTransactions ?? [];
 
+    // Calculate today's cashflow
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999).millisecondsSinceEpoch;
+    final todayTxs = transactions.where(
+      (t) => t.timestampMs >= todayStart && t.timestampMs <= todayEnd,
+    );
+    final todayIncome = todayTxs
+        .where((t) => t.txType == 'INCOME')
+        .fold<int>(0, (sum, t) => sum + t.amountCents);
+    final todayExpenses = todayTxs
+        .where((t) => t.txType == 'EXPENSE')
+        .fold<int>(0, (sum, t) => sum + t.amountCents);
+
     return Stack(
       children: [
         const AmbientGlowOrbs(),
@@ -137,6 +151,8 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 monthlyIncomeCents: income,
                 monthlyExpensesCents: expenses,
                 savingsRatePct: savingsPct,
+                todayIncomeCents: todayIncome,
+                todayExpensesCents: todayExpenses,
               ),
               // Uniform 16px vertical rhythm: space above buttons
               const SizedBox(height: 16),

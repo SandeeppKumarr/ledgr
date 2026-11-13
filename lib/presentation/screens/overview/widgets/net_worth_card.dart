@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../widgets/glass_card.dart';
 
-class NetWorthCard extends StatelessWidget {
+class NetWorthCard extends StatefulWidget {
   final int totalNetBalanceCents;
   final int monthlyIncomeCents;
   final int monthlyExpensesCents;
   final int savingsRatePct;
+  final int todayIncomeCents;
+  final int todayExpensesCents;
 
   const NetWorthCard({
     super.key,
@@ -15,22 +18,31 @@ class NetWorthCard extends StatelessWidget {
     required this.monthlyIncomeCents,
     required this.monthlyExpensesCents,
     required this.savingsRatePct,
+    this.todayIncomeCents = 0,
+    this.todayExpensesCents = 0,
   });
 
   @override
+  State<NetWorthCard> createState() => _NetWorthCardState();
+}
+
+class _NetWorthCardState extends State<NetWorthCard> {
+  bool _isToday = false;
+
+  @override
   Widget build(BuildContext context) {
-    final netGain = monthlyIncomeCents - monthlyExpensesCents;
+    final netGain = widget.monthlyIncomeCents - widget.monthlyExpensesCents;
     final bool isPositive = netGain >= 0;
 
     // Calculate savings rate or overspent percentage
     final int badgePct;
     final String badgeLabel;
     if (isPositive) {
-      badgePct = savingsRatePct;
+      badgePct = widget.savingsRatePct;
       badgeLabel = '$badgePct% saved';
     } else {
-      if (monthlyIncomeCents > 0) {
-        badgePct = (((monthlyExpensesCents - monthlyIncomeCents) / monthlyIncomeCents) * 100).round();
+      if (widget.monthlyIncomeCents > 0) {
+        badgePct = (((widget.monthlyExpensesCents - widget.monthlyIncomeCents) / widget.monthlyIncomeCents) * 100).round();
       } else {
         badgePct = 100;
       }
@@ -70,10 +82,10 @@ class NetWorthCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: (isPositive ? AppColors.emerald : AppColors.coral).withOpacity(0.12),
+                    color: (isPositive ? const Color(0xFF10B981) : AppColors.coral).withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isPositive ? AppColors.emerald : AppColors.coral).withOpacity(0.3),
+                      color: (isPositive ? const Color(0xFF10B981) : AppColors.coral).withOpacity(0.3),
                       width: 0.8,
                     ),
                   ),
@@ -83,7 +95,7 @@ class NetWorthCard extends StatelessWidget {
                       Icon(
                         isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
                         size: 11,
-                        color: isPositive ? AppColors.emerald : AppColors.coral,
+                        color: isPositive ? const Color(0xFF10B981) : AppColors.coral,
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -91,7 +103,7 @@ class NetWorthCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: isPositive ? AppColors.emerald : AppColors.coral,
+                          color: isPositive ? const Color(0xFF10B981) : AppColors.coral,
                         ),
                       ),
                     ],
@@ -101,7 +113,7 @@ class NetWorthCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              CurrencyFormatter.formatCents(totalNetBalanceCents),
+              CurrencyFormatter.formatCents(widget.totalNetBalanceCents),
               style: const TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
@@ -119,12 +131,15 @@ class NetWorthCard extends StatelessWidget {
   }
 
   Widget _buildCashFlowSplitCapsule() {
-    final totalFlow = monthlyIncomeCents + monthlyExpensesCents;
+    final currentIncomeCents = _isToday ? widget.todayIncomeCents : widget.monthlyIncomeCents;
+    final currentExpensesCents = _isToday ? widget.todayExpensesCents : widget.monthlyExpensesCents;
+    final totalFlow = currentIncomeCents + currentExpensesCents;
+
     final double incomeRatio;
     final double expenseRatio;
     if (totalFlow > 0) {
-      incomeRatio = (monthlyIncomeCents / totalFlow).clamp(0.0, 1.0);
-      expenseRatio = (monthlyExpensesCents / totalFlow).clamp(0.0, 1.0);
+      incomeRatio = (currentIncomeCents / totalFlow).clamp(0.0, 1.0);
+      expenseRatio = (currentExpensesCents / totalFlow).clamp(0.0, 1.0);
     } else {
       incomeRatio = 0.5;
       expenseRatio = 0.5;
@@ -132,15 +147,15 @@ class NetWorthCard extends StatelessWidget {
 
     final incomePct = (incomeRatio * 100).round();
     final expensePct = (expenseRatio * 100).round();
-    final hasBoth = monthlyIncomeCents > 0 && monthlyExpensesCents > 0;
+    final hasBoth = currentIncomeCents > 0 && currentExpensesCents > 0;
     final isPrivacy = CurrencyFormatter.isPrivacyMode;
 
     final incomeText = isPrivacy
         ? '+\$••••••'
-        : '+${CurrencyFormatter.formatCents(monthlyIncomeCents)}';
+        : '+${CurrencyFormatter.formatCents(currentIncomeCents)}';
     final expenseText = isPrivacy
         ? '-\$••••••'
-        : '-${CurrencyFormatter.formatCents(monthlyExpensesCents)}';
+        : '-${CurrencyFormatter.formatCents(currentExpensesCents)}';
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -154,7 +169,7 @@ class NetWorthCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Top Row: +Income (left), "THIS MONTH" chip (center), -Expenses (right)
+          // Top Row: +Income (left), Toggleable Period Chip (center), -Expenses (right)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -165,28 +180,49 @@ class NetWorthCard extends StatelessWidget {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.emerald,
+                  color: Color(0xFF10B981), // Consistent Emerald from Recent Activity
                   letterSpacing: -0.3,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.10),
-                    width: 0.8,
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() {
+                    _isToday = !_isToday;
+                  });
+                },
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(_isToday ? 0.12 : 0.06),
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(_isToday ? 0.28 : 0.10),
+                      width: 0.8,
+                    ),
                   ),
-                ),
-                child: const Text(
-                  'THIS MONTH',
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 9.0,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: AppColors.textSecondary,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _isToday ? 'TODAY' : 'THIS MONTH',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 9.0,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: _isToday ? Colors.white : AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 11,
+                        color: _isToday ? Colors.white70 : AppColors.textMuted,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -196,7 +232,7 @@ class NetWorthCard extends StatelessWidget {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.coral,
+                  color: AppColors.coral, // Consistent Coral from overspent badge
                   letterSpacing: -0.3,
                 ),
               ),
@@ -213,7 +249,7 @@ class NetWorthCard extends StatelessWidget {
               color: const Color(0xFF0B0D13),
               borderRadius: BorderRadius.circular(100),
               border: Border.all(
-                color: Colors.white.withOpacity(0.18),
+                color: Colors.white.withOpacity(0.14),
                 width: 1.0,
               ),
               boxShadow: [
@@ -242,9 +278,9 @@ class NetWorthCard extends StatelessWidget {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Color(0xFF5FFFC0), // Glossy top sheen
-                                    Color(0xFF00F5A0), // Vivid emerald core
-                                    Color(0xFF009C5A), // Deep liquid base
+                                    Color(0xFF34D399), // Emerald highlight
+                                    Color(0xFF10B981), // Consistent Emerald core (from Dining)
+                                    Color(0xFF059669), // Emerald deep base
                                   ],
                                   stops: [0.0, 0.40, 1.0],
                                 ),
@@ -260,7 +296,7 @@ class NetWorthCard extends StatelessWidget {
                                           fontFamily: 'PlusJakartaSans',
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w800,
-                                          color: Color(0xFF032B1C),
+                                          color: Color(0xFF022C1E),
                                           letterSpacing: -0.2,
                                         ),
                                       ),
@@ -296,9 +332,9 @@ class NetWorthCard extends StatelessWidget {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Color(0xFFFF8AA5), // Glossy top sheen
-                                    Color(0xFFFF5277), // Vivid coral core
-                                    Color(0xFFC41840), // Deep liquid base
+                                    Color(0xFFFF7597), // Coral highlight
+                                    AppColors.coral,   // Consistent Coral core (from Overspent badge)
+                                    Color(0xFFE11D48), // Coral deep base
                                   ],
                                   stops: [0.0, 0.40, 1.0],
                                 ),
@@ -340,7 +376,7 @@ class NetWorthCard extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white.withOpacity(0.32),
+                              Colors.white.withOpacity(0.20),
                               Colors.white.withOpacity(0.0),
                             ],
                           ),
@@ -354,12 +390,12 @@ class NetWorthCard extends StatelessWidget {
                     bottom: 0,
                     left: 0,
                     right: 0,
-                    height: 2.5,
+                    height: 2.0,
                     child: IgnorePointer(
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(100)),
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withOpacity(0.06),
                         ),
                       ),
                     ),
