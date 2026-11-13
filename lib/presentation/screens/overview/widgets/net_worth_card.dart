@@ -33,6 +33,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
   Widget build(BuildContext context) {
     final netGain = widget.monthlyIncomeCents - widget.monthlyExpensesCents;
     final bool isPositive = netGain >= 0;
+    const expenseColor = Color(0xFFE11D48); // Refined dark-theme crimson
 
     // Calculate savings rate or overspent percentage
     final int badgePct;
@@ -82,10 +83,10 @@ class _NetWorthCardState extends State<NetWorthCard> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: (isPositive ? const Color(0xFF10B981) : AppColors.coral).withOpacity(0.12),
+                    color: (isPositive ? const Color(0xFF10B981) : expenseColor).withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isPositive ? const Color(0xFF10B981) : AppColors.coral).withOpacity(0.3),
+                      color: (isPositive ? const Color(0xFF10B981) : expenseColor).withOpacity(0.3),
                       width: 0.8,
                     ),
                   ),
@@ -95,7 +96,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                       Icon(
                         isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
                         size: 11,
-                        color: isPositive ? const Color(0xFF10B981) : AppColors.coral,
+                        color: isPositive ? const Color(0xFF10B981) : expenseColor,
                       ),
                       const SizedBox(width: 3),
                       Text(
@@ -103,7 +104,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: isPositive ? const Color(0xFF10B981) : AppColors.coral,
+                          color: isPositive ? const Color(0xFF10B981) : expenseColor,
                         ),
                       ),
                     ],
@@ -130,7 +131,34 @@ class _NetWorthCardState extends State<NetWorthCard> {
     );
   }
 
+  Widget _buildSegmentButton(String text, bool isSelected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white.withOpacity(0.14) : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 9.5,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCashFlowSplitCapsule() {
+    const expenseColor = Color(0xFFE11D48); // Refined dark-theme crimson
     final currentIncomeCents = _isToday ? widget.todayIncomeCents : widget.monthlyIncomeCents;
     final currentExpensesCents = _isToday ? widget.todayExpensesCents : widget.monthlyExpensesCents;
     final totalFlow = currentIncomeCents + currentExpensesCents;
@@ -169,7 +197,57 @@ class _NetWorthCardState extends State<NetWorthCard> {
       ),
       child: Column(
         children: [
-          // Top Row: +Income (left), Toggleable Period Chip (center), -Expenses (right)
+          // 1. Mini-Header Row: "CASH FLOW" (left) & Period Switcher (right)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Text(
+                'CASH FLOW',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 10.0,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.9,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              // Segmented Switcher [ Today | Month ]
+              Container(
+                height: 22,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.08),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildSegmentButton('Today', _isToday, () {
+                      if (!_isToday) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _isToday = true);
+                      }
+                    }),
+                    _buildSegmentButton('Month', !_isToday, () {
+                      if (_isToday) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _isToday = false);
+                      }
+                    }),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          // 2. Numbers Row: +Income (left, 100% breathing room) vs -Expenses (right, 100% breathing room)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -180,50 +258,8 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF10B981), // Consistent Emerald from Recent Activity
+                  color: Color(0xFF10B981), // Consistent Emerald
                   letterSpacing: -0.3,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() {
-                    _isToday = !_isToday;
-                  });
-                },
-                behavior: HitTestBehavior.opaque,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(_isToday ? 0.12 : 0.06),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(_isToday ? 0.28 : 0.10),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _isToday ? 'TODAY' : 'THIS MONTH',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 9.0,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          color: _isToday ? Colors.white : AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Icon(
-                        Icons.swap_horiz_rounded,
-                        size: 11,
-                        color: _isToday ? Colors.white70 : AppColors.textMuted,
-                      ),
-                    ],
-                  ),
                 ),
               ),
               Text(
@@ -232,7 +268,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.coral, // Consistent Coral from overspent badge
+                  color: expenseColor, // Refined dark crimson
                   letterSpacing: -0.3,
                 ),
               ),
@@ -241,7 +277,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
 
           const SizedBox(height: 8),
 
-          // Liquid in a Glass Tube Gauge
+          // 3. Liquid in a Glass Tube Gauge
           Container(
             height: 20.0,
             width: double.infinity,
@@ -279,7 +315,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                                   end: Alignment.bottomCenter,
                                   colors: [
                                     Color(0xFF34D399), // Emerald highlight
-                                    Color(0xFF10B981), // Consistent Emerald core (from Dining)
+                                    Color(0xFF10B981), // Consistent Emerald core
                                     Color(0xFF059669), // Emerald deep base
                                   ],
                                   stops: [0.0, 0.40, 1.0],
@@ -327,18 +363,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
                             flex: (expenseRatio * 1000).toInt(),
                             child: Container(
                               height: double.infinity,
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0xFFFF7597), // Coral highlight
-                                    AppColors.coral,   // Consistent Coral core (from Overspent badge)
-                                    Color(0xFFE11D48), // Coral deep base
-                                  ],
-                                  stops: [0.0, 0.40, 1.0],
-                                ),
-                              ),
+                              color: expenseColor, // Refined dark crimson
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 10),
                               child: expenseRatio >= 0.10
