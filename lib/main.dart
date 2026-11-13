@@ -116,7 +116,7 @@ class _MainShellState extends State<MainShell>
   double _dragStartY = 0.0;
 
   double get _currentCardTargetHeight =>
-      _morphCardMode == MorphCardMode.confirmDelete ? 176.0 : 346.0;
+      _morphCardMode == MorphCardMode.confirmDelete ? 194.0 : 308.0;
 
   @override
   void initState() {
@@ -196,7 +196,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.accountForm;
-    _dragHeight = 346.0;
+    _dragHeight = 308.0;
     _dragStartY = 0.0;
     setState(() {
       _editingAccount = account;
@@ -221,7 +221,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.confirmDelete;
-    _dragHeight = 176.0;
+    _dragHeight = 194.0;
     _dragStartY = 0.0;
     setState(() {
       _deleteConfig = ConfirmDeleteConfig(

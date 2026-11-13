@@ -450,7 +450,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
 
     if (widget.isEmbedded) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
         child: content,
       );
     }
