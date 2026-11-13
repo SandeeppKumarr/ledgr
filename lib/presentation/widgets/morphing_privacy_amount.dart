@@ -37,17 +37,21 @@ class MorphingPrivacyAmount extends StatelessWidget {
 
     if (!private) {
       final dollars = cents / 100.0;
-      final formatted = '\$${dollars.abs().toStringAsFixed(2).replaceAllMapped(
+      final numStr = dollars.abs().toStringAsFixed(2).replaceAllMapped(
             RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
             (m) => '${m[1]},',
-          )}';
+          );
       String text;
       if (prefix != null) {
-        text = '$prefix$formatted';
+        if (prefix!.contains(r'$')) {
+          text = '$prefix$numStr';
+        } else {
+          text = '$prefix\$$numStr';
+        }
       } else if (showSign) {
-        text = cents > 0 ? '+$formatted' : (cents < 0 ? '-$formatted' : formatted);
+        text = cents > 0 ? '+\$$numStr' : (cents < 0 ? '-\$$numStr' : '\$$numStr');
       } else {
-        text = formatted;
+        text = '\$$numStr';
       }
       return Text(text, style: style);
     }

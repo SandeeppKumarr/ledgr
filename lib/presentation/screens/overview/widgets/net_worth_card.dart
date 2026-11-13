@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
@@ -40,6 +41,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
   late AnimationController _blendToFluidController;
 
   double _fromRatio = 0.50;
+  double _targetRatio = 0.50;
+  double _currentDisplayRatio = 0.50;
 
   bool get _effectivePrivacyMode =>
       widget.isPrivacyMode ?? CurrencyFormatter.overviewPrivacyMode;
@@ -52,24 +55,26 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     // Organic continuous fluid wave: 4-second gentle breathing cycle
     _fluidController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4000),
+      duration: const Duration(milliseconds: 3800),
     );
 
     // Smooth settle back to true financial ratio when privacy is toggled off
     _settleController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 750),
+      duration: const Duration(milliseconds: 850),
     );
 
     // Smooth blend from real split into fluid wave when privacy is toggled on
     _blendToFluidController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 650),
     );
 
     if (_wasPrivacyMode) {
+      _currentDisplayRatio = _computeFluidWave(0.0);
       _fluidController.repeat();
     } else {
+      _currentDisplayRatio = _getTrueIncomeRatio();
       _settleController.value = 1.0;
     }
   }
@@ -83,12 +88,18 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     if (oldPrivacy != newPrivacy) {
       _wasPrivacyMode = newPrivacy;
       if (!newPrivacy) {
-        // Turning OFF hidden mode: snapshot current fluid position and glide smoothly to real split
-        _fromRatio = _getCurrentRatio();
+        // Turning OFF hidden mode:
+        // Snapshot the EXACT ratio currently visible on screen and smoothly glide to true financial ratio
+        _fromRatio = _currentDisplayRatio;
+        _targetRatio = _getTrueIncomeRatio();
+        _fluidController.stop();
+        _blendToFluidController.stop();
         _settleController.forward(from: 0.0);
       } else {
-        // Turning ON hidden mode: snapshot real position and blend smoothly into oscillating fluid
-        _fromRatio = _getCurrentRatio();
+        // Turning ON hidden mode:
+        // Snapshot current ratio and seamlessly blend into the fluid oscillation wave
+        _fromRatio = _currentDisplayRatio;
+        _settleController.stop();
         _blendToFluidController.forward(from: 0.0);
         if (!_fluidController.isAnimating) {
           _fluidController.repeat();
@@ -110,7 +121,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     final currentExpensesCents = _isToday ? widget.todayExpensesCents : widget.monthlyExpensesCents;
     final totalFlow = currentIncomeCents + currentExpensesCents;
     if (totalFlow > 0) {
-      return (currentIncomeCents / totalFlow).clamp(0.05, 0.95);
+      // True ratio strictly from 0.0 (100% expense) to 1.0 (100% income)
+      return (currentIncomeCents / totalFlow).clamp(0.0, 1.0);
     }
     return 0.50;
   }
@@ -120,10 +132,10 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     final wave1 = math.sin(t * 2 * math.pi);
     final wave2 = math.sin(t * 4 * math.pi) * 0.22;
     final combined = (wave1 + wave2) / 1.22;
-    return (0.50 + (combined * 0.16)).clamp(0.15, 0.85);
+    return (0.50 + (combined * 0.16)).clamp(0.20, 0.80);
   }
 
-  double _getCurrentRatio() {
+  double _computeCurrentRatio() {
     final isPrivate = _effectivePrivacyMode;
     final trueRatio = _getTrueIncomeRatio();
 
@@ -131,13 +143,13 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
       final waveRatio = _computeFluidWave(_fluidController.value);
       if (_blendToFluidController.isAnimating) {
         final t = Curves.easeInOutCubic.transform(_blendToFluidController.value);
-        return ((1.0 - t) * _fromRatio + t * waveRatio).clamp(0.05, 0.95);
+        return (ui.lerpDouble(_fromRatio, waveRatio, t) ?? waveRatio).clamp(0.0, 1.0);
       }
       return waveRatio;
     } else {
       if (_settleController.isAnimating) {
         final t = Curves.easeOutCubic.transform(_settleController.value);
-        return ((1.0 - t) * _fromRatio + t * trueRatio).clamp(0.05, 0.95);
+        return (ui.lerpDouble(_fromRatio, _targetRatio, t) ?? _targetRatio).clamp(0.0, 1.0);
       }
       return trueRatio;
     }
@@ -151,8 +163,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
       return 0.0;
     } else {
       if (_settleController.isAnimating) {
-        // Fade in smoothly as the gauge approaches its destination
-        final t = ((_settleController.value - 0.35) / 0.65).clamp(0.0, 1.0);
+        // Fade in smoothly as the gauge docks into position
+        final t = ((_settleController.value - 0.40) / 0.60).clamp(0.0, 1.0);
         return Curves.easeIn.transform(t);
       }
       return 1.0;
@@ -171,14 +183,14 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     final String badgeLabel;
     if (isPositive) {
       badgePct = widget.savingsRatePct;
-      badgeLabel = _effectivePrivacyMode ? '••% saved' : '$badgePct% saved';
+      badgeLabel = '$badgePct% saved';
     } else {
       if (widget.monthlyIncomeCents > 0) {
         badgePct = (((widget.monthlyExpensesCents - widget.monthlyIncomeCents) / widget.monthlyIncomeCents) * 100).round();
       } else {
         badgePct = 100;
       }
-      badgeLabel = _effectivePrivacyMode ? '••% overspent' : '$badgePct% overspent';
+      badgeLabel = '$badgePct% overspent';
     }
 
     return Padding(
@@ -211,35 +223,74 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                     ),
                   ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                        size: 11,
-                        color: isPositive ? const Color(0xFF10B981) : maroonText,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        badgeLabel,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: isPositive ? const Color(0xFF10B981) : maroonText,
+                // Top Badge: In Hidden Mode, shows neutral "Protected" shield pill (NO financial leak, NO arrows, NO dots!)
+                // In Visible Mode, shows real savings or overspent percentage.
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+                  child: _effectivePrivacyMode
+                      ? Container(
+                          key: const ValueKey('privacy_badge'),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppColors.cyan.withOpacity(0.30),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.shield_outlined,
+                                size: 11,
+                                color: AppColors.cyan.withOpacity(0.9),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Protected',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.cyan.withOpacity(0.9),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Container(
+                          key: const ValueKey('visible_badge'),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                                size: 11,
+                                color: isPositive ? const Color(0xFF10B981) : maroonText,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                badgeLabel,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: isPositive ? const Color(0xFF10B981) : maroonText,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ],
             ),
@@ -283,7 +334,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
             setState(() {
               _isToday = willBeToday;
               if (!_effectivePrivacyMode) {
-                _fromRatio = _getCurrentRatio();
+                _fromRatio = _currentDisplayRatio;
+                _targetRatio = _getTrueIncomeRatio();
                 _settleController.forward(from: 0.0);
               }
             });
@@ -418,7 +470,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
 
           const SizedBox(height: 8),
 
-          // 3. Liquid in a Glass Tube Gauge with Dynamic Fluid Split & Hiding Percentages
+          // 3. Liquid in a Glass Tube Gauge with Smooth Fluid Split & Settle
           AnimatedBuilder(
             animation: Listenable.merge([
               _fluidController,
@@ -426,10 +478,26 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
               _blendToFluidController,
             ]),
             builder: (context, _) {
-              final displayRatio = _getCurrentRatio();
+              final displayRatio = _computeCurrentRatio();
+              _currentDisplayRatio = displayRatio;
               final textOpacity = _getTextOpacity();
-              final incomePct = (displayRatio * 100).round();
-              final expensePct = 100 - incomePct;
+
+              final hasIncome = displayRatio > 0.005;
+              final hasExpense = (1.0 - displayRatio) > 0.005;
+              final hasBoth = hasIncome && hasExpense;
+
+              final int incomePct;
+              final int expensePct;
+              if (!hasIncome) {
+                incomePct = 0;
+                expensePct = 100;
+              } else if (!hasExpense) {
+                incomePct = 100;
+                expensePct = 0;
+              } else {
+                incomePct = (displayRatio * 100).round().clamp(1, 99);
+                expensePct = 100 - incomePct;
+              }
 
               return Container(
                 height: 20.0,
@@ -457,98 +525,101 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                       Positioned.fill(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
-                            const dividerWidth = 2.5;
+                            final dividerWidth = hasBoth ? 2.5 : 0.0;
                             final contentWidth = math.max(0.0, constraints.maxWidth - dividerWidth);
-                            final incomeWidth = (contentWidth * displayRatio).clamp(0.0, contentWidth);
-                            final expenseWidth = math.max(0.0, contentWidth - incomeWidth);
+                            final incomeWidth = hasIncome ? (contentWidth * displayRatio).clamp(0.0, contentWidth) : 0.0;
+                            final expenseWidth = hasExpense ? (contentWidth - incomeWidth).clamp(0.0, contentWidth) : 0.0;
 
                             return Row(
                               children: [
                                 // Income (Emerald) Volume
-                                SizedBox(
-                                  width: incomeWidth,
-                                  height: double.infinity,
-                                  child: Container(
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Color(0xFF34D399), // Emerald highlight
-                                          Color(0xFF10B981), // Consistent Emerald core
-                                          Color(0xFF059669), // Emerald deep base
-                                        ],
-                                        stops: [0.0, 0.40, 1.0],
+                                if (hasIncome)
+                                  SizedBox(
+                                    width: incomeWidth,
+                                    height: double.infinity,
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFF34D399), // Emerald highlight
+                                            Color(0xFF10B981), // Consistent Emerald core
+                                            Color(0xFF059669), // Emerald deep base
+                                          ],
+                                          stops: [0.0, 0.40, 1.0],
+                                        ),
                                       ),
-                                    ),
-                                    alignment: Alignment.centerLeft,
-                                    padding: const EdgeInsets.only(left: 10),
-                                    child: (incomeWidth > 36.0 && textOpacity > 0.01)
-                                        ? Opacity(
-                                            opacity: textOpacity,
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                '$incomePct%',
-                                                style: const TextStyle(
-                                                  fontFamily: 'PlusJakartaSans',
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Color(0xFF022C1E),
-                                                  letterSpacing: -0.2,
+                                      alignment: Alignment.centerLeft,
+                                      padding: const EdgeInsets.only(left: 10),
+                                      child: (incomeWidth > 36.0 && textOpacity > 0.01)
+                                          ? Opacity(
+                                              opacity: textOpacity,
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  '$incomePct%',
+                                                  style: const TextStyle(
+                                                    fontFamily: 'PlusJakartaSans',
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Color(0xFF022C1E),
+                                                    letterSpacing: -0.2,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          )
-                                        : null,
+                                            )
+                                          : null,
+                                    ),
                                   ),
-                                ),
-                                // Dividing meniscus line
-                                Container(
-                                  width: dividerWidth,
-                                  height: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF090B10),
-                                    border: Border(
-                                      left: BorderSide(
-                                        color: Colors.white.withOpacity(0.35),
-                                        width: 0.8,
-                                      ),
-                                      right: BorderSide(
-                                        color: Colors.white.withOpacity(0.35),
-                                        width: 0.8,
+                                // Dividing meniscus line (only when both exist)
+                                if (hasBoth)
+                                  Container(
+                                    width: dividerWidth,
+                                    height: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF090B10),
+                                      border: Border(
+                                        left: BorderSide(
+                                          color: Colors.white.withOpacity(0.35),
+                                          width: 0.8,
+                                        ),
+                                        right: BorderSide(
+                                          color: Colors.white.withOpacity(0.35),
+                                          width: 0.8,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
                                 // Expense (Maroon) Volume
-                                SizedBox(
-                                  width: expenseWidth,
-                                  height: double.infinity,
-                                  child: Container(
-                                    color: maroonLiquid, // Deep velvet imperial maroon
-                                    alignment: Alignment.centerRight,
-                                    padding: const EdgeInsets.only(right: 10),
-                                    child: (expenseWidth > 36.0 && textOpacity > 0.01)
-                                        ? Opacity(
-                                            opacity: textOpacity,
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                '$expensePct%',
-                                                style: const TextStyle(
-                                                  fontFamily: 'PlusJakartaSans',
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.white,
-                                                  letterSpacing: -0.2,
+                                if (hasExpense)
+                                  SizedBox(
+                                    width: expenseWidth,
+                                    height: double.infinity,
+                                    child: Container(
+                                      color: maroonLiquid, // Deep velvet imperial maroon
+                                      alignment: Alignment.centerRight,
+                                      padding: const EdgeInsets.only(right: 10),
+                                      child: (expenseWidth > 36.0 && textOpacity > 0.01)
+                                          ? Opacity(
+                                              opacity: textOpacity,
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  '$expensePct%',
+                                                  style: const TextStyle(
+                                                    fontFamily: 'PlusJakartaSans',
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Colors.white,
+                                                    letterSpacing: -0.2,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          )
-                                        : null,
+                                            )
+                                          : null,
+                                    ),
                                   ),
-                                ),
                               ],
                             );
                           },
