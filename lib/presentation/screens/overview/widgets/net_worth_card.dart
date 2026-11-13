@@ -20,11 +20,27 @@ class NetWorthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final netGain = monthlyIncomeCents - monthlyExpensesCents;
+    final bool isPositive = netGain >= 0;
+
+    // Calculate savings rate or overspent percentage
+    final int badgePct;
+    final String badgeLabel;
+    if (isPositive) {
+      badgePct = savingsRatePct;
+      badgeLabel = '$badgePct% saved';
+    } else {
+      if (monthlyIncomeCents > 0) {
+        badgePct = (((monthlyExpensesCents - monthlyIncomeCents) / monthlyIncomeCents) * 100).round();
+      } else {
+        badgePct = 100;
+      }
+      badgeLabel = '$badgePct% overspent';
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         borderRadius: 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,10 +70,10 @@ class NetWorthCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: (netGain >= 0 ? AppColors.emerald : AppColors.coral).withOpacity(0.12),
+                    color: (isPositive ? AppColors.emerald : AppColors.coral).withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (netGain >= 0 ? AppColors.emerald : AppColors.coral).withOpacity(0.3),
+                      color: (isPositive ? AppColors.emerald : AppColors.coral).withOpacity(0.3),
                       width: 0.8,
                     ),
                   ),
@@ -65,17 +81,17 @@ class NetWorthCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        netGain >= 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                        isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
                         size: 11,
-                        color: netGain >= 0 ? AppColors.emerald : AppColors.coral,
+                        color: isPositive ? AppColors.emerald : AppColors.coral,
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        '$savingsRatePct% saved',
+                        badgeLabel,
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: netGain >= 0 ? AppColors.emerald : AppColors.coral,
+                          color: isPositive ? AppColors.emerald : AppColors.coral,
                         ),
                       ),
                     ],
@@ -93,16 +109,7 @@ class NetWorthCard extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              '${CurrencyFormatter.formatCents(netGain, showSign: true)} net savings this month',
-              style: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textMuted,
-              ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             // Unified Cash Flow Split Capsule
             _buildCashFlowSplitCapsule(),
           ],
@@ -136,10 +143,10 @@ class NetWorthCard extends StatelessWidget {
         : '-${CurrencyFormatter.formatCents(monthlyExpensesCents)}';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Colors.white.withOpacity(0.08),
           width: 1,
@@ -147,9 +154,10 @@ class NetWorthCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Top Row: +Income (emerald) on left vs -Expenses (coral) on right
+          // Top Row: +Income (left), "THIS MONTH" chip (center), -Expenses (right)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 incomeText,
@@ -159,6 +167,27 @@ class NetWorthCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: AppColors.emerald,
                   letterSpacing: -0.3,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.10),
+                    width: 0.8,
+                  ),
+                ),
+                child: const Text(
+                  'THIS MONTH',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 9.0,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
               Text(
@@ -174,85 +203,167 @@ class NetWorthCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
 
-          // Thick Proportional Split Gauge with embedded percentages
-          ClipRRect(
-            borderRadius: BorderRadius.circular(100),
-            child: Container(
-              height: 17.0,
-              width: double.infinity,
-              color: Colors.white.withOpacity(0.06),
-              child: Row(
+          // Liquid in a Glass Tube Gauge
+          Container(
+            height: 20.0,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0B0D13),
+              borderRadius: BorderRadius.circular(100),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.18),
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.40),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(100),
+              child: Stack(
                 children: [
-                  if (incomeRatio > 0)
-                    Flexible(
-                      flex: (incomeRatio * 1000).toInt(),
+                  // 1. Dual Liquid Volumes Layer
+                  Positioned.fill(
+                    child: Row(
+                      children: [
+                        if (incomeRatio > 0)
+                          Flexible(
+                            flex: (incomeRatio * 1000).toInt(),
+                            child: Container(
+                              height: double.infinity,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFF5FFFC0), // Glossy top sheen
+                                    Color(0xFF00F5A0), // Vivid emerald core
+                                    Color(0xFF009C5A), // Deep liquid base
+                                  ],
+                                  stops: [0.0, 0.40, 1.0],
+                                ),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              padding: const EdgeInsets.only(left: 10),
+                              child: incomeRatio >= 0.10
+                                  ? FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        '$incomePct%',
+                                        style: const TextStyle(
+                                          fontFamily: 'PlusJakartaSans',
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF032B1C),
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        if (hasBoth)
+                          Container(
+                            width: 2.5,
+                            height: double.infinity,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF090B10),
+                              border: Border(
+                                left: BorderSide(
+                                  color: Colors.white.withOpacity(0.35),
+                                  width: 0.8,
+                                ),
+                                right: BorderSide(
+                                  color: Colors.white.withOpacity(0.35),
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (expenseRatio > 0)
+                          Flexible(
+                            flex: (expenseRatio * 1000).toInt(),
+                            child: Container(
+                              height: double.infinity,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFF8AA5), // Glossy top sheen
+                                    Color(0xFFFF5277), // Vivid coral core
+                                    Color(0xFFC41840), // Deep liquid base
+                                  ],
+                                  stops: [0.0, 0.40, 1.0],
+                                ),
+                              ),
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 10),
+                              child: expenseRatio >= 0.10
+                                  ? FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        '$expensePct%',
+                                        style: const TextStyle(
+                                          fontFamily: 'PlusJakartaSans',
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  // 2. Glass Tube Specular Gloss Reflection (Top highlight streak)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 7.0,
+                    child: IgnorePointer(
                       child: Container(
-                        height: double.infinity,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(100)),
                           gradient: LinearGradient(
-                            colors: [AppColors.emeraldDark, AppColors.emerald],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withOpacity(0.32),
+                              Colors.white.withOpacity(0.0),
+                            ],
                           ),
                         ),
-                        alignment: Alignment.center,
-                        child: incomeRatio >= 0.08
-                            ? FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Text(
-                                    '$incomePct%',
-                                    style: const TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF052B1E),
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
                       ),
                     ),
-                  if (hasBoth)
-                    Container(
-                      width: 2.0,
-                      height: double.infinity,
-                      color: const Color(0xFF10131C),
-                    ),
-                  if (expenseRatio > 0)
-                    Flexible(
-                      flex: (expenseRatio * 1000).toInt(),
+                  ),
+
+                  // 3. Glass Tube Bottom Refraction Rim
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: 2.5,
+                    child: IgnorePointer(
                       child: Container(
-                        height: double.infinity,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFFE03E65), AppColors.coral],
-                          ),
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(100)),
+                          color: Colors.white.withOpacity(0.08),
                         ),
-                        alignment: Alignment.center,
-                        child: expenseRatio >= 0.08
-                            ? FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Text(
-                                    '$expensePct%',
-                                    style: const TextStyle(
-                                      fontFamily: 'PlusJakartaSans',
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
