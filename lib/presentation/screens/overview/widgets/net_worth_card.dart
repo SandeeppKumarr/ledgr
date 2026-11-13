@@ -136,11 +136,11 @@ class _NetWorthCardState extends State<NetWorthCard> {
   // Authentic Account-Type Selector using GlassTabBar.bottom with stretch physics
   Widget _buildAccountStylePeriodSwitcher() {
     return Container(
-      width: 145,
-      height: 32,
+      width: 98,
+      height: 30,
       decoration: BoxDecoration(
         color: const Color(0x0DFFFFFF),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(15),
       ),
       child: GlassTabBar.bottom(
         selectedIndex: _isToday ? 0 : 1,
@@ -150,8 +150,10 @@ class _NetWorthCardState extends State<NetWorthCard> {
         },
         horizontalPadding: 0,
         verticalPadding: 0,
-        barHeight: 32,
-        barBorderRadius: 10,
+        barHeight: 30,
+        barBorderRadius: 15,
+        indicatorBorderRadius: 14,
+        indicatorExpansion: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
         settings: const LiquidGlassSettings(
           glassColor: Color(0x0AFFFFFF),
           thickness: 24,
@@ -166,7 +168,7 @@ class _NetWorthCardState extends State<NetWorthCard> {
           glassColor: Color(0x40FFFFFF),
           thickness: 24,
           blur: 2.0,
-          chromaticAberration: 0.01,
+          chromaticAberration: 0.015,
           lightIntensity: 0.40,
           ambientStrength: 0.35,
         ),
@@ -177,15 +179,15 @@ class _NetWorthCardState extends State<NetWorthCard> {
         ),
         selectedLabelColor: Colors.white,
         unselectedLabelColor: const Color(0xFF8E93A2),
-        labelFontSize: 10.0,
+        labelFontSize: 9.5,
         selectedLabelStyle: const TextStyle(
-          fontSize: 10.0,
+          fontSize: 9.5,
           fontWeight: FontWeight.w600,
           fontFamily: 'PlusJakartaSans',
           letterSpacing: -0.2,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 10.0,
+          fontSize: 9.5,
           fontWeight: FontWeight.w500,
           fontFamily: 'PlusJakartaSans',
           letterSpacing: -0.2,
