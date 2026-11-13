@@ -1,3 +1,4 @@
+import '../../../../domain/models/models.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,12 +11,14 @@ class AddAccountSheet extends StatefulWidget {
   final VaultState vaultState;
   final VoidCallback? onClose;
   final bool isEmbedded;
+  final Account? initialAccount;
 
   const AddAccountSheet({
     super.key,
     required this.vaultState,
     this.onClose,
     this.isEmbedded = false,
+    this.initialAccount,
   });
 
   @override
@@ -28,6 +31,33 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
 
   String _selectedType = 'BANK';
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _populateFromAccount(widget.initialAccount);
+  }
+
+  @override
+  void didUpdateWidget(AddAccountSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialAccount != oldWidget.initialAccount) {
+      _populateFromAccount(widget.initialAccount);
+    }
+  }
+
+  void _populateFromAccount(Account? acc) {
+    if (acc != null) {
+      _nameController.text = acc.name;
+      final dollars = acc.balanceCents / 100.0;
+      _balanceController.text = dollars.toStringAsFixed(2);
+      _selectedType = acc.accountType;
+    } else {
+      _nameController.clear();
+      _balanceController.clear();
+      _selectedType = 'BANK';
+    }
+  }
 
   static const List<Map<String, dynamic>> _accountTypes = [
     {
@@ -88,13 +118,21 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     setState(() => _isSubmitting = true);
     HapticFeedback.heavyImpact();
 
-    final success = await widget.vaultState.createAccount(
-      name: name,
-      accountType: _selectedType,
-      balanceCents: balanceCents,
-      currency: 'USD',
-      subtitle: '',
-    );
+    final bool isEditing = widget.initialAccount != null;
+    final success = isEditing
+        ? await widget.vaultState.updateAccount(
+            id: widget.initialAccount!.id,
+            name: name,
+            accountType: _selectedType,
+            balanceCents: balanceCents,
+          )
+        : await widget.vaultState.createAccount(
+            name: name,
+            accountType: _selectedType,
+            balanceCents: balanceCents,
+            currency: 'USD',
+            subtitle: '',
+          );
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -158,9 +196,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'New Account',
-                      style: TextStyle(
+                    Text(
+                      widget.initialAccount != null ? 'Edit Account' : 'Add Account',
+                      style: const TextStyle(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
@@ -168,16 +206,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         fontFamily: 'PlusJakartaSans',
                       ),
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      'Add a balance to your offline vault',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withOpacity(0.92),
-                        fontFamily: 'PlusJakartaSans',
-                      ),
-                    ),
+
                   ],
                 ),
                 GestureDetector(
@@ -433,14 +462,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.add_rounded,
+                          Icon(
+                            widget.initialAccount != null ? Icons.check_rounded : Icons.add_rounded,
                             color: Colors.white,
                             size: 18,
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Create ${selectedInfo['label']} Account',
+                            widget.initialAccount != null
+                                ? 'Save Changes'
+                                : 'Add ${selectedInfo['label']} Account',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,

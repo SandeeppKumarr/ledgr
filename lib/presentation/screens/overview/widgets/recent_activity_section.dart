@@ -110,8 +110,11 @@ class RecentActivitySection extends StatelessWidget {
     final categoryDisplay = tx.category.isNotEmpty ? tx.category : 'General';
     final subtitleText = '$accountName  •  $categoryDisplay';
 
+    final isPrivate = CurrencyFormatter.isPrivacyMode;
     final formattedAmount = CurrencyFormatter.formatCents(tx.amountCents);
-    final amountText = isIncome ? '+$formattedAmount' : '-$formattedAmount';
+    final amountText = isPrivate
+        ? '\$••••••'
+        : (isIncome ? '+$formattedAmount' : '-$formattedAmount');
     final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
 
     final dateText = _formatDate(tx.timestampMs);
@@ -219,7 +222,8 @@ class RecentActivitySection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        // Arrow 4: Exactly 16px from RECENT ACTIVITY header to Transaction Card top
+        const SizedBox(height: 16),
         if (transactions.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),

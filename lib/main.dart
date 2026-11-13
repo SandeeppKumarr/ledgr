@@ -1,3 +1,4 @@
+import 'domain/models/models.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -35,7 +36,15 @@ void main() async {
     LiquidGlassWidgets.wrap(
       adaptiveQuality: false, // Prevents degrading to minimal on drag/hold
       brightnessResolver: Theme.maybeBrightnessOf,
-      theme: const GlassThemeData(),
+      theme: const GlassThemeData(
+        dark: GlassThemeVariant(
+          glowColors: GlassGlowColors(
+            primary: Colors.transparent,
+            pressLight: Colors.transparent,
+            glowOpacity: 0.0,
+          ),
+        ),
+      ),
       child: LedgrApp(vaultState: vaultState),
     ),
   );
@@ -78,6 +87,7 @@ class _MainShellState extends State<MainShell>
   late Animation<double> _morphAnimation;
   bool _isDialOpen = false;
   bool _isNavbarMorphed = false;
+  Account? _editingAccount;
   bool _isDragging = false;
   double _dragHeight = 346.0;
   double _dragTouchOffsetFromTop = 0.0;
@@ -95,8 +105,8 @@ class _MainShellState extends State<MainShell>
 
     _morphController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
-      reverseDuration: const Duration(milliseconds: 1050),
+      duration: const Duration(milliseconds: 850),
+      reverseDuration: const Duration(milliseconds: 800),
     );
 
     _morphController.addStatusListener((status) {
@@ -154,7 +164,7 @@ class _MainShellState extends State<MainShell>
     super.dispose();
   }
 
-  void _openAddAccountSheet() {
+  void _openAddAccountSheet({Account? account}) {
     HapticFeedback.lightImpact();
     if (_isDialOpen) {
       _closeDial();
@@ -162,11 +172,14 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _dragHeight = 346.0;
     _dragStartY = 0.0;
-    setState(() => _isNavbarMorphed = true);
+    setState(() {
+      _editingAccount = account;
+      _isNavbarMorphed = true;
+    });
     _morphController.animateTo(
       1.0,
-      duration: const Duration(milliseconds: 1100),
-      curve: Curves.easeInOutCubic,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
@@ -176,12 +189,13 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _morphController.animateTo(
       0.0,
-      duration: const Duration(milliseconds: 1050),
-      curve: Curves.easeInOutCubic,
+      duration: const Duration(milliseconds: 800),
+      curve: Curves.linear,
     ).orCancel.then((_) {
       if (mounted) {
         setState(() {
           _isNavbarMorphed = false;
+          _editingAccount = null;
         });
       }
     }).catchError((_) {});
@@ -200,7 +214,7 @@ class _MainShellState extends State<MainShell>
         : lerpDouble(
             64.0,
             targetHeight,
-            ((_morphController.value - 0.42) / 0.58).clamp(0.0, 1.0),
+            ((_morphController.value - 0.53) / 0.47).clamp(0.0, 1.0),
           )!;
     final currentTopY = cardBottomY - currentH;
 
@@ -224,13 +238,13 @@ class _MainShellState extends State<MainShell>
     // Smoothly and slowly unmerge the droplets (Phase 1) over a dedicated 650ms timeline
     if (newHeight <= 68.0) {
       _isDragging = false;
-      _morphController.value = 0.42;
+      _morphController.value = 0.52;
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       _morphController.animateTo(
         0.0,
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.easeInOutCubic,
+        duration: const Duration(milliseconds: 416),
+        curve: Curves.linear,
       ).orCancel.then((_) {
         if (mounted) {
           setState(() {
@@ -242,7 +256,7 @@ class _MainShellState extends State<MainShell>
     }
 
     final hProgress = ((newHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0);
-    _morphController.value = 0.42 + (hProgress * 0.58);
+    _morphController.value = 0.53 + (hProgress * 0.47);
     setState(() {
       _dragHeight = newHeight;
     });
@@ -265,7 +279,7 @@ class _MainShellState extends State<MainShell>
 
     setState(() => _isDragging = false);
 
-    _morphController.value = 0.42 + (hProgress * 0.58);
+    _morphController.value = 0.53 + (hProgress * 0.47);
 
     // Single clear 50% threshold (no overlapping 40px rule):
     // If dragged below halfway (< 50% height) -> smoothly finish close animation
@@ -274,11 +288,11 @@ class _MainShellState extends State<MainShell>
       HapticFeedback.lightImpact();
       FocusScope.of(context).unfocus();
       final remainingMs =
-          (_morphController.value * 1050).round().clamp(500, 1050);
+          (_morphController.value * 800).round().clamp(100, 800);
       _morphController.animateTo(
         0.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.easeInOutCubic,
+        curve: Curves.linear,
       ).orCancel.then((_) {
         if (mounted) {
           setState(() {
@@ -288,11 +302,11 @@ class _MainShellState extends State<MainShell>
       }).catchError((_) {});
     } else {
       final remainingMs =
-          ((1.0 - _morphController.value) * 600).round().clamp(250, 600);
+          ((1.0 - _morphController.value) * 850).round().clamp(100, 850);
       _morphController.animateTo(
         1.0,
         duration: Duration(milliseconds: remainingMs),
-        curve: Curves.easeOutCubic,
+        curve: Curves.linear,
       ).orCancel.catchError((_) {});
     }
   }
@@ -489,7 +503,8 @@ class _MainShellState extends State<MainShell>
                   OverviewScreen(
                     vaultState: widget.vaultState,
                     onLogEntryPressed: () => _openLogSheet('EXPENSE'),
-                    onAddAccountPressed: _openAddAccountSheet,
+                    onAddAccountPressed: () => _openAddAccountSheet(),
+                    onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
                   ),
                   LedgerScreen(
@@ -669,7 +684,7 @@ class _MainShellState extends State<MainShell>
                       }
                       final progress = _isDragging
                           ? ((_dragHeight - 64.0) / (346.0 - 64.0)).clamp(0.0, 1.0)
-                          : ((_morphAnimation.value - 0.42) / 0.58).clamp(0.0, 1.0);
+                          : ((_morphAnimation.value - 0.53) / 0.47).clamp(0.0, 1.0);
                       final alpha = (progress * 0.55).clamp(0.0, 0.55);
 
                       return GestureDetector(
@@ -690,13 +705,13 @@ class _MainShellState extends State<MainShell>
                       const targetHeight = 346.0; // Fits full card with vertical icon+label selector
 
                       final morph = _isDragging
-                          ? (0.42 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.58))
+                          ? (0.53 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.47))
                           : _morphAnimation.value;
 
                       if (morph <= 0.001) return const SizedBox.shrink();
 
-                      // Phase 1: 0.0 to 0.48 -> Droplets attract, stretch, bridge, and merge (SLOWER, MORE LIQUID!)
-                      final phase1 = const Interval(0.0, 0.48, curve: Curves.easeInOutCubic).transform(morph);
+                      // Phase 1: 0.00 to 0.52 -> Droplet merge / separate (exact user specification)
+                      final phase1 = const Interval(0.0, 0.52, curve: Curves.easeInOutCubic).transform(morph);
                       final currentRight = lerpDouble(90.0, 16.0, phase1)!;
                       final attraction = math.sin(phase1 * math.pi);
                       final fabRight = 16.0 + (attraction * 8.0);
@@ -705,14 +720,14 @@ class _MainShellState extends State<MainShell>
                       final plusAngle = phase1 * 0.35;
                       final plusOpacity = (1.0 - phase1 * 2.5).clamp(0.0, 1.0);
                       final fabOpacity = (1.0 - (phase1 - 0.65) / 0.35).clamp(0.0, 1.0);
-                      final navIconsOpacity = (1.0 - (morph / 0.38)).clamp(0.0, 1.0);
+                      final navIconsOpacity = (1.0 - (morph / 0.44)).clamp(0.0, 1.0);
 
-                      // Phase 2: 0.40 to 1.0 -> Fluid upward expansion with organic cubic deceleration
-                      final phase2Raw = ((morph - 0.40) / 0.60).clamp(0.0, 1.0);
-                      final phase2 = Curves.easeOutCubic.transform(phase2Raw);
+                      // Phase 2: 0.53 to 1.00 -> Card expand / close (exact user specification)
+                      final phase2Raw = ((morph - 0.53) / 0.47).clamp(0.0, 1.0);
+                      final phase2 = Curves.easeInOutCubic.transform(phase2Raw);
                       final currentHeight = _isDragging ? _dragHeight : lerpDouble(64.0, targetHeight, phase2)!;
                       // Static corner radius during expansion prevents continuous SDF geometry invalidation
-                      final currentRadius = morph < 0.40 ? 32.0 : 24.0;
+                      final currentRadius = morph < 0.53 ? 32.0 : 24.0;
 
                       // Dynamic blend: active during Phase 1 droplet merge, ramps down to 0 in Phase 2
                       // to free the GPU from expensive metaball calculations during the expansion
@@ -809,16 +824,18 @@ class _MainShellState extends State<MainShell>
                                         ),
 
                                       // Card Content (sibling on top of glass; avoids nested backdrop pass distortion)
-                                      if (morph > 0.40 || _isDragging)
+                                      if (morph > 0.52 || _isDragging)
                                         Positioned(
                                           top: 0,
                                           left: 0,
                                           right: 0,
                                           height: targetHeight,
                                           child: AddAccountSheet(
+                                            key: ValueKey(_editingAccount?.id ?? 'add'),
                                             vaultState: widget.vaultState,
                                             onClose: _closeNavbarMorph,
                                             isEmbedded: true,
+                                            initialAccount: _editingAccount,
                                           ),
                                         ),
 

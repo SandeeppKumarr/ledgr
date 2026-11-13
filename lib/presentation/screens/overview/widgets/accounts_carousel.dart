@@ -1,49 +1,113 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
 import '../../../../domain/models/models.dart';
+import '../../../../state/vault_state.dart';
 import '../../../widgets/glass_card.dart';
 import 'account_card.dart';
 
 class AccountsCarousel extends StatelessWidget {
   final List<Account> accounts;
+  final VaultState vaultState;
   final VoidCallback onAddAccount;
+  final Function(Account)? onEditAccount;
 
   const AccountsCarousel({
     super.key,
     required this.accounts,
+    required this.vaultState,
     required this.onAddAccount,
+    this.onEditAccount,
   });
+
+  Widget _buildAddAccountCard(BuildContext context) {
+    return Container(
+      width: 130,
+      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: GlassCard(
+        borderRadius: 20,
+        backgroundColor: AppColors.glassCard,
+        borderGradient: AppGradients.specularBorder,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onAddAccount();
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.cyan.withOpacity(0.14),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.cyan.withOpacity(0.30),
+                  width: 0.8,
+                ),
+              ),
+              child: const Icon(Icons.add_rounded, color: AppColors.cyan, size: 22),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Add Account',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.white.withOpacity(0.85),
+                letterSpacing: -0.1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Section Header Row
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text(
                 'ACCOUNTS',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
+                  letterSpacing: 1.2,
                   color: AppColors.textSecondary,
                 ),
               ),
-              Text(
-                '${accounts.length}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textMuted,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.10),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  '${accounts.length}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white.withOpacity(0.75),
+                  ),
                 ),
               ),
             ],
           ),
         ),
+        // Arrow 2: Exactly 16px from ACCOUNTS header to card top (12 + 4 card top margin = 16)
         const SizedBox(height: 12),
         SizedBox(
           height: 142,
@@ -54,39 +118,13 @@ class AccountsCarousel extends StatelessWidget {
             itemCount: accounts.length + 1,
             itemBuilder: (context, index) {
               if (index < accounts.length) {
-                return AccountCard(account: accounts[index]);
+                return AccountCard(
+                  account: accounts[index],
+                  vaultState: vaultState,
+                  onEdit: () => onEditAccount?.call(accounts[index]),
+                );
               }
-              return Container(
-                width: 130,
-                margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: GlassCard(
-                  borderRadius: 20,
-                  onTap: onAddAccount,
-                  backgroundColor: Colors.white.withOpacity(0.02),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.cyan.withOpacity(0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.add_rounded, color: AppColors.cyan, size: 22),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'New Account',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
+              return _buildAddAccountCard(context);
             },
           ),
         ),

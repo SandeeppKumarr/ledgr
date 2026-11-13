@@ -345,6 +345,29 @@ class VaultRepository {
     return true;
   }
 
+  Future<bool> updateAccount({
+    required String id,
+    required String name,
+    required String accountType,
+    required int balanceCents,
+  }) async {
+    final idx = _accounts.indexWhere((a) => a.id == id);
+    if (idx != -1) {
+      final existing = _accounts[idx];
+      _accounts[idx] = Account(
+        id: id,
+        name: name,
+        accountType: accountType,
+        balanceCents: balanceCents,
+        currency: existing.currency,
+        subtitle: existing.subtitle,
+      );
+      await _persist();
+      return true;
+    }
+    return false;
+  }
+
   Future<bool> removeAccount(String id) async {
     _accounts.removeWhere((a) => a.id == id);
     _transactions.removeWhere((t) => t.accountId == id);

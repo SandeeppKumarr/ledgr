@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/utils/currency_formatter.dart';
 import '../data/repositories/vault_repository.dart';
 import '../domain/models/models.dart';
 
@@ -10,6 +11,15 @@ class VaultState extends ChangeNotifier {
   int _currentTabIndex = 0;
   String _searchQuery = '';
   String _selectedFilter = 'All';
+  bool _isPrivacyMode = true;
+
+  bool get isPrivacyMode => _isPrivacyMode;
+
+  void togglePrivacyMode() {
+    _isPrivacyMode = !_isPrivacyMode;
+    CurrencyFormatter.isPrivacyMode = _isPrivacyMode;
+    notifyListeners();
+  }
 
   bool get isLoading => _isLoading;
   FinancialSummary? get summary => _summary;
@@ -93,6 +103,24 @@ class VaultState extends ChangeNotifier {
       balanceCents: balanceCents,
       currency: currency,
       subtitle: subtitle,
+    );
+    if (success) {
+      await refresh();
+    }
+    return success;
+  }
+
+  Future<bool> updateAccount({
+    required String id,
+    required String name,
+    required String accountType,
+    required int balanceCents,
+  }) async {
+    final success = await _repository.updateAccount(
+      id: id,
+      name: name,
+      accountType: accountType,
+      balanceCents: balanceCents,
     );
     if (success) {
       await refresh();
