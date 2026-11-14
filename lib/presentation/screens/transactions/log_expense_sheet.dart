@@ -292,16 +292,16 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
               height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: Colors.white.withOpacity(0.22),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.55),
-                  width: 1.3,
+                  color: Colors.white.withOpacity(0.82),
+                  width: 1.4,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
-                    blurRadius: 12,
+                    color: Colors.white.withOpacity(0.26),
+                    blurRadius: 14,
                     offset: const Offset(0, 3),
                   ),
                 ],
@@ -330,9 +330,37 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
     final accounts = widget.vaultState.accounts;
     final isEditing = widget.transaction != null;
 
-    final Widget content = _showCalculator
-        ? _buildCalculatorView()
-        : SizedBox(
+    final Widget content = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 360),
+      switchInCurve: Curves.easeOutQuart,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        final isCalc = child.key == const ValueKey('calc');
+        final beginOffset = isCalc
+            ? const Offset(0.0, 0.12)
+            : const Offset(0.0, -0.06);
+        return FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: beginOffset,
+              end: Offset.zero,
+            ).animate(animation),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: _showCalculator
+          ? KeyedSubtree(
+              key: const ValueKey('calc'),
+              child: _buildCalculatorView(),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('form'),
+              child: SizedBox(
             height: 508.0 - 18.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,52 +511,6 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 ),
                 const SizedBox(height: 10),
 
-                // 5. Optional Note
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.20),
-                      width: 1.0,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.edit_note_rounded,
-                        color: Colors.white.withOpacity(0.60),
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _notesController,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: 'PlusJakartaSans',
-                          ),
-                          cursorColor: Colors.white,
-                          decoration: InputDecoration(
-                            hintText: 'Note (optional)',
-                            hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.50),
-                              fontSize: 12.5,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-
                 // 6. Amount
                 Text(
                   'AMOUNT',
@@ -600,12 +582,19 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.10),
+                            color: Colors.white.withOpacity(0.16),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.22),
-                              width: 0.8,
+                              color: Colors.white.withOpacity(0.55),
+                              width: 1.0,
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withOpacity(0.22),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           alignment: Alignment.center,
                           child: Icon(
@@ -618,6 +607,52 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     ],
                   ),
                 ),
+                // 5. Optional Note
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.20),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.edit_note_rounded,
+                        color: Colors.white.withOpacity(0.60),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _notesController,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w500,
+                            fontFamily: 'PlusJakartaSans',
+                          ),
+                          cursorColor: Colors.white,
+                          decoration: InputDecoration(
+                            hintText: 'Note (optional)',
+                            hintStyle: TextStyle(
+                              color: Colors.white.withOpacity(0.50),
+                              fontSize: 12.5,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 9),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+
                 const Spacer(),
 
                 // 7. Submit Button
@@ -627,16 +662,16 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     height: 46,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.16),
+                      color: Colors.white.withOpacity(0.22),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.55),
-                        width: 1.3,
+                        color: Colors.white.withOpacity(0.82),
+                        width: 1.4,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.25),
-                          blurRadius: 12,
+                          color: Colors.white.withOpacity(0.26),
+                          blurRadius: 14,
                           offset: const Offset(0, 3),
                         ),
                       ],
@@ -677,7 +712,9 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 ),
               ],
             ),
-          );
+          ),
+        ),
+    );
 
     if (widget.isEmbedded) {
       return Padding(

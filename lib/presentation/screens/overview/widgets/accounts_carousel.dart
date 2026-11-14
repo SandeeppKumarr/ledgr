@@ -5,6 +5,7 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
 import '../../../widgets/glass_card.dart';
+import '../manage_accounts_screen.dart';
 import 'account_card.dart';
 
 class AccountsCarousel extends StatelessWidget {
@@ -87,21 +88,21 @@ class AccountsCarousel extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.10),
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  '${accounts.length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ManageAccountsScreen(vaultState: vaultState),
+                    ),
+                  );
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: Icon(
+                    Icons.edit_rounded,
+                    size: 16,
                     color: Colors.white.withOpacity(0.75),
                   ),
                 ),

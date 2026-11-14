@@ -108,8 +108,9 @@ class VaultState extends ChangeNotifier {
   }
 
   Future<void> reorderExpenseCategories(int oldIndex, int newIndex) async {
-    await _repository.reorderExpenseCategories(oldIndex, newIndex);
-    await refresh();
+    final future = _repository.reorderExpenseCategories(oldIndex, newIndex);
+    notifyListeners();
+    await future;
   }
 
   Future<bool> editIncomeCategory(int index, String newName, {int? colorValue}) async {
@@ -125,8 +126,9 @@ class VaultState extends ChangeNotifier {
   }
 
   Future<void> reorderIncomeCategories(int oldIndex, int newIndex) async {
-    await _repository.reorderIncomeCategories(oldIndex, newIndex);
-    await refresh();
+    final future = _repository.reorderIncomeCategories(oldIndex, newIndex);
+    notifyListeners();
+    await future;
   }
 
   Future<bool> createTransfer({
@@ -247,6 +249,12 @@ class VaultState extends ChangeNotifier {
       await refresh();
     }
     return success;
+  }
+
+  Future<void> reorderAccounts(int oldIndex, int newIndex) async {
+    final future = _repository.reorderAccounts(oldIndex, newIndex);
+    notifyListeners();
+    await future;
   }
 
   Future<bool> removeAccount(String id) async {

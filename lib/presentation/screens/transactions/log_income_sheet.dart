@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
@@ -241,7 +240,7 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 Row(
                   children: [
                     Text(
-                      '+\$',
+                      '\$',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
@@ -293,16 +292,16 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
               height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: Colors.white.withOpacity(0.22),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.55),
-                  width: 1.3,
+                  color: Colors.white.withOpacity(0.82),
+                  width: 1.4,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.25),
-                    blurRadius: 12,
+                    color: Colors.white.withOpacity(0.26),
+                    blurRadius: 14,
                     offset: const Offset(0, 3),
                   ),
                 ],
@@ -331,9 +330,37 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
     final accounts = widget.vaultState.accounts;
     final isEditing = widget.transaction != null;
 
-    final Widget content = _showCalculator
-        ? _buildCalculatorView()
-        : SizedBox(
+    final Widget content = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 360),
+      switchInCurve: Curves.easeOutQuart,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        final isCalc = child.key == const ValueKey('calc');
+        final beginOffset = isCalc
+            ? const Offset(0.0, 0.12)
+            : const Offset(0.0, -0.06);
+        return FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: beginOffset,
+              end: Offset.zero,
+            ).animate(animation),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: _showCalculator
+          ? KeyedSubtree(
+              key: const ValueKey('calc'),
+              child: _buildCalculatorView(),
+            )
+          : KeyedSubtree(
+              key: const ValueKey('form'),
+              child: SizedBox(
             height: 508.0 - 18.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,6 +509,102 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 ),
                 const SizedBox(height: 10),
 
+                // 6. Amount
+                Text(
+                  'AMOUNT',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: Colors.white.withOpacity(0.85),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.20),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        '\$',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white.withOpacity(0.85),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: TextField(
+                          controller: _amountController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          onChanged: _onAmountTextChanged,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            fontFamily: 'PlusJakartaSans',
+                          ),
+                          cursorColor: Colors.white,
+                          decoration: InputDecoration(
+                            hintText: '0.00',
+                            hintStyle: TextStyle(
+                              color: Colors.white.withOpacity(0.45),
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          FocusScope.of(context).unfocus();
+                          setState(() => _showCalculator = true);
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.16),
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.55),
+                              width: 1.0,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withOpacity(0.22),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.calculate_rounded,
+                            size: 17,
+                            color: Colors.white.withOpacity(0.85),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 // 5. Optional Note
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -528,95 +651,6 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 ),
                 const SizedBox(height: 10),
 
-                // 6. Amount
-                Text(
-                  'AMOUNT',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.20),
-                      width: 1.0,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Text(
-                        '+\$',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.emerald,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: TextField(
-                          controller: _amountController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          onChanged: _onAmountTextChanged,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
-                            fontFamily: 'PlusJakartaSans',
-                          ),
-                          cursorColor: Colors.white,
-                          decoration: InputDecoration(
-                            hintText: '0.00',
-                            hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.45),
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          FocusScope.of(context).unfocus();
-                          setState(() => _showCalculator = true);
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.10),
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.22),
-                              width: 0.8,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.calculate_rounded,
-                            size: 17,
-                            color: Colors.white.withOpacity(0.85),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 const Spacer(),
 
                 // 7. Submit Button
@@ -626,16 +660,16 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                     height: 46,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.16),
+                      color: Colors.white.withOpacity(0.22),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.55),
-                        width: 1.3,
+                        color: Colors.white.withOpacity(0.82),
+                        width: 1.4,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.25),
-                          blurRadius: 12,
+                          color: Colors.white.withOpacity(0.26),
+                          blurRadius: 14,
                           offset: const Offset(0, 3),
                         ),
                       ],
@@ -676,7 +710,9 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 ),
               ],
             ),
-          );
+          ),
+        ),
+    );
 
     if (widget.isEmbedded) {
       return Padding(

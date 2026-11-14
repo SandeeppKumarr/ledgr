@@ -164,35 +164,15 @@ class VaultRepository {
       Transaction(
         id: 'tx_1',
         accountId: 'acc_1',
-        txType: 'INCOME',
-        amountCents: 845000,
-        category: 'Salary',
-        payee: 'Acme Tech Corp',
-        notes: 'Bi-weekly payroll',
-        timestampMs: now - 86400000 * 2,
+        txType: 'EXPENSE',
+        amountCents: 29900,
+        category: 'Tech',
+        payee: 'Apple Store',
+        notes: 'USB-C Studio Cable & MagSafe',
+        timestampMs: now - 3600000 * 2,
       ),
       Transaction(
         id: 'tx_2',
-        accountId: 'acc_1',
-        txType: 'EXPENSE',
-        amountCents: 185000,
-        category: 'Housing',
-        payee: 'Equinox Tower Rent',
-        notes: 'Monthly apartment lease',
-        timestampMs: now - 86400000 * 3,
-      ),
-      Transaction(
-        id: 'tx_3',
-        accountId: 'acc_2',
-        txType: 'EXPENSE',
-        amountCents: 32540,
-        category: 'Dining',
-        payee: 'Nobu Downtown',
-        notes: 'Dinner with team',
-        timestampMs: now - 86400000 * 1,
-      ),
-      Transaction(
-        id: 'tx_4',
         accountId: 'acc_2',
         txType: 'EXPENSE',
         amountCents: 14580,
@@ -202,14 +182,144 @@ class VaultRepository {
         timestampMs: now - 3600000 * 5,
       ),
       Transaction(
+        id: 'tx_3',
+        accountId: 'acc_4',
+        txType: 'EXPENSE',
+        amountCents: 850,
+        category: 'Dining',
+        payee: 'Blue Bottle Coffee',
+        notes: 'Iced latte & croissant',
+        timestampMs: now - 3600000 * 8,
+      ),
+      Transaction(
+        id: 'tx_4',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 32540,
+        category: 'Dining',
+        payee: 'Nobu Downtown',
+        notes: 'Dinner with team',
+        timestampMs: now - 86400000 * 1,
+      ),
+      Transaction(
         id: 'tx_5',
         accountId: 'acc_1',
         txType: 'EXPENSE',
-        amountCents: 29900,
+        amountCents: 6400,
+        category: 'Travel',
+        payee: 'Uber',
+        notes: 'Airport ride',
+        timestampMs: now - 86400000 * 1 - 3600000 * 4,
+      ),
+      Transaction(
+        id: 'tx_6',
+        accountId: 'acc_1',
+        txType: 'INCOME',
+        amountCents: 845000,
+        category: 'Salary',
+        payee: 'Acme Tech Corp',
+        notes: 'Bi-weekly payroll',
+        timestampMs: now - 86400000 * 2,
+      ),
+      Transaction(
+        id: 'tx_7',
+        accountId: 'acc_1',
+        txType: 'TRANSFER',
+        amountCents: 100000,
+        category: 'Transfer',
+        payee: 'Transfer to Fidelity HYSA',
+        notes: 'Monthly savings sweep',
+        timestampMs: now - 86400000 * 2 - 3600000 * 3,
+      ),
+      Transaction(
+        id: 'tx_8',
+        accountId: 'acc_1',
+        txType: 'EXPENSE',
+        amountCents: 185000,
+        category: 'Housing',
+        payee: 'Equinox Tower Rent',
+        notes: 'Monthly apartment lease',
+        timestampMs: now - 86400000 * 3,
+      ),
+      Transaction(
+        id: 'tx_9',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 1299,
+        category: 'Entertainment',
+        payee: 'Spotify Duo',
+        notes: 'Monthly subscription',
+        timestampMs: now - 86400000 * 4,
+      ),
+      Transaction(
+        id: 'tx_10',
+        accountId: 'acc_1',
+        txType: 'EXPENSE',
+        amountCents: 9420,
+        category: 'Utilities',
+        payee: 'ConEdison Electric',
+        notes: 'Monthly power bill',
+        timestampMs: now - 86400000 * 5,
+      ),
+      Transaction(
+        id: 'tx_11',
+        accountId: 'acc_3',
+        txType: 'INCOME',
+        amountCents: 42500,
+        category: 'Freelance',
+        payee: 'UI Consulting',
+        notes: 'Design review milestone',
+        timestampMs: now - 86400000 * 6,
+      ),
+      Transaction(
+        id: 'tx_12',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 18900,
+        category: 'Shopping',
+        payee: 'Uniqlo',
+        notes: 'Fall jacket & basics',
+        timestampMs: now - 86400000 * 7,
+      ),
+      Transaction(
+        id: 'tx_13',
+        accountId: 'acc_1',
+        txType: 'EXPENSE',
+        amountCents: 5500,
+        category: 'Health',
+        payee: 'Equinox Fitness',
+        notes: 'Gym recovery pass',
+        timestampMs: now - 86400000 * 8,
+      ),
+      Transaction(
+        id: 'tx_14',
+        accountId: 'acc_3',
+        txType: 'INCOME',
+        amountCents: 6840,
+        category: 'Dividends',
+        payee: 'Vanguard ETF',
+        notes: 'Quarterly dividend payout',
+        timestampMs: now - 86400000 * 10,
+      ),
+      Transaction(
+        id: 'tx_15',
+        accountId: 'acc_4',
+        txType: 'EXPENSE',
+        amountCents: 4200,
+        category: 'Groceries',
+        payee: 'Trader Joes',
+        notes: 'Snacks & produce',
+        timestampMs: now - 86400000 * 11,
+      ),
+      Transaction(
+        id: 'tx_16',
+        accountId: 'acc_2',
+        txType: 'EXPENSE',
+        amountCents: 7800,
         category: 'Tech',
-        payee: 'Apple Store',
-        notes: 'USB-C Studio Cable & MagSafe',
-        timestampMs: now - 3600000 * 2,
+        payee: 'Cloudflare & Domains',
+        notes: 'Annual domain renewal',
+        timestampMs: now - 86400000 * 12,
       ),
     ]);
 
@@ -373,9 +483,8 @@ class VaultRepository {
   Future<FinancialSummary?> fetchSummary() async {
     if (!_initialized) await init();
 
-    // 1. Sort accounts by balance
-    final sortedAccounts = List<Account>.from(_accounts)
-      ..sort((a, b) => b.balanceCents.compareTo(a.balanceCents));
+    // 1. Preserve user-defined account order
+    final sortedAccounts = List<Account>.from(_accounts);
 
     // 2. Sort transactions by timestamp desc
     final sortedTxs = List<Transaction>.from(_transactions)
@@ -690,6 +799,15 @@ class VaultRepository {
       return true;
     }
     return false;
+  }
+
+  Future<void> reorderAccounts(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _accounts.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= _accounts.length) return;
+    final item = _accounts.removeAt(oldIndex);
+    _accounts.insert(newIndex, item);
+    await _persist();
   }
 
   Future<bool> removeAccount(String id) async {

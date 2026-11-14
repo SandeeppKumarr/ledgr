@@ -335,12 +335,21 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
                 : Colors.white.withOpacity(isPressed ? 0.22 : 0.08),
             border: Border.all(
               color: isEquals
-                  ? Colors.white.withOpacity(0.65)
+                  ? Colors.white.withOpacity(0.80)
                   : isPressed
                       ? Colors.white.withOpacity(0.65)
                       : Colors.white.withOpacity(0.16),
-              width: isEquals || isPressed ? 1.2 : 0.9,
+              width: isEquals || isPressed ? 1.3 : 0.9,
             ),
+            boxShadow: isEquals
+                ? [
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.26),
+                      blurRadius: 12,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           child: Stack(
             alignment: Alignment.center,
