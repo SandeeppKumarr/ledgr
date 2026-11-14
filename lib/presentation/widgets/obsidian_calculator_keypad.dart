@@ -3,262 +3,414 @@ import 'package:flutter/services.dart';
 
 class ObsidianCalculatorKeypad extends StatefulWidget {
   final double initialAmount;
-  final Color accentColor;
   final ValueChanged<double> onAmountChanged;
   final ValueChanged<String>? onFormulaChanged;
 
   const ObsidianCalculatorKeypad({
     super.key,
-    this.initialAmount = 0.0,
-    required this.accentColor,
+    required this.initialAmount,
     required this.onAmountChanged,
     this.onFormulaChanged,
   });
 
   @override
-  State<ObsidianCalculatorKeypad> createState() => ObsidianCalculatorKeypadState();
+  State<ObsidianCalculatorKeypad> createState() => _ObsidianCalculatorKeypadState();
 }
 
-class ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
-  String _input = '';
-  double _currentValue = 0.0;
+class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
+  String _expression = '';
+  int? _pressedRow;
+  int? _pressedCol;
+
+  // Remembers the last glow direction per cell so fade-out stays anchored to the right edge
+  final Map<int, Alignment> _lastGlowAlign = {};
+
+  static const List<List<String>> _grid = [
+    ['AC', '%', '⌫', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '−'],
+    ['1', '2', '3', '+'],
+    ['00', '0', '.', '='],
+  ];
 
   @override
   void initState() {
     super.initState();
     if (widget.initialAmount > 0) {
-      _input = widget.initialAmount.toStringAsFixed(2);
-      _currentValue = widget.initialAmount;
-    } else {
-      _input = '0';
-      _currentValue = 0.0;
+      if (widget.initialAmount == widget.initialAmount.truncateToDouble()) {
+        _expression = widget.initialAmount.toInt().toString();
+      } else {
+        _expression = widget.initialAmount.toStringAsFixed(2);
+      }
     }
   }
 
-  double get currentValue => _currentValue;
-  String get formula => _input;
+  bool _isOperator(String ch) =>
+      ch == '+' || ch == '-' || ch == '−' || ch == '×' || ch == '÷';
 
-  void _onKeyPress(String key) {
-    HapticFeedback.selectionClick();
+  void _onKeyPressed(String key) {
+    HapticFeedback.lightImpact();
+
     setState(() {
-      if (key == 'C') {
-        _input = '0';
-        _currentValue = 0.0;
-      } else if (key == '⌫') {
-        if (_input.length > 1) {
-          _input = _input.substring(0, _input.length - 1).trim();
-          if (_input.isEmpty) _input = '0';
-        } else {
-          _input = '0';
+      if (key == 'AC') {
+        _expression = '';
+        widget.onAmountChanged(0.0);
+        widget.onFormulaChanged?.call('');
+        return;
+      }
+
+      if (key == '⌫') {
+        if (_expression.isNotEmpty) {
+          _expression = _expression.substring(0, _expression.length - 1);
         }
-        _currentValue = _evaluateExpression(_input);
-      } else if (key == '=') {
-        _currentValue = _evaluateExpression(_input);
-        _input = _currentValue.toStringAsFixed(2);
-        if (_input.endsWith('.00')) {
-          _input = _input.substring(0, _input.length - 3);
-        }
-      } else if (['+', '-', '×', '÷'].contains(key)) {
-        if (_input.isNotEmpty) {
-          final lastChar = _input[_input.length - 1];
-          if (['+', '-', '×', '÷'].contains(lastChar)) {
-            _input = '${_input.substring(0, _input.length - 1)}$key ';
+        _evaluateAndNotify();
+        return;
+      }
+
+      if (key == '=') {
+        final result = _evaluateExpression(_expression);
+        if (result != null && result >= 0) {
+          if (result == result.truncateToDouble()) {
+            _expression = result.toInt().toString();
           } else {
-            // Evaluate current expression first if already contains an operator
-            _currentValue = _evaluateExpression(_input);
-            _input = '$_input $key ';
+            _expression = result
+                .toStringAsFixed(2)
+                .replaceAll(RegExp(r'0+$'), '')
+                .replaceAll(RegExp(r'\.$'), '');
+          }
+          widget.onAmountChanged(result);
+          widget.onFormulaChanged?.call(_expression);
+        }
+        return;
+      }
+
+      if (key == '%') {
+        if (_expression.isEmpty) return;
+        final match = RegExp(r'(\d+\.?\d*)$').firstMatch(_expression);
+        if (match != null) {
+          final numStr = match.group(1)!;
+          final val = double.tryParse(numStr);
+          if (val != null) {
+            final pct = val / 100.0;
+            final pctStr = pct
+                .toStringAsFixed(4)
+                .replaceAll(RegExp(r'0+$'), '')
+                .replaceAll(RegExp(r'\.$'), '');
+            _expression = _expression.substring(0, match.start) + pctStr;
+            _evaluateAndNotify();
           }
         }
+        return;
+      }
+
+      final normalizedKey = key == '−' ? '-' : key;
+
+      if (_isOperator(normalizedKey)) {
+        if (_expression.isEmpty) return;
+        final lastChar = _expression[_expression.length - 1];
+        if (_isOperator(lastChar)) {
+          _expression =
+              _expression.substring(0, _expression.length - 1) + normalizedKey;
+        } else {
+          _expression += normalizedKey;
+        }
       } else if (key == '.') {
-        // Prevent multiple decimals in the last number segment
-        final parts = _input.split(RegExp(r'[+\-×÷]'));
-        final lastPart = parts.isNotEmpty ? parts.last.trim() : '';
-        if (!lastPart.contains('.')) {
-          _input = _input == '0' ? '0.' : '$_input.';
+        final parts = _expression.split(RegExp(r'[+\-×÷]'));
+        final currentNum = parts.isNotEmpty ? parts.last : '';
+        if (!currentNum.contains('.')) {
+          if (currentNum.isEmpty) {
+            _expression += '0.';
+          } else {
+            _expression += '.';
+          }
+        }
+      } else if (key == '00') {
+        final parts = _expression.split(RegExp(r'[+\-×÷]'));
+        final currentNum = parts.isNotEmpty ? parts.last : '';
+        if (currentNum.isEmpty || currentNum == '0') {
+          if (currentNum.isEmpty) _expression += '0';
+        } else {
+          _expression += '00';
         }
       } else {
-        // Digit (0-9)
-        if (_input == '0') {
-          _input = key;
+        if (_expression == '0') {
+          _expression = key;
         } else {
-          _input += key;
+          _expression += key;
         }
-        _currentValue = _evaluateExpression(_input);
       }
-    });
 
-    widget.onAmountChanged(_currentValue);
-    widget.onFormulaChanged?.call(_input);
+      _evaluateAndNotify();
+    });
   }
 
-  double _evaluateExpression(String expr) {
+  void _evaluateAndNotify() {
+    widget.onFormulaChanged?.call(_expression);
+    final result = _evaluateExpression(_expression);
+    if (result != null && result >= 0) {
+      widget.onAmountChanged(result);
+    } else if (_expression.isEmpty) {
+      widget.onAmountChanged(0.0);
+    }
+  }
+
+  double? _evaluateExpression(String expr) {
+    if (expr.isEmpty) return 0.0;
+
+    String clean = expr.trim();
+    while (clean.isNotEmpty && _isOperator(clean[clean.length - 1])) {
+      clean = clean.substring(0, clean.length - 1);
+    }
+    if (clean.isEmpty) return 0.0;
+
     try {
-      final sanitized = expr.replaceAll(' ', '');
-      if (sanitized.isEmpty) return 0.0;
-
-      // Tokenize numbers and operators
       final tokens = <String>[];
-      var currentNum = '';
+      final buffer = StringBuffer();
 
-      for (int i = 0; i < sanitized.length; i++) {
-        final ch = sanitized[i];
-        if (['+', '-', '×', '÷'].contains(ch)) {
-          if (currentNum.isNotEmpty) {
-            tokens.add(currentNum);
-            currentNum = '';
+      for (int i = 0; i < clean.length; i++) {
+        final ch = clean[i];
+        if (_isOperator(ch)) {
+          if (buffer.isNotEmpty) {
+            tokens.add(buffer.toString());
+            buffer.clear();
           }
           tokens.add(ch);
         } else {
-          currentNum += ch;
+          buffer.write(ch);
         }
       }
-      if (currentNum.isNotEmpty) {
-        tokens.add(currentNum);
+      if (buffer.isNotEmpty) {
+        tokens.add(buffer.toString());
       }
 
       if (tokens.isEmpty) return 0.0;
-      if (tokens.length == 1) {
-        return double.tryParse(tokens[0]) ?? 0.0;
-      }
 
-      // First pass: Handle multiplication (×) and division (÷)
-      final intermediate = <String>[];
       int i = 0;
+      final pass1 = <String>[];
       while (i < tokens.length) {
-        final token = tokens[i];
-        if (token == '×' || token == '÷') {
-          if (intermediate.isNotEmpty && i + 1 < tokens.length) {
-            final prev = double.tryParse(intermediate.removeLast()) ?? 0.0;
-            final next = double.tryParse(tokens[i + 1]) ?? 0.0;
-            final res = token == '×' ? prev * next : (next != 0 ? prev / next : 0.0);
-            intermediate.add(res.toString());
-            i += 2;
-            continue;
-          }
+        if (i + 2 < tokens.length &&
+            (tokens[i + 1] == '×' || tokens[i + 1] == '÷')) {
+          final left = double.tryParse(tokens[i]) ?? 0.0;
+          final op = tokens[i + 1];
+          final right = double.tryParse(tokens[i + 2]) ?? 0.0;
+          double res = left;
+          if (op == '×') res = left * right;
+          if (op == '÷') res = right != 0 ? left / right : left;
+          tokens[i + 2] = res.toString();
+          i += 2;
+        } else {
+          pass1.add(tokens[i]);
+          i++;
         }
-        intermediate.add(token);
-        i++;
       }
 
-      // Second pass: Handle addition (+) and subtraction (-)
-      if (intermediate.isEmpty) return 0.0;
-      double result = double.tryParse(intermediate[0]) ?? 0.0;
-      for (int j = 1; j < intermediate.length; j += 2) {
-        if (j + 1 >= intermediate.length) break;
-        final op = intermediate[j];
-        final next = double.tryParse(intermediate[j + 1]) ?? 0.0;
-        if (op == '+') {
-          result += next;
-        } else if (op == '-') {
-          result -= next;
-        }
+      double total = double.tryParse(pass1[0]) ?? 0.0;
+      for (int j = 1; j + 1 < pass1.length; j += 2) {
+        final op = pass1[j];
+        final right = double.tryParse(pass1[j + 1]) ?? 0.0;
+        if (op == '+') total += right;
+        if (op == '-' || op == '−') total -= right;
       }
-      return result.clamp(0.0, 999999999.0);
+
+      return total < 0 ? 0.0 : total;
     } catch (_) {
-      return 0.0;
+      return null;
     }
   }
 
-  Widget _buildKey(String label, {bool isOperator = false, bool isAction = false, int flex = 1}) {
-    final Color bgColor;
-    final Color textColor;
-    final Color borderColor;
-
-    if (isOperator) {
-      bgColor = widget.accentColor.withOpacity(0.16);
-      textColor = widget.accentColor;
-      borderColor = widget.accentColor.withOpacity(0.35);
-    } else if (isAction) {
-      bgColor = Colors.white.withOpacity(0.10);
-      textColor = Colors.white.withOpacity(0.90);
-      borderColor = Colors.white.withOpacity(0.18);
-    } else {
-      bgColor = Colors.white.withOpacity(0.06);
-      textColor = Colors.white;
-      borderColor = Colors.white.withOpacity(0.10);
-    }
-
-    return Expanded(
-      flex: flex,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-        child: GestureDetector(
-          onTap: () => _onKeyPress(label),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: 38,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: borderColor, width: 0.8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.20),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: textColor,
-                fontSize: isOperator ? 17 : 16,
-                fontWeight: isOperator ? FontWeight.w700 : FontWeight.w600,
-                fontFamily: 'PlusJakartaSans',
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+  Alignment? _neighborGlowAlignment(int row, int col) {
+    if (_pressedRow == null || _pressedCol == null) return null;
+    final dr = _pressedRow! - row;
+    final dc = _pressedCol! - col;
+    if (dr.abs() + dc.abs() != 1) return null;
+    if (dr == -1) return Alignment.topCenter;
+    if (dr == 1) return Alignment.bottomCenter;
+    if (dc == -1) return Alignment.centerLeft;
+    if (dc == 1) return Alignment.centerRight;
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            _buildKey('7'),
-            _buildKey('8'),
-            _buildKey('9'),
-            _buildKey('÷', isOperator: true),
-          ],
-        ),
-        Row(
-          children: [
-            _buildKey('4'),
-            _buildKey('5'),
-            _buildKey('6'),
-            _buildKey('×', isOperator: true),
-          ],
-        ),
-        Row(
-          children: [
-            _buildKey('1'),
-            _buildKey('2'),
-            _buildKey('3'),
-            _buildKey('-', isOperator: true),
-          ],
-        ),
-        Row(
-          children: [
-            _buildKey('C', isAction: true),
-            _buildKey('0'),
-            _buildKey('.'),
-            _buildKey('+', isOperator: true),
-          ],
-        ),
-        Row(
-          children: [
-            _buildKey('⌫', isAction: true, flex: 2),
-            _buildKey('=', isOperator: true, flex: 2),
-          ],
-        ),
-      ],
+      children: List.generate(_grid.length, (r) {
+        final row = _grid[r];
+        return Padding(
+          padding: EdgeInsets.only(bottom: r < _grid.length - 1 ? 8 : 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(row.length, (c) {
+              return _buildCircularKey(row[c], r, c);
+            }),
+          ),
+        );
+      }),
     );
   }
+
+  Widget _buildKeyContent(String label) {
+    switch (label) {
+      case '⌫':
+        return Icon(
+          Icons.backspace_outlined,
+          size: 18,
+          color: Colors.white.withOpacity(0.92),
+        );
+      case '+':
+        return const Icon(Icons.add_rounded, size: 22, color: Colors.white);
+      case '−':
+        return const Icon(Icons.remove_rounded, size: 22, color: Colors.white);
+      case '×':
+        return const Icon(Icons.close_rounded, size: 21, color: Colors.white);
+      case '÷':
+        return SizedBox(
+          width: 18,
+          height: 18,
+          child: CustomPaint(painter: _DividePainter()),
+        );
+      case '=':
+        return SizedBox(
+          width: 18,
+          height: 18,
+          child: CustomPaint(painter: _EqualsPainter()),
+        );
+      default:
+        return Text(
+          label,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+          style: TextStyle(
+            height: 1.0,
+            color: Colors.white.withOpacity(0.95),
+            fontSize: (label == 'AC' || label == '00') ? 14 : 17.5,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'PlusJakartaSans',
+          ),
+        );
+    }
+  }
+
+  Widget _buildCircularKey(String label, int row, int col) {
+    final cellKey = row * 4 + col;
+    final isPressed = _pressedRow == row && _pressedCol == col;
+    final glowAlign = _neighborGlowAlignment(row, col);
+    if (glowAlign != null) {
+      _lastGlowAlign[cellKey] = glowAlign;
+    }
+    final activeGlowAlign = glowAlign ?? _lastGlowAlign[cellKey];
+    final isEquals = label == '=';
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() {
+        _pressedRow = row;
+        _pressedCol = col;
+      }),
+      onTapUp: (_) {
+        setState(() {
+          _pressedRow = null;
+          _pressedCol = null;
+        });
+        _onKeyPressed(label);
+      },
+      onTapCancel: () => setState(() {
+        _pressedRow = null;
+        _pressedCol = null;
+      }),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: isPressed ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOutCubic,
+        child: Container(
+          width: 50,
+          height: 50,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isEquals
+                ? Colors.white.withOpacity(isPressed ? 0.36 : 0.24)
+                : Colors.white.withOpacity(isPressed ? 0.22 : 0.08),
+            border: Border.all(
+              color: isEquals
+                  ? Colors.white.withOpacity(0.65)
+                  : isPressed
+                      ? Colors.white.withOpacity(0.65)
+                      : Colors.white.withOpacity(0.16),
+              width: isEquals || isPressed ? 1.2 : 0.9,
+            ),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Smooth fade-in / fade-out edge glow emerging from pressed neighbor
+              if (activeGlowAlign != null)
+                Positioned.fill(
+                  child: AnimatedOpacity(
+                    opacity: glowAlign != null ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 140),
+                    curve: Curves.easeOut,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          center: Alignment(
+                            activeGlowAlign.x * 1.15,
+                            activeGlowAlign.y * 1.15,
+                          ),
+                          radius: 0.72,
+                          colors: [
+                            Colors.white.withOpacity(0.48),
+                            Colors.white.withOpacity(0.12),
+                            Colors.transparent,
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              _buildKeyContent(label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DividePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    final cy = size.height / 2;
+    final cx = size.width / 2;
+    canvas.drawLine(Offset(2, cy), Offset(size.width - 2, cy), paint);
+    canvas.drawCircle(Offset(cx, cy - 5.2), 1.5, paint..style = PaintingStyle.fill);
+    canvas.drawCircle(Offset(cx, cy + 5.2), 1.5, paint..style = PaintingStyle.fill);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _EqualsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.1
+      ..strokeCap = StrokeCap.round;
+    final cy = size.height / 2;
+    canvas.drawLine(Offset(2, cy - 3.2), Offset(size.width - 2, cy - 3.2), paint);
+    canvas.drawLine(Offset(2, cy + 3.2), Offset(size.width - 2, cy + 3.2), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

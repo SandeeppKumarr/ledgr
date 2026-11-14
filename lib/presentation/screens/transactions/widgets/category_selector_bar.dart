@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../state/vault_state.dart';
 
 class CategorySelectorBar extends StatefulWidget {
@@ -15,19 +14,56 @@ class CategorySelectorBar extends StatefulWidget {
     required this.vaultState,
     required this.selectedCategory,
     required this.onCategorySelected,
-    this.accentColor = AppColors.cyan,
+    this.accentColor = Colors.white,
     this.isIncome = false,
   });
 
-  @override
-  State<CategorySelectorBar> createState() => _CategorySelectorBarState();
-}
+  static bool _isEmojiCodePoint(int cp) {
+    return (cp >= 0x1F300 && cp <= 0x1FAFF) ||
+        (cp >= 0x2600 && cp <= 0x27BF) ||
+        (cp >= 0x2300 && cp <= 0x23FF);
+  }
 
-class _CategorySelectorBarState extends State<CategorySelectorBar> {
-  bool _isAddingCustom = false;
-  final _customCategoryController = TextEditingController();
+  /// Returns true if [text] starts with an emoji/pictograph.
+  static bool startsWithEmoji(String text) {
+    final trimmed = text.trimLeft();
+    if (trimmed.isEmpty) return false;
+    return _isEmojiCodePoint(trimmed.runes.first);
+  }
 
-  static IconData _getCategoryIcon(String cat) {
+  /// Extracts the leading emoji cluster (including variation selectors) if present.
+  static String extractLeadingEmoji(String text) {
+    final trimmed = text.trimLeft();
+    if (trimmed.isEmpty || !startsWithEmoji(trimmed)) return '';
+    final runes = trimmed.runes.toList();
+    int end = 1;
+    while (end < runes.length) {
+      final cp = runes[end];
+      if (cp == 0xFE0F ||
+          cp == 0xFE0E ||
+          cp == 0x200D ||
+          (cp >= 0x1F3FB && cp <= 0x1F3FF)) {
+        end++;
+        if (cp == 0x200D && end < runes.length) {
+          end++;
+        }
+      } else {
+        break;
+      }
+    }
+    return String.fromCharCodes(runes.sublist(0, end));
+  }
+
+  /// Returns the category name without any leading emoji.
+  static String stripLeadingEmoji(String text) {
+    final trimmed = text.trimLeft();
+    final emoji = extractLeadingEmoji(trimmed);
+    if (emoji.isEmpty) return trimmed.trim();
+    final rest = trimmed.substring(emoji.length).trim();
+    return rest.isNotEmpty ? rest : trimmed;
+  }
+
+  static IconData getCategoryIcon(String cat) {
     final lower = cat.toLowerCase();
     if (lower.contains('dining') || lower.contains('food') || lower.contains('restaurant')) {
       return Icons.restaurant_rounded;
@@ -63,19 +99,41 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
     return Icons.label_outline_rounded;
   }
 
+  @override
+  State<CategorySelectorBar> createState() => _CategorySelectorBarState();
+}
+
+class _CategorySelectorBarState extends State<CategorySelectorBar> {
+  bool _isAddingCustom = false;
+  final _customCategoryController = TextEditingController();
+
   void _submitCustomCategory() async {
-    final name = _customCategoryController.text.trim();
-    if (name.isEmpty) {
+    final raw = _customCategoryController.text.trim();
+    if (raw.isEmpty) {
       setState(() => _isAddingCustom = false);
       return;
     }
     HapticFeedback.mediumImpact();
+
+    final String formatted;
+    if (CategorySelectorBar.startsWithEmoji(raw)) {
+      final emoji = CategorySelectorBar.extractLeadingEmoji(raw);
+      final name = CategorySelectorBar.stripLeadingEmoji(raw);
+      final capName = name.isNotEmpty
+          ? name[0].toUpperCase() + name.substring(1)
+          : '';
+      formatted = capName.isNotEmpty ? '$emoji $capName' : emoji;
+    } else {
+      final capName = raw[0].toUpperCase() + raw.substring(1);
+      formatted = '🏷️ $capName';
+    }
+
     final success = widget.isIncome
-        ? await widget.vaultState.addIncomeCategory(name)
-        : await widget.vaultState.addExpenseCategory(name);
+        ? await widget.vaultState.addIncomeCategory(formatted)
+        : await widget.vaultState.addExpenseCategory(formatted);
     if (mounted) {
       if (success) {
-        widget.onCategorySelected(name[0].toUpperCase() + name.substring(1));
+        widget.onCategorySelected(formatted);
         _customCategoryController.clear();
         setState(() => _isAddingCustom = false);
       } else {
@@ -98,12 +156,9 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
     final canAddMore = categories.length < 20;
 
     return SizedBox(
-      height: 38,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
+      height: 36,
+      child: Row(
         children: [
-          // Inline custom category input or "+ New" button
           if (_isAddingCustom) ...[
             Container(
               width: 145,
@@ -111,11 +166,11 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: widget.accentColor.withOpacity(0.18),
+                color: Colors.white.withOpacity(0.16),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: widget.accentColor.withOpacity(0.80),
-                  width: 1.2,
+                  color: Colors.white.withOpacity(0.55),
+                  width: 1.1,
                 ),
               ),
               child: Row(
@@ -132,7 +187,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                       ),
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
-                        hintText: 'Category...',
+                        hintText: '☕ Name...',
                         hintStyle: TextStyle(
                           color: Colors.white.withOpacity(0.50),
                           fontSize: 12,
@@ -146,7 +201,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                   ),
                   GestureDetector(
                     onTap: _submitCustomCategory,
-                    child: Icon(Icons.check_rounded, color: widget.accentColor, size: 18),
+                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
                   ),
                   const SizedBox(width: 4),
                   GestureDetector(
@@ -164,44 +219,38 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
               },
               behavior: HitTestBehavior.opaque,
               child: Container(
+                width: 36,
                 margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.20),
+                    color: Colors.white.withOpacity(0.18),
                     width: 0.9,
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.add_rounded,
-                      color: widget.accentColor,
-                      size: 15,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'New (${categories.length}/20)',
-                      style: TextStyle(
-                        color: widget.accentColor,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'PlusJakartaSans',
-                      ),
-                    ),
-                  ],
+                child: Icon(
+                  Icons.add_rounded,
+                  color: Colors.white.withOpacity(0.85),
+                  size: 17,
                 ),
               ),
             ),
           ],
 
-          // Categories list
-          ...categories.map((cat) {
+          // Scrollable categories list (keeps + fixed on the left)
+          Expanded(
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              children: categories.map((cat) {
             final isSelected = cat.toLowerCase() == widget.selectedCategory.toLowerCase();
+            final hasEmoji = CategorySelectorBar.startsWithEmoji(cat);
+            final emoji = hasEmoji ? CategorySelectorBar.extractLeadingEmoji(cat) : '';
+            final label = hasEmoji ? CategorySelectorBar.stripLeadingEmoji(cat) : cat;
+            final catColor = widget.vaultState.getCategoryColor(cat);
+
             return GestureDetector(
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -214,49 +263,48 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? widget.accentColor.withOpacity(0.22)
+                      ? Colors.white.withOpacity(0.20)
                       : Colors.white.withOpacity(0.07),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
-                        ? widget.accentColor.withOpacity(0.85)
+                        ? Colors.white.withOpacity(0.55)
                         : Colors.white.withOpacity(0.12),
-                    width: isSelected ? 1.2 : 0.8,
+                    width: isSelected ? 1.1 : 0.8,
                   ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: widget.accentColor.withOpacity(0.25),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      _getCategoryIcon(cat),
-                      size: 14,
-                      color: isSelected ? widget.accentColor : Colors.white.withOpacity(0.65),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      cat,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white.withOpacity(0.75),
-                        fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        fontFamily: 'PlusJakartaSans',
+                    if (hasEmoji) ...[
+                      Text(emoji, style: const TextStyle(fontSize: 13.5)),
+                      if (label.isNotEmpty) const SizedBox(width: 5),
+                    ] else ...[
+                      Icon(
+                        CategorySelectorBar.getCategoryIcon(cat),
+                        size: 14,
+                        color: catColor,
                       ),
-                    ),
+                      const SizedBox(width: 5),
+                    ],
+                    if (label.isNotEmpty)
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : Colors.white.withOpacity(0.78),
+                          fontSize: 12,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontFamily: 'PlusJakartaSans',
+                        ),
+                      ),
                   ],
                 ),
               ),
             );
-          }),
+          }).toList(),
+            ),
+          ),
         ],
       ),
     );

@@ -65,6 +65,12 @@ class VaultState extends ChangeNotifier {
   List<String> get expenseCategories => _repository.expenseCategories;
   List<String> get incomeCategories => _repository.incomeCategories;
 
+  int getCategoryColorValue(String category) =>
+      _repository.getCategoryColorValue(category);
+
+  Color getCategoryColor(String category) =>
+      Color(_repository.getCategoryColorValue(category));
+
   Future<bool> addCategory(String name) async {
     final success = await _repository.addCategory(name);
     if (success) {
@@ -73,20 +79,54 @@ class VaultState extends ChangeNotifier {
     return success;
   }
 
-  Future<bool> addExpenseCategory(String name) async {
-    final success = await _repository.addExpenseCategory(name);
+  Future<bool> addExpenseCategory(String name, {int? colorValue}) async {
+    final success = await _repository.addExpenseCategory(name, colorValue: colorValue);
     if (success) {
       await refresh();
     }
     return success;
   }
 
-  Future<bool> addIncomeCategory(String name) async {
-    final success = await _repository.addIncomeCategory(name);
+  Future<bool> addIncomeCategory(String name, {int? colorValue}) async {
+    final success = await _repository.addIncomeCategory(name, colorValue: colorValue);
     if (success) {
       await refresh();
     }
     return success;
+  }
+
+  Future<bool> editExpenseCategory(int index, String newName, {int? colorValue}) async {
+    final success = await _repository.editExpenseCategory(index, newName, colorValue: colorValue);
+    if (success) await refresh();
+    return success;
+  }
+
+  Future<bool> deleteExpenseCategory(int index) async {
+    final success = await _repository.deleteExpenseCategory(index);
+    if (success) await refresh();
+    return success;
+  }
+
+  Future<void> reorderExpenseCategories(int oldIndex, int newIndex) async {
+    await _repository.reorderExpenseCategories(oldIndex, newIndex);
+    await refresh();
+  }
+
+  Future<bool> editIncomeCategory(int index, String newName, {int? colorValue}) async {
+    final success = await _repository.editIncomeCategory(index, newName, colorValue: colorValue);
+    if (success) await refresh();
+    return success;
+  }
+
+  Future<bool> deleteIncomeCategory(int index) async {
+    final success = await _repository.deleteIncomeCategory(index);
+    if (success) await refresh();
+    return success;
+  }
+
+  Future<void> reorderIncomeCategories(int oldIndex, int newIndex) async {
+    await _repository.reorderIncomeCategories(oldIndex, newIndex);
+    await refresh();
   }
 
   Future<bool> createTransfer({

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 
@@ -15,7 +14,7 @@ class AccountSelectorBar extends StatelessWidget {
     required this.accounts,
     required this.selectedAccountId,
     required this.onAccountSelected,
-    this.accentColor = AppColors.cyan,
+    this.accentColor = Colors.white,
   });
 
   static IconData _getAccountIcon(String type) {
@@ -66,6 +65,7 @@ class AccountSelectorBar extends StatelessWidget {
         itemBuilder: (context, index) {
           final acc = accounts[index];
           final isSelected = acc.id == selectedAccountId;
+          final accColor = Color(acc.colorValue);
 
           return GestureDetector(
             onTap: () {
@@ -78,24 +78,15 @@ class AccountSelectorBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? accentColor.withOpacity(0.20)
-                    : Colors.white.withOpacity(0.08),
+                    ? Colors.white.withOpacity(0.18)
+                    : Colors.white.withOpacity(0.07),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? accentColor.withOpacity(0.85)
-                      : Colors.white.withOpacity(0.14),
-                  width: isSelected ? 1.2 : 0.8,
+                      ? Colors.white.withOpacity(0.55)
+                      : Colors.white.withOpacity(0.12),
+                  width: isSelected ? 1.1 : 0.8,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: accentColor.withOpacity(0.25),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -104,27 +95,29 @@ class AccountSelectorBar extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? accentColor.withOpacity(0.25)
-                          : Colors.white.withOpacity(0.08),
+                      color: accColor.withOpacity(isSelected ? 0.22 : 0.14),
                       borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: accColor.withOpacity(0.30),
+                        width: 0.8,
+                      ),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       _getAccountIcon(acc.accountType),
                       size: 17,
-                      color: isSelected ? accentColor : Colors.white.withOpacity(0.85),
+                      color: accColor,
                     ),
                   ),
                   const SizedBox(width: 9),
                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         acc.name,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: Colors.white.withOpacity(isSelected ? 1.0 : 0.85),
                           fontSize: 12.5,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                           fontFamily: 'PlusJakartaSans',
@@ -134,7 +127,7 @@ class AccountSelectorBar extends StatelessWidget {
                       Text(
                         CurrencyFormatter.formatCents(acc.balanceCents),
                         style: TextStyle(
-                          color: isSelected ? accentColor : Colors.white.withOpacity(0.55),
+                          color: Colors.white.withOpacity(isSelected ? 0.80 : 0.55),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'PlusJakartaSans',

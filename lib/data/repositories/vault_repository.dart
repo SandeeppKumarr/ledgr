@@ -16,10 +16,17 @@ class VaultRepository {
   final List<Budget> _budgets = [];
   final List<String> _expenseCategories = [];
   final List<String> _incomeCategories = [];
+  final Map<String, int> _categoryColors = {};
 
   List<String> get expenseCategories => List.unmodifiable(_expenseCategories);
   List<String> get incomeCategories => List.unmodifiable(_incomeCategories);
   List<String> get categories => List.unmodifiable(_expenseCategories);
+
+  static const int defaultCategoryColor = 0xFF00F2FE;
+
+  int getCategoryColorValue(String category) {
+    return _categoryColors[category.trim()] ?? defaultCategoryColor;
+  }
 
   Future<void> init() async {
     if (_initialized) return;
@@ -36,6 +43,7 @@ class VaultRepository {
           _budgets.clear();
           _expenseCategories.clear();
           _incomeCategories.clear();
+          _categoryColors.clear();
 
           if (data['accounts'] is List) {
             for (final a in data['accounts']) {
@@ -65,6 +73,13 @@ class VaultRepository {
                 _incomeCategories.add(c.trim());
               }
             }
+          }
+          if (data['categoryColors'] is Map) {
+            (data['categoryColors'] as Map).forEach((k, v) {
+              if (k is String && v is int) {
+                _categoryColors[k] = v;
+              }
+            });
           }
           // Legacy fallback
           if (_expenseCategories.isEmpty && data['categories'] is List) {
@@ -227,30 +242,114 @@ class VaultRepository {
       'Dividends',
       'General',
     ]);
+
+    _categoryColors.addAll({
+      'Dining': 0xFFA18CD1,
+      'Groceries': 0xFF00F2FE,
+      'Housing': 0xFF10B981,
+      'Tech': 0xFF00F2FE,
+      'Travel': 0xFFFFB800,
+      'Entertainment': 0xFFA18CD1,
+      'Shopping': 0xFFA81D37,
+      'Health': 0xFF10B981,
+      'Utilities': 0xFFFFB800,
+      'General': 0xFF00F2FE,
+      'Salary': 0xFF10B981,
+      'Freelance': 0xFF00F2FE,
+      'Investments': 0xFFA18CD1,
+      'Bonus': 0xFFFFB800,
+      'Rental': 0xFF10B981,
+      'Refund': 0xFFA81D37,
+      'Dividends': 0xFFA18CD1,
+    });
   }
 
   Future<bool> addCategory(String name) => addExpenseCategory(name);
 
-  Future<bool> addExpenseCategory(String name) async {
+  Future<bool> addExpenseCategory(String name, {int? colorValue}) async {
     final clean = name.trim();
     if (clean.isEmpty) return false;
     final formatted = clean[0].toUpperCase() + clean.substring(1);
     if (_expenseCategories.contains(formatted)) return true;
     if (_expenseCategories.length >= 20) return false; // Capped at 20
     _expenseCategories.add(formatted);
+    _categoryColors[formatted] = colorValue ?? defaultCategoryColor;
     await _persist();
     return true;
   }
 
-  Future<bool> addIncomeCategory(String name) async {
+  Future<bool> addIncomeCategory(String name, {int? colorValue}) async {
     final clean = name.trim();
     if (clean.isEmpty) return false;
     final formatted = clean[0].toUpperCase() + clean.substring(1);
     if (_incomeCategories.contains(formatted)) return true;
     if (_incomeCategories.length >= 20) return false; // Capped at 20
     _incomeCategories.add(formatted);
+    _categoryColors[formatted] = colorValue ?? defaultCategoryColor;
     await _persist();
     return true;
+  }
+
+  Future<bool> editExpenseCategory(int index, String newName, {int? colorValue}) async {
+    final clean = newName.trim();
+    if (clean.isEmpty || index < 0 || index >= _expenseCategories.length) return false;
+    final oldName = _expenseCategories[index];
+    final formatted = clean[0].toUpperCase() + clean.substring(1);
+    _expenseCategories[index] = formatted;
+    final prevColor = _categoryColors.remove(oldName) ?? defaultCategoryColor;
+    _categoryColors[formatted] = colorValue ?? prevColor;
+    await _persist();
+    return true;
+  }
+
+  Future<bool> deleteExpenseCategory(int index) async {
+    if (_expenseCategories.length <= 1 || index < 0 || index >= _expenseCategories.length) {
+      return false;
+    }
+    final removed = _expenseCategories.removeAt(index);
+    _categoryColors.remove(removed);
+    await _persist();
+    return true;
+  }
+
+  Future<void> reorderExpenseCategories(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _expenseCategories.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= _expenseCategories.length) return;
+    final item = _expenseCategories.removeAt(oldIndex);
+    _expenseCategories.insert(newIndex, item);
+    await _persist();
+  }
+
+  Future<bool> editIncomeCategory(int index, String newName, {int? colorValue}) async {
+    final clean = newName.trim();
+    if (clean.isEmpty || index < 0 || index >= _incomeCategories.length) return false;
+    final oldName = _incomeCategories[index];
+    final formatted = clean[0].toUpperCase() + clean.substring(1);
+    _incomeCategories[index] = formatted;
+    final prevColor = _categoryColors.remove(oldName) ?? defaultCategoryColor;
+    _categoryColors[formatted] = colorValue ?? prevColor;
+    await _persist();
+    return true;
+  }
+
+  Future<bool> deleteIncomeCategory(int index) async {
+    if (_incomeCategories.length <= 1 || index < 0 || index >= _incomeCategories.length) {
+      return false;
+    }
+    final removed = _incomeCategories.removeAt(index);
+    _categoryColors.remove(removed);
+    await _persist();
+    return true;
+  }
+
+  Future<void> reorderIncomeCategories(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= _incomeCategories.length) return;
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex < 0 || newIndex >= _incomeCategories.length) return;
+    final item = _incomeCategories.removeAt(oldIndex);
+    _incomeCategories.insert(newIndex, item);
+    await _persist();
   }
 
   Future<void> _persist() async {
@@ -262,6 +361,7 @@ class VaultRepository {
           'budgets': _budgets.map((b) => b.toJson()).toList(),
           'expenseCategories': _expenseCategories,
           'incomeCategories': _incomeCategories,
+          'categoryColors': _categoryColors,
         };
         await _dataFile!.writeAsString(jsonEncode(data), flush: true);
       }

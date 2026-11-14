@@ -129,9 +129,9 @@ class _MainShellState extends State<MainShell>
         return 384.0;
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
-        return math.min(588.0, maxAllowed);
+        return math.min(508.0, maxAllowed);
       case MorphCardMode.logTransfer:
-        return math.min(548.0, maxAllowed);
+        return math.min(492.0, maxAllowed);
     }
   }
 
@@ -550,7 +550,7 @@ class _MainShellState extends State<MainShell>
     _editingAccount = null;
     _deleteConfig = null;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(588.0, screenH - 72.0);
+    _dragHeight = math.min(508.0, screenH - 72.0);
     setState(() {
       _isNavbarMorphed = true;
     });
@@ -572,7 +572,7 @@ class _MainShellState extends State<MainShell>
     _editingAccount = null;
     _deleteConfig = null;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(588.0, screenH - 72.0);
+    _dragHeight = math.min(508.0, screenH - 72.0);
     setState(() {
       _isNavbarMorphed = true;
     });
@@ -594,7 +594,7 @@ class _MainShellState extends State<MainShell>
     _editingAccount = null;
     _deleteConfig = null;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(548.0, screenH - 72.0);
+    _dragHeight = math.min(492.0, screenH - 72.0);
     setState(() {
       _isNavbarMorphed = true;
     });
@@ -694,6 +694,8 @@ class _MainShellState extends State<MainShell>
                   LedgerScreen(
                     vaultState: widget.vaultState,
                     onLogEntryPressed: () => _openLogExpenseSheet(),
+                    onEditTransactionPressed: (tx) => _onEditTransaction(tx),
+                    onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                   ),
                   AnalyticsScreen(
                     vaultState: widget.vaultState,

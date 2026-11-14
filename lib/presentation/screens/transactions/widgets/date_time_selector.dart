@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_colors.dart';
 
 class DateTimeSelectorBar extends StatelessWidget {
   final DateTime selectedDateTime;
@@ -12,17 +11,12 @@ class DateTimeSelectorBar extends StatelessWidget {
     super.key,
     required this.selectedDateTime,
     required this.onDateTimeChanged,
-    this.accentColor = AppColors.cyan,
+    this.accentColor = Colors.white,
   });
 
   bool _isToday(DateTime d) {
     final now = DateTime.now();
     return d.year == now.year && d.month == now.month && d.day == now.day;
-  }
-
-  bool _isYesterday(DateTime d) {
-    final y = DateTime.now().subtract(const Duration(days: 1));
-    return d.year == y.year && d.month == y.month && d.day == y.day;
   }
 
   Future<void> _pickCustomDate(BuildContext context) async {
@@ -35,10 +29,10 @@ class DateTimeSelectorBar extends StatelessWidget {
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: accentColor,
+            colorScheme: const ColorScheme.dark(
+              primary: Colors.white,
               onPrimary: Colors.black,
-              surface: const Color(0xFF141927),
+              surface: Color(0xFF141927),
               onSurface: Colors.white,
             ),
             dialogBackgroundColor: const Color(0xFF141927),
@@ -68,10 +62,10 @@ class DateTimeSelectorBar extends StatelessWidget {
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: accentColor,
+            colorScheme: const ColorScheme.dark(
+              primary: Colors.white,
               onPrimary: Colors.black,
-              surface: const Color(0xFF141927),
+              surface: Color(0xFF141927),
               onSurface: Colors.white,
             ),
             dialogBackgroundColor: const Color(0xFF141927),
@@ -96,61 +90,42 @@ class DateTimeSelectorBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isToday = _isToday(selectedDateTime);
-    final isYesterday = _isYesterday(selectedDateTime);
-    final isCustom = !isToday && !isYesterday;
+    final isCustom = !isToday;
 
     final timeStr = DateFormat('h:mm a').format(selectedDateTime);
     final dateStr = isToday
         ? 'Today'
-        : isYesterday
-            ? 'Yesterday'
-            : DateFormat('MMM d, y').format(selectedDateTime);
+        : DateFormat('MMM d, y').format(selectedDateTime);
 
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Today Pill
-        _buildQuickChip(
-          label: 'Today',
-          isSelected: isToday,
-          onTap: () {
-            final now = DateTime.now();
-            onDateTimeChanged(DateTime(
-              now.year,
-              now.month,
-              now.day,
-              selectedDateTime.hour,
-              selectedDateTime.minute,
-            ));
-          },
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildQuickChip(
+              label: 'Today',
+              isSelected: isToday,
+              onTap: () {
+                final now = DateTime.now();
+                onDateTimeChanged(DateTime(
+                  now.year,
+                  now.month,
+                  now.day,
+                  selectedDateTime.hour,
+                  selectedDateTime.minute,
+                ));
+              },
+            ),
+            const SizedBox(width: 8),
+            _buildQuickChip(
+              label: isCustom ? dateStr : 'Custom',
+              isSelected: isCustom,
+              icon: Icons.calendar_today_rounded,
+              onTap: () => _pickCustomDate(context),
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-
-        // Yesterday Pill
-        _buildQuickChip(
-          label: 'Yesterday',
-          isSelected: isYesterday,
-          onTap: () {
-            final y = DateTime.now().subtract(const Duration(days: 1));
-            onDateTimeChanged(DateTime(
-              y.year,
-              y.month,
-              y.day,
-              selectedDateTime.hour,
-              selectedDateTime.minute,
-            ));
-          },
-        ),
-        const SizedBox(width: 8),
-
-        // Custom Date Pill
-        _buildQuickChip(
-          label: isCustom ? dateStr : 'Custom',
-          isSelected: isCustom,
-          icon: Icons.calendar_today_rounded,
-          onTap: () => _pickCustomDate(context),
-        ),
-
-        const Spacer(),
 
         // Time Badge (Tap to pick time)
         GestureDetector(
@@ -173,7 +148,7 @@ class DateTimeSelectorBar extends StatelessWidget {
                 Icon(
                   Icons.access_time_rounded,
                   size: 13,
-                  color: accentColor,
+                  color: Colors.white.withOpacity(0.80),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -208,27 +183,18 @@ class DateTimeSelectorBar extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? accentColor.withOpacity(0.20)
+              ? Colors.white.withOpacity(0.20)
               : Colors.white.withOpacity(0.07),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? accentColor.withOpacity(0.80)
+                ? Colors.white.withOpacity(0.55)
                 : Colors.white.withOpacity(0.12),
-            width: isSelected ? 1.2 : 0.8,
+            width: isSelected ? 1.1 : 0.8,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withOpacity(0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
         ),
         alignment: Alignment.center,
         child: Row(
@@ -238,9 +204,11 @@ class DateTimeSelectorBar extends StatelessWidget {
               Icon(
                 icon,
                 size: 12,
-                color: isSelected ? accentColor : Colors.white.withOpacity(0.7),
+                color: isSelected
+                    ? Colors.white
+                    : Colors.white.withOpacity(0.65),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 5),
             ],
             Text(
               label,

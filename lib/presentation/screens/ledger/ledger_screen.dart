@@ -1,33 +1,61 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../../widgets/glass_card.dart';
 import '../overview/widgets/app_header.dart';
+import '../overview/widgets/recent_activity_section.dart';
 import 'widgets/filter_chips_row.dart';
 import 'widgets/search_filter_bar.dart';
-import 'widgets/transaction_card.dart';
 
-class LedgerScreen extends StatelessWidget {
+class LedgerScreen extends StatefulWidget {
   final VaultState vaultState;
   final VoidCallback onLogEntryPressed;
+  final Function(Transaction)? onEditTransactionPressed;
+  final Function(Transaction)? onDeleteTransactionPressed;
 
   const LedgerScreen({
     super.key,
     required this.vaultState,
     required this.onLogEntryPressed,
+    this.onEditTransactionPressed,
+    this.onDeleteTransactionPressed,
   });
 
   @override
+  State<LedgerScreen> createState() => _LedgerScreenState();
+}
+
+class _LedgerScreenState extends State<LedgerScreen> {
+  final ValueNotifier<String?> _openTileIdNotifier = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    _openTileIdNotifier.dispose();
+    super.dispose();
+  }
+
+  Account? _findAccount(List<Account> accounts, String accountId) {
+    try {
+      return accounts.firstWhere((a) => a.id == accountId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final summary = vaultState.summary;
+    final summary = widget.vaultState.summary;
     final allTransactions = summary?.recentTransactions ?? [];
-    
+    final accounts = summary?.accounts ?? [];
+
     final filtered = allTransactions.where((tx) {
-      if (vaultState.selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') return false;
-      if (vaultState.selectedFilter == 'Income' && tx.txType != 'INCOME') return false;
-      if (vaultState.selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') return false;
-      if (vaultState.searchQuery.isNotEmpty) {
-        final q = vaultState.searchQuery.toLowerCase();
+      if (widget.vaultState.selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') return false;
+      if (widget.vaultState.selectedFilter == 'Income' && tx.txType != 'INCOME') return false;
+      if (widget.vaultState.selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') return false;
+      if (widget.vaultState.searchQuery.isNotEmpty) {
+        final q = widget.vaultState.searchQuery.toLowerCase();
         return tx.payee.toLowerCase().contains(q) ||
             tx.category.toLowerCase().contains(q) ||
             tx.notes.toLowerCase().contains(q);
@@ -45,42 +73,60 @@ class LedgerScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Consistent App Title Bar
               const AppHeader(),
               const SizedBox(height: 4),
 
-              // Search Filter Bar
-              SearchFilterBar(onChanged: vaultState.setSearchQuery),
+              SearchFilterBar(onChanged: widget.vaultState.setSearchQuery),
 
-              // Horizontal Filter Chips
               FilterChipsRow(
-                selectedFilter: vaultState.selectedFilter,
-                onFilterSelected: vaultState.setFilter,
+                selectedFilter: widget.vaultState.selectedFilter,
+                onFilterSelected: widget.vaultState.setFilter,
               ),
 
-              // Transaction List
               Expanded(
                 child: filtered.isEmpty
-                    ? Center(
+                    ? const Center(
                         child: Text(
                           'No transactions found',
                           style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                         ),
                       )
-                    : ListView.builder(
+                    : SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final tx = filtered[index];
-                          return TransactionCard(
-                            transaction: tx,
-                            onDelete: () => vaultState.deleteTx(tx.id),
-                          );
-                        },
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                        child: GlassCard(
+                          borderRadius: 24,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(filtered.length, (index) {
+                              final tx = filtered[index];
+                              final acc = _findAccount(accounts, tx.accountId);
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SwipeableTransactionTile(
+                                    key: ValueKey(tx.id),
+                                    transaction: tx,
+                                    account: acc,
+                                    openTileIdNotifier: _openTileIdNotifier,
+                                    onEdit: () => widget.onEditTransactionPressed?.call(tx),
+                                    onDelete: () => widget.onDeleteTransactionPressed?.call(tx),
+                                  ),
+                                  if (index < filtered.length - 1)
+                                    Divider(
+                                      height: 1,
+                                      thickness: 0.6,
+                                      color: Colors.white.withOpacity(0.06),
+                                      indent: 58,
+                                    ),
+                                ],
+                              );
+                            }),
+                          ),
+                        ),
                       ),
               ),
-              const SizedBox(height: 80),
             ],
           ),
         ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../data/repositories/vault_repository.dart';
 import '../../../../domain/models/models.dart';
+import '../../transactions/widgets/category_selector_bar.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/morphing_privacy_amount.dart';
 
@@ -45,7 +47,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
 
   @override
   Widget build(BuildContext context) {
-    final displayItems = widget.transactions.take(4).toList();
+    final displayItems = widget.transactions.take(5).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,10 +145,10 @@ class SwipeableTransactionTile extends StatefulWidget {
   });
 
   @override
-  State<SwipeableTransactionTile> createState() => _SwipeableTransactionTileState();
+  State<SwipeableTransactionTile> createState() => SwipeableTransactionTileState();
 }
 
-class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
+class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   double _dragExtent = 0.0;
@@ -233,55 +235,39 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     if (diffDays == 0) {
       return 'Today, $timeStr';
     } else if (diffDays == 1) {
-      return 'Yesterday';
+      return 'Yesterday, $timeStr';
     } else if (diffDays < 7 && diffDays > 0) {
       const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      return weekdays[date.weekday - 1];
+      return '${weekdays[date.weekday - 1]}, $timeStr';
     } else {
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return '${months[date.month - 1]} ${date.day}';
+      return '${months[date.month - 1]} ${date.day}, $timeStr';
     }
   }
 
   Widget _buildCategoryIcon(String category, String txType) {
-    IconData icon;
-    Color iconColor;
-    Color bgColor;
+    final color = Color(VaultRepository.instance.getCategoryColorValue(category));
+    final bgColor = color.withOpacity(0.16);
+    final hasEmoji = CategorySelectorBar.startsWithEmoji(category);
 
-    final cat = category.toLowerCase();
-    if (txType == 'INCOME' || cat.contains('income') || cat.contains('salary') || cat.contains('client')) {
-      icon = Icons.payments_rounded;
-      iconColor = const Color(0xFF10B981);
-      bgColor = const Color(0x2810B981);
-    } else if (cat.contains('dining') || cat.contains('coffee') || cat.contains('food') || cat.contains('restaurant')) {
-      icon = Icons.coffee_rounded;
-      iconColor = const Color(0xFFC084FC);
-      bgColor = const Color(0x28A855F7);
-    } else if (cat.contains('hardware') || cat.contains('tech') || cat.contains('apple') || cat.contains('device')) {
-      icon = Icons.devices_rounded;
-      iconColor = const Color(0xFFE2E8F0);
-      bgColor = const Color(0xFF232A36);
-    } else if (cat.contains('groceries') || cat.contains('market')) {
-      icon = Icons.shopping_basket_rounded;
-      iconColor = const Color(0xFF38BDF8);
-      bgColor = const Color(0x2838BDF8);
-    } else if (cat.contains('travel') || cat.contains('uber') || cat.contains('transport')) {
-      icon = Icons.directions_car_rounded;
-      iconColor = const Color(0xFFFB923C);
-      bgColor = const Color(0x28FB923C);
-    } else if (cat.contains('housing') || cat.contains('rent')) {
-      icon = Icons.home_rounded;
-      iconColor = const Color(0xFF818CF8);
-      bgColor = const Color(0x28818CF8);
-    } else if (cat.contains('shopping')) {
-      icon = Icons.shopping_bag_rounded;
-      iconColor = const Color(0xFFF472B6);
-      bgColor = const Color(0x28F472B6);
-    } else {
-      icon = Icons.receipt_long_rounded;
-      iconColor = const Color(0xFF94A3B8);
-      bgColor = const Color(0xFF1E2530);
+    if (hasEmoji) {
+      final firstChar = CategorySelectorBar.extractLeadingEmoji(category);
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: bgColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: color.withOpacity(0.28), width: 0.8),
+        ),
+        alignment: Alignment.center,
+        child: Text(firstChar, style: const TextStyle(fontSize: 20)),
+      );
     }
+
+    final icon = txType == 'TRANSFER'
+        ? Icons.swap_horiz_rounded
+        : CategorySelectorBar.getCategoryIcon(category);
 
     return Container(
       width: 44,
@@ -289,15 +275,16 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
       decoration: BoxDecoration(
         color: bgColor,
         shape: BoxShape.circle,
+        border: Border.all(color: color.withOpacity(0.28), width: 0.8),
       ),
-      child: Icon(icon, color: iconColor, size: 21),
+      child: Icon(icon, color: color, size: 21),
     );
   }
 
   Widget _buildTransactionRow(Transaction tx, Account? account) {
     final isIncome = tx.txType == 'INCOME';
     final accountName = account?.name ?? (tx.accountId == 'archived' ? 'Archived Account' : 'Account');
-    final categoryDisplay = tx.category.isNotEmpty ? tx.category : 'General';
+    final categoryDisplay = tx.category.isNotEmpty ? CategorySelectorBar.stripLeadingEmoji(tx.category) : 'General';
     final subtitleText = '$accountName  •  $categoryDisplay';
     final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
     final dateText = _formatDate(tx.timestampMs);
@@ -353,8 +340,8 @@ class _SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                   color: amountColor,
                   letterSpacing: -0.3,
                 ),
-                dotSize: 7.5,
-                dotSpacing: 3.0,
+                dotSize: 6.0,
+                dotSpacing: 2.2,
               ),
               const SizedBox(height: 3),
               Text(
