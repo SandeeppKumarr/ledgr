@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 
@@ -7,6 +8,7 @@ class AccountSelectorBar extends StatelessWidget {
   final List<Account> accounts;
   final String selectedAccountId;
   final ValueChanged<String> onAccountSelected;
+  final Map<String, int> accountBalances;
   final Color accentColor;
 
   const AccountSelectorBar({
@@ -14,6 +16,7 @@ class AccountSelectorBar extends StatelessWidget {
     required this.accounts,
     required this.selectedAccountId,
     required this.onAccountSelected,
+    this.accountBalances = const {},
     this.accentColor = Colors.white,
   });
 
@@ -134,9 +137,11 @@ class AccountSelectorBar extends StatelessWidget {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        CurrencyFormatter.formatCents(acc.balanceCents),
+                        CurrencyFormatter.formatCents(accountBalances[acc.id] ?? acc.openingBalanceCents),
                         style: TextStyle(
-                          color: Colors.white.withOpacity(isSelected ? 0.80 : 0.55),
+                          color: (accountBalances[acc.id] ?? acc.openingBalanceCents) < 0
+                              ? AppColors.coralText
+                              : Colors.white.withOpacity(isSelected ? 0.80 : 0.55),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'PlusJakartaSans',

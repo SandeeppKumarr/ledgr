@@ -37,7 +37,8 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
     super.dispose();
   }
 
-  Account? _findAccount(String accountId) {
+  Account? _findAccount(String? accountId) {
+    if (accountId == null || accountId.isEmpty) return null;
     try {
       return widget.accounts.firstWhere((a) => a.id == accountId);
     } catch (_) {
@@ -105,6 +106,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
                       key: ValueKey(displayItems[i].id),
                       transaction: displayItems[i],
                       account: _findAccount(displayItems[i].accountId),
+                      toAccount: _findAccount(displayItems[i].toAccountId),
                       openTileIdNotifier: _openTileIdNotifier,
                       onEdit: () => widget.onEditTransaction?.call(displayItems[i]),
                       onDelete: () => widget.onDeleteTransaction?.call(displayItems[i]),
@@ -131,6 +133,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
 class SwipeableTransactionTile extends StatefulWidget {
   final Transaction transaction;
   final Account? account;
+  final Account? toAccount;
   final ValueNotifier<String?> openTileIdNotifier;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -139,6 +142,7 @@ class SwipeableTransactionTile extends StatefulWidget {
     super.key,
     required this.transaction,
     this.account,
+    this.toAccount,
     required this.openTileIdNotifier,
     this.onEdit,
     this.onDelete,
@@ -281,12 +285,29 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     );
   }
 
-  Widget _buildTransactionRow(Transaction tx, Account? account) {
+  Widget _buildTransactionRow(Transaction tx, Account? account, Account? toAccount) {
     final isIncome = tx.txType == 'INCOME';
-    final accountName = account?.name ?? (tx.accountId == 'archived' ? 'Archived Account' : 'Account');
-    final categoryDisplay = tx.category.isNotEmpty ? CategorySelectorBar.stripLeadingEmoji(tx.category) : 'General';
-    final subtitleText = '$accountName  •  $categoryDisplay';
-    final amountColor = isIncome ? const Color(0xFF10B981) : AppColors.textPrimary;
+    final isTransfer = tx.txType == 'TRANSFER';
+    final isArchived = (account?.isArchived ?? false) || (isTransfer && (toAccount?.isArchived ?? false));
+
+    final String titleText;
+    final String subtitleText;
+    if (isTransfer) {
+      final fromName = account?.name ?? 'Account';
+      final toName = toAccount?.name ?? 'Account';
+      titleText = '$fromName → $toName';
+      subtitleText = tx.notes.isNotEmpty ? 'Transfer  •  ${tx.notes}' : 'Transfer';
+    } else {
+      titleText = tx.payee;
+      final accountName = account?.name ?? 'Account';
+      final categoryDisplay = tx.category.isNotEmpty ? CategorySelectorBar.stripLeadingEmoji(tx.category) : 'General';
+      subtitleText = '$accountName  •  $categoryDisplay';
+    }
+
+    final amountColor = isTransfer
+        ? AppColors.textSecondary
+        : (isIncome ? const Color(0xFF10B981) : AppColors.textPrimary);
+    final amountPrefix = isTransfer ? '\$' : (isIncome ? '+\$' : '-\$');
     final dateText = _formatDate(tx.timestampMs);
 
     return Padding(
@@ -301,7 +322,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  tx.payee,
+                  titleText,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -312,16 +333,44 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  subtitleText,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textMuted,
-                    letterSpacing: -0.1,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        subtitleText,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textMuted,
+                          letterSpacing: -0.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (isArchived) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.14),
+                            width: 0.6,
+                          ),
+                        ),
+                        child: const Text(
+                          'Archived',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -333,7 +382,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
             children: [
               MorphingPrivacyAmount(
                 cents: tx.amountCents,
-                prefix: isIncome ? '+\$' : '-\$',
+                prefix: amountPrefix,
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w700,
@@ -380,7 +429,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                 onHorizontalDragEnd: _onHorizontalDragEnd,
                 onTap: progress > 0.05 ? _close : null,
                 behavior: HitTestBehavior.opaque,
-                child: _buildTransactionRow(widget.transaction, widget.account),
+                child: _buildTransactionRow(widget.transaction, widget.account, widget.toAccount),
               ),
             ),
 

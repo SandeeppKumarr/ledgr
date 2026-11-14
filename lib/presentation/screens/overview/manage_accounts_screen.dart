@@ -111,8 +111,10 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                 ),
                 DeleteConfirmSheet(
                   title: 'Delete ${acc.name}?',
-                  message:
-                      'This will remove the account. Past transactions will be preserved as Archived.',
+                  message: () {
+                    final txCount = widget.vaultState.countTransactionsForAccount(acc.id);
+                    return '${acc.name} has $txCount ${txCount == 1 ? 'transaction' : 'transactions'}. They\'ll stay in your history, marked Archived.';
+                  }(),
                   onCancel: () => Navigator.of(ctx).pop(),
                   onConfirm: () async {
                     Navigator.of(ctx).pop();
@@ -154,7 +156,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     final totals = <String, int>{};
     for (final acc in accounts) {
       final key = acc.accountType.toUpperCase();
-      totals[key] = (totals[key] ?? 0) + acc.balanceCents.abs();
+      totals[key] = (totals[key] ?? 0) + widget.vaultState.getAccountBalanceCents(acc.id).abs();
     }
     final grandTotal = totals.values.fold<int>(0, (s, v) => s + v);
     if (grandTotal <= 0) return [];
@@ -550,21 +552,31 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                           const SizedBox(
                                                             height: 2,
                                                           ),
-                                                          Text(
-                                                            '$typeLabel  •  ${CurrencyFormatter.formatCents(acc.balanceCents)}',
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style:
-                                                                const TextStyle(
-                                                              color: AppColors
-                                                                  .textMuted,
-                                                              fontSize: 12,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w400,
-                                                            ),
+                                                          Builder(
+                                                            builder: (context) {
+                                                              final balCents = widget.vaultState.getAccountBalanceCents(acc.id);
+                                                              return Text.rich(
+                                                                TextSpan(
+                                                                  children: [
+                                                                    TextSpan(text: '$typeLabel  •  '),
+                                                                    TextSpan(
+                                                                      text: CurrencyFormatter.formatCents(balCents),
+                                                                      style: TextStyle(
+                                                                        color: balCents < 0 ? AppColors.coralText : AppColors.textMuted,
+                                                                        fontWeight: balCents < 0 ? FontWeight.w600 : FontWeight.w400,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                maxLines: 1,
+                                                                overflow: TextOverflow.ellipsis,
+                                                                style: const TextStyle(
+                                                                  color: AppColors.textMuted,
+                                                                  fontSize: 12,
+                                                                  fontWeight: FontWeight.w400,
+                                                                ),
+                                                              );
+                                                            },
                                                           ),
                                                         ],
                                                       ),

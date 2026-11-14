@@ -506,6 +506,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 const SizedBox(height: 6),
                 AccountSelectorBar(
                   accounts: accounts,
+                  accountBalances: widget.vaultState.summary?.accountBalances ?? const {},
                   selectedAccountId: _selectedAccountId,
                   onAccountSelected: (id) => setState(() => _selectedAccountId = id),
                 ),

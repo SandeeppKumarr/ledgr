@@ -7,7 +7,7 @@ import 'widgets/cashflow_trend_card.dart';
 import 'widgets/expense_donut_card.dart';
 import 'widgets/timeframe_selector.dart';
 
-class AnalyticsScreen extends StatefulWidget {
+class AnalyticsScreen extends StatelessWidget {
   final VaultState vaultState;
 
   const AnalyticsScreen({
@@ -16,18 +16,14 @@ class AnalyticsScreen extends StatefulWidget {
   });
 
   @override
-  State<AnalyticsScreen> createState() => _AnalyticsScreenState();
-}
-
-class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  int _selectedPeriodIndex = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final analytics = widget.vaultState.summary?.analytics;
+    final analytics = vaultState.summary?.analytics;
     final totalExpenses = analytics?.totalExpensesCents ?? 0;
     final breakdown = analytics?.categoryBreakdown ?? [];
     final cashflow = analytics?.monthlyCashflow ?? [];
+    final selectedPeriodIndex = TimeframeSelector.periods
+        .indexOf(vaultState.analyticsPeriod)
+        .clamp(0, TimeframeSelector.periods.length - 1);
 
     return Stack(
       children: [
@@ -46,8 +42,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
               // Timeframe Selector (Fixed)
               TimeframeSelector(
-                selectedIndex: _selectedPeriodIndex,
-                onSelected: (idx) => setState(() => _selectedPeriodIndex = idx),
+                selectedIndex: selectedPeriodIndex,
+                onSelected: (idx) {
+                  vaultState.setAnalyticsPeriod(TimeframeSelector.periods[idx]);
+                },
               ),
 
               const SizedBox(height: 12),

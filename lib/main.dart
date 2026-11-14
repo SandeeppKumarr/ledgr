@@ -20,6 +20,7 @@ import 'state/vault_state.dart';
 
 enum MorphCardMode {
   accountForm,
+  budgetForm,
   confirmDelete,
   logExpense,
   logIncome,
@@ -127,6 +128,8 @@ class _MainShellState extends State<MainShell>
         return 194.0;
       case MorphCardMode.accountForm:
         return 384.0;
+      case MorphCardMode.budgetForm:
+        return math.min(340.0, maxAllowed);
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
         return math.min(512.0, maxAllowed);
@@ -249,10 +252,11 @@ class _MainShellState extends State<MainShell>
   }
 
   void _openDeleteAccountConfirmation(Account account) {
+    final txCount = widget.vaultState.countTransactionsForAccount(account.id);
     _openDeleteConfirmation(
       title: 'Delete "${account.name}"?',
       message:
-          'Are you sure you want to delete "${account.name}"? Past transactions will be kept and marked as Archived.',
+          '${account.name} has $txCount ${txCount == 1 ? 'transaction' : 'transactions'}. They\'ll stay in your history, marked Archived.',
       onConfirm: () async {
         HapticFeedback.heavyImpact();
         await widget.vaultState.removeAccount(account.id);
@@ -513,16 +517,24 @@ class _MainShellState extends State<MainShell>
   }
 
   void _openAddBudgetSheet() {
+    HapticFeedback.lightImpact();
     if (_isDialOpen) {
       _closeDial();
     }
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => AddBudgetSheet(
-        onSave: (cat, limit) => widget.vaultState.updateBudget(category: cat, limitCents: limit),
-      ),
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.budgetForm;
+    final screenH = MediaQuery.of(context).size.height;
+    _dragHeight = math.min(340.0, screenH - 72.0);
+    setState(() {
+      _editingAccount = null;
+      _editingTransaction = null;
+      _deleteConfig = null;
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
@@ -1101,6 +1113,13 @@ class _MainShellState extends State<MainShell>
           onClose: _closeNavbarMorph,
           isEmbedded: true,
           initialAccount: _editingAccount,
+        );
+      case MorphCardMode.budgetForm:
+        return AddBudgetSheet(
+          key: const ValueKey('add_budget'),
+          isEmbedded: true,
+          onClose: _closeNavbarMorph,
+          onSave: (cat, limit) => widget.vaultState.updateBudget(category: cat, limitCents: limit),
         );
     }
   }

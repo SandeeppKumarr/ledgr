@@ -50,9 +50,10 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
       _formula = _amount > 0 ? _amount.toStringAsFixed(2) : '';
       _amountController.text = _amount > 0 ? _amount.toStringAsFixed(2) : '';
       _fromAccountId = tx.accountId;
-      _toAccountId = accounts
-          .firstWhere((a) => a.id != _fromAccountId, orElse: () => accounts.first)
-          .id;
+      _toAccountId = tx.toAccountId ??
+          accounts
+              .firstWhere((a) => a.id != _fromAccountId, orElse: () => accounts.first)
+              .id;
       _selectedDateTime = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs);
     } else {
       if (accounts.length >= 2) {
@@ -125,17 +126,14 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
     final bool success;
 
     if (isEditing) {
-      final toAcc = widget.vaultState.accounts.firstWhere(
-        (a) => a.id == _toAccountId,
-        orElse: () => widget.vaultState.accounts.first,
-      );
       success = await widget.vaultState.editTransaction(
         id: widget.transaction!.id,
         accountId: _fromAccountId,
+        toAccountId: _toAccountId,
         txType: 'TRANSFER',
         amountCents: amountCents,
         category: 'Transfer',
-        payee: 'Transfer to ${toAcc.name}',
+        payee: '',
         notes: _notesController.text.trim(),
         timestampMs: _selectedDateTime.millisecondsSinceEpoch,
       );
@@ -411,6 +409,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 const SizedBox(height: 6),
                 AccountSelectorBar(
                   accounts: accounts,
+                  accountBalances: widget.vaultState.summary?.accountBalances ?? const {},
                   selectedAccountId: _fromAccountId,
                   onAccountSelected: (id) => setState(() => _fromAccountId = id),
                 ),
@@ -429,6 +428,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 const SizedBox(height: 6),
                 AccountSelectorBar(
                   accounts: accounts,
+                  accountBalances: widget.vaultState.summary?.accountBalances ?? const {},
                   selectedAccountId: _toAccountId,
                   onAccountSelected: (id) => setState(() => _toAccountId = id),
                 ),

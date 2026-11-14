@@ -58,7 +58,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   void _populateFromAccount(Account? acc) {
     if (acc != null) {
       _nameController.text = acc.name;
-      final dollars = acc.balanceCents / 100.0;
+      final dollars = acc.openingBalanceCents / 100.0;
       _balanceController.text = dollars.toStringAsFixed(2);
       _selectedType = acc.accountType;
       _selectedColorValue = acc.colorValue;
@@ -135,13 +135,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             id: widget.initialAccount!.id,
             name: name,
             accountType: _selectedType,
-            balanceCents: balanceCents,
+            openingBalanceCents: balanceCents,
             colorValue: _selectedColorValue,
           )
         : await widget.vaultState.createAccount(
             name: name,
             accountType: _selectedType,
-            balanceCents: balanceCents,
+            openingBalanceCents: balanceCents,
             currency: 'USD',
             subtitle: '',
             colorValue: _selectedColorValue,
@@ -299,7 +299,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'STARTING BALANCE',
+                  'OPENING BALANCE',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,

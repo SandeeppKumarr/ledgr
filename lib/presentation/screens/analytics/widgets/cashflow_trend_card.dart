@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,6 +15,13 @@ class CashflowTrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxCents = cashflow.fold<int>(
+      0,
+      (maxVal, item) => math.max(maxVal, math.max(item.incomeCents, item.expenseCents)),
+    );
+    final hasData = cashflow.isNotEmpty && maxCents > 0;
+    final dynamicMaxY = hasData ? (maxCents / 100.0) * 1.15 : 100.0;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassCard(
@@ -48,66 +56,76 @@ class CashflowTrendCard extends StatelessWidget {
             const SizedBox(height: 24),
             SizedBox(
               height: 160,
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceAround,
-                  maxY: 10000,
-                  barTouchData: BarTouchData(enabled: false),
-                  titlesData: FlTitlesData(
-                    show: true,
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        getTitlesWidget: (value, meta) {
-                          final idx = value.toInt();
-                          if (idx >= 0 && idx < cashflow.length) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                cashflow[idx].monthName,
-                                style: const TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
+              child: !hasData
+                  ? const Center(
+                      child: Text(
+                        'No cashflow data for this period',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    )
+                  : BarChart(
+                      BarChartData(
+                        alignment: BarChartAlignment.spaceAround,
+                        maxY: dynamicMaxY,
+                        barTouchData: BarTouchData(enabled: false),
+                        titlesData: FlTitlesData(
+                          show: true,
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              getTitlesWidget: (value, meta) {
+                                final idx = value.toInt();
+                                if (idx >= 0 && idx < cashflow.length) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      cashflow[idx].monthName,
+                                      style: const TextStyle(
+                                        color: AppColors.textMuted,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+                          ),
+                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        ),
+                        gridData: const FlGridData(show: false),
+                        borderData: FlBorderData(show: false),
+                        barGroups: cashflow.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final item = entry.value;
+                          final inflowDollars = item.incomeCents / 100.0;
+                          final outflowDollars = item.expenseCents / 100.0;
+                          return BarChartGroupData(
+                            x: idx,
+                            barRods: [
+                              BarChartRodData(
+                                toY: inflowDollars,
+                                color: AppColors.cyan,
+                                width: cashflow.length > 8 ? 5 : 8,
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                               ),
-                            );
-                          }
-                          return const SizedBox();
-                        },
+                              BarChartRodData(
+                                toY: outflowDollars,
+                                color: AppColors.coral,
+                                width: cashflow.length > 8 ? 5 : 8,
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                              ),
+                            ],
+                          );
+                        }).toList(),
                       ),
                     ),
-                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  ),
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  barGroups: cashflow.asMap().entries.map((entry) {
-                    final idx = entry.key;
-                    final item = entry.value;
-                    final inflowK = (item.incomeCents / 100000.0).clamp(0.0, 10000.0);
-                    final outflowK = (item.expenseCents / 100000.0).clamp(0.0, 10000.0);
-                    return BarChartGroupData(
-                      x: idx,
-                      barRods: [
-                        BarChartRodData(
-                          toY: inflowK * 100,
-                          color: AppColors.cyan,
-                          width: 8,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                        ),
-                        BarChartRodData(
-                          toY: outflowK * 100,
-                          color: AppColors.coral,
-                          width: 8,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                        ),
-                      ],
-                    );
-                  }).toList(),
-                ),
-              ),
             ),
           ],
         ),

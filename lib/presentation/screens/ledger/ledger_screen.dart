@@ -36,7 +36,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
     super.dispose();
   }
 
-  Account? _findAccount(List<Account> accounts, String accountId) {
+  Account? _findAccount(List<Account> accounts, String? accountId) {
+    if (accountId == null || accountId.isEmpty) return null;
     try {
       return accounts.firstWhere((a) => a.id == accountId);
     } catch (_) {
@@ -48,7 +49,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   Widget build(BuildContext context) {
     final summary = widget.vaultState.summary;
     final allTransactions = summary?.recentTransactions ?? [];
-    final accounts = summary?.accounts ?? [];
+    final allAccounts = summary?.allAccounts ?? [];
 
     final filtered = allTransactions.where((tx) {
       if (widget.vaultState.selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') return false;
@@ -56,9 +57,13 @@ class _LedgerScreenState extends State<LedgerScreen> {
       if (widget.vaultState.selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') return false;
       if (widget.vaultState.searchQuery.isNotEmpty) {
         final q = widget.vaultState.searchQuery.toLowerCase();
+        final fromAccName = _findAccount(allAccounts, tx.accountId)?.name.toLowerCase() ?? '';
+        final toAccName = _findAccount(allAccounts, tx.toAccountId)?.name.toLowerCase() ?? '';
         return tx.payee.toLowerCase().contains(q) ||
             tx.category.toLowerCase().contains(q) ||
-            tx.notes.toLowerCase().contains(q);
+            tx.notes.toLowerCase().contains(q) ||
+            fromAccName.contains(q) ||
+            toAccName.contains(q);
       }
       return true;
     }).toList();
@@ -101,7 +106,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: List.generate(filtered.length, (index) {
                               final tx = filtered[index];
-                              final acc = _findAccount(accounts, tx.accountId);
+                              final acc = _findAccount(allAccounts, tx.accountId);
+                              final toAcc = _findAccount(allAccounts, tx.toAccountId);
                               return Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -109,6 +115,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                                     key: ValueKey(tx.id),
                                     transaction: tx,
                                     account: acc,
+                                    toAccount: toAcc,
                                     openTileIdNotifier: _openTileIdNotifier,
                                     onEdit: () => widget.onEditTransactionPressed?.call(tx),
                                     onDelete: () => widget.onDeleteTransactionPressed?.call(tx),

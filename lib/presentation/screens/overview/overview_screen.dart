@@ -125,6 +125,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
     final expenses = summary?.monthlyExpensesCents ?? 0;
     final savingsPct = summary?.savingsRatePct ?? 0;
     final accounts = summary?.accounts ?? [];
+    final allAccounts = summary?.allAccounts ?? [];
     final transactions = summary?.recentTransactions ?? [];
 
     // Calculate today's cashflow
@@ -192,7 +193,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                             const SizedBox(height: 12),
                             RecentActivitySection(
                               transactions: transactions,
-                              accounts: accounts,
+                              accounts: allAccounts,
                               onViewAll: () => widget.onNavigateTab(1),
                               onEditTransaction: widget.onEditTransactionPressed,
                               onDeleteTransaction: widget.onDeleteTransactionPressed,

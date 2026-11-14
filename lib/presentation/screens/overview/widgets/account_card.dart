@@ -251,12 +251,14 @@ class AccountCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 MorphingPrivacyAmount(
-                  cents: account.balanceCents,
-                  style: const TextStyle(
+                  cents: vaultState.getAccountBalanceCents(account.id),
+                  style: TextStyle(
                     fontSize: 19.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
-                    color: AppColors.textPrimary,
+                    color: vaultState.getAccountBalanceCents(account.id) < 0
+                        ? AppColors.coralText
+                        : AppColors.textPrimary,
                   ),
                   dotSize: 9.5,
                   dotSpacing: 3.5,
