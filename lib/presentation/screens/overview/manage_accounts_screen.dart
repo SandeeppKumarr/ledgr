@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
@@ -12,6 +12,22 @@ import '../../widgets/glass_card.dart';
 import 'widgets/account_card.dart';
 import 'widgets/add_account_sheet.dart';
 import 'widgets/delete_confirm_sheet.dart';
+
+class _TypeSlice {
+  final String type;
+  final String label;
+  final int cents;
+  final double fraction;
+  final Color color;
+
+  const _TypeSlice({
+    required this.type,
+    required this.label,
+    required this.cents,
+    required this.fraction,
+    required this.color,
+  });
+}
 
 class ManageAccountsScreen extends StatefulWidget {
   final VaultState vaultState;
@@ -41,6 +57,8 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.55),
+      elevation: 0,
       isScrollControlled: true,
       builder: (_) => AddAccountSheet(
         vaultState: widget.vaultState,
@@ -55,34 +73,43 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.55),
+      elevation: 0,
       isScrollControlled: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
-          left: 14,
-          right: 14,
-          top: 14,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            gradient: AppGradients.specularBorder,
+            borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.60),
-                blurRadius: 40,
-                offset: const Offset(0, 16),
+                color: Colors.black.withOpacity(0.40),
+                blurRadius: 24,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-          padding: const EdgeInsets.all(1.2),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(29),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              child: Container(
-                color: const Color(0x650D111E),
-                child: DeleteConfirmSheet(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AdaptiveLiquidGlassLayer(
+                    settings: _glassSettings,
+                    quality: GlassQuality.premium,
+                    child: AdaptiveGlass.grouped(
+                      shape: const LiquidRoundedRectangle(borderRadius: 24),
+                      quality: GlassQuality.premium,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+                DeleteConfirmSheet(
                   title: 'Delete ${acc.name}?',
                   message:
                       'This will remove the account. Past transactions will be preserved as Archived.',
@@ -92,7 +119,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                     await widget.vaultState.removeAccount(acc.id);
                   },
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -103,6 +130,47 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
   void _onReorder(int oldIndex, int newIndex) {
     HapticFeedback.selectionClick();
     widget.vaultState.reorderAccounts(oldIndex, newIndex);
+  }
+
+  String _titleCaseType(String type) {
+    switch (type.toUpperCase()) {
+      case 'BANK':
+        return 'Checking';
+      case 'HIGH_YIELD':
+      case 'SAVINGS':
+        return 'Savings';
+      case 'CREDIT':
+        return 'Credit';
+      case 'CASH':
+        return 'Cash';
+      case 'INVESTMENT':
+        return 'Invest';
+      default:
+        return AccountCard.formatTypeLabel(type);
+    }
+  }
+
+  List<_TypeSlice> _buildTypeSlices(List<Account> accounts) {
+    final totals = <String, int>{};
+    for (final acc in accounts) {
+      final key = acc.accountType.toUpperCase();
+      totals[key] = (totals[key] ?? 0) + acc.balanceCents.abs();
+    }
+    final grandTotal = totals.values.fold<int>(0, (s, v) => s + v);
+    if (grandTotal <= 0) return [];
+
+    final slices = totals.entries.map((e) {
+      return _TypeSlice(
+        type: e.key,
+        label: _titleCaseType(e.key),
+        cents: e.value,
+        fraction: e.value / grandTotal,
+        color: AccountCard.getColorForType(e.key),
+      );
+    }).toList();
+
+    slices.sort((a, b) => b.cents.compareTo(a.cents));
+    return slices;
   }
 
   @override
@@ -118,6 +186,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
               builder: (context, _) {
                 final accounts = widget.vaultState.accounts;
                 final canAddMore = accounts.length < 20;
+                final slices = _buildTypeSlices(accounts);
 
                 return Stack(
                   children: [
@@ -126,6 +195,213 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Concentric Radial Rings Allocation Card
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: GlassCard(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 14, 16),
+                              borderRadius: 22,
+                              backgroundColor: AppColors.glassCard,
+                              borderGradient: AppGradients.specularBorder,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'ALLOCATION BY TYPE',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.9,
+                                          color: Colors.white.withOpacity(0.80),
+                                        ),
+                                      ),
+                                      if (canAddMore)
+                                        AdaptiveLiquidGlassLayer(
+                                          settings: _glassSettings,
+                                          quality: GlassQuality.premium,
+                                          child: GlassButton.custom(
+                                            onTap: () => _openAccountForm(),
+                                            width: 38,
+                                            height: 38,
+                                            shape: const LiquidOval(),
+                                            settings: _glassSettings,
+                                            quality: GlassQuality.premium,
+                                            ambientBaseLight: 0.0,
+                                            glowRadius: 0.0,
+                                            glowOpacity: 0.0,
+                                            child: const Center(
+                                              child: Icon(
+                                                Icons.add_rounded,
+                                                color: Colors.white,
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  if (slices.isEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Add accounts to see allocation rings',
+                                          style: TextStyle(
+                                            color: Colors.white.withOpacity(0.5),
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        // Concentric Radial Rings
+                                        SizedBox(
+                                          width: 116,
+                                          height: 116,
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              CustomPaint(
+                                                size: const Size(116, 116),
+                                                painter: _ConcentricRingsPainter(
+                                                  slices: slices,
+                                                ),
+                                              ),
+                                              Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    '${accounts.length}',
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      height: 1.0,
+                                                      fontFamily:
+                                                          'PlusJakartaSans',
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 1),
+                                                  Text(
+                                                    'ACCTS',
+                                                    style: TextStyle(
+                                                      color: Colors.white
+                                                          .withOpacity(0.50),
+                                                      fontSize: 7.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      letterSpacing: 0.6,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+
+                                        // Clean Legend (Type + % + $)
+                                        Expanded(
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: slices.map((slice) {
+                                              final pct = (slice.fraction * 100)
+                                                  .round();
+                                              return Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  vertical: 3.5,
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Container(
+                                                      width: 8,
+                                                      height: 8,
+                                                      decoration: BoxDecoration(
+                                                        color: slice.color,
+                                                        shape: BoxShape.circle,
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: slice.color
+                                                                .withOpacity(
+                                                              0.55,
+                                                            ),
+                                                            blurRadius: 6,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child: Text(
+                                                        slice.label,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          color: Colors.white
+                                                              .withOpacity(0.90),
+                                                          fontSize: 12.5,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          fontFamily:
+                                                              'PlusJakartaSans',
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '$pct%',
+                                                      style: TextStyle(
+                                                        color: Colors.white
+                                                            .withOpacity(0.55),
+                                                        fontSize: 11.5,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontFamily:
+                                                            'PlusJakartaSans',
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      CurrencyFormatter
+                                                          .formatCents(
+                                                        slice.cents,
+                                                      ),
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        fontFamily:
+                                                            'PlusJakartaSans',
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Text(
@@ -143,7 +419,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                           // Connected GlassCard List
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                               child: accounts.isEmpty
                                   ? GlassCard(
                                       borderRadius: 24,
@@ -168,7 +444,8 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                         physics: const BouncingScrollPhysics(),
                                         itemCount: accounts.length,
                                         onReorder: _onReorder,
-                                        proxyDecorator: (child, index, animation) {
+                                        proxyDecorator:
+                                            (child, index, animation) {
                                           return Material(
                                             color: Colors.transparent,
                                             elevation: 0,
@@ -177,8 +454,10 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                         },
                                         itemBuilder: (context, index) {
                                           final acc = accounts[index];
-                                          final accColor = Color(acc.colorValue);
-                                          final icon = AccountCard.getIconForType(
+                                          final accColor =
+                                              Color(acc.colorValue);
+                                          final icon =
+                                              AccountCard.getIconForType(
                                             acc.accountType,
                                           );
                                           final typeLabel =
@@ -209,7 +488,9 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                           Icons
                                                               .drag_indicator_rounded,
                                                           color: Colors.white
-                                                              .withOpacity(0.40),
+                                                              .withOpacity(
+                                                            0.40,
+                                                          ),
                                                           size: 20,
                                                         ),
                                                       ),
@@ -223,7 +504,9 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                         shape: BoxShape.circle,
                                                         border: Border.all(
                                                           color: accColor
-                                                              .withOpacity(0.28),
+                                                              .withOpacity(
+                                                            0.28,
+                                                          ),
                                                           width: 0.8,
                                                         ),
                                                       ),
@@ -300,7 +583,9 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                         child: Icon(
                                                           Icons.edit_rounded,
                                                           color: Colors.white
-                                                              .withOpacity(0.75),
+                                                              .withOpacity(
+                                                            0.75,
+                                                          ),
                                                           size: 17,
                                                         ),
                                                       ),
@@ -341,65 +626,6 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                         },
                                       ),
                                     ),
-                            ),
-                          ),
-
-                          // Bottom Add Account Button
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                            child: GestureDetector(
-                              onTap: canAddMore ? () => _openAccountForm() : null,
-                              child: Container(
-                                height: 46,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(
-                                    canAddMore ? 0.22 : 0.08,
-                                  ),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(
-                                      canAddMore ? 0.82 : 0.25,
-                                    ),
-                                    width: 1.4,
-                                  ),
-                                  boxShadow: canAddMore
-                                      ? [
-                                          BoxShadow(
-                                            color:
-                                                Colors.white.withOpacity(0.26),
-                                            blurRadius: 14,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.add_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        canAddMore
-                                            ? 'Add Account'
-                                            : 'Account Limit Reached (20/20)',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14.5,
-                                          fontWeight: FontWeight.w700,
-                                          fontFamily: 'PlusJakartaSans',
-                                          letterSpacing: -0.2,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
                             ),
                           ),
                         ],
@@ -488,5 +714,61 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
         ],
       ),
     );
+  }
+}
+
+class _ConcentricRingsPainter extends CustomPainter {
+  final List<_TypeSlice> slices;
+
+  const _ConcentricRingsPainter({required this.slices});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final count = slices.length.clamp(1, 5);
+    final strokeWidth = count <= 3 ? 7.5 : (count == 4 ? 6.2 : 5.2);
+    const ringGap = 3.2;
+    final outerRadius = (size.width / 2) - strokeWidth / 2 - 2;
+
+    for (int i = 0; i < count; i++) {
+      final slice = slices[i];
+      final radius = outerRadius - i * (strokeWidth + ringGap);
+      if (radius <= 14) break;
+
+      final rect = Rect.fromCircle(center: center, radius: radius);
+
+      // Subtle track
+      final trackPaint = Paint()
+        ..color = Colors.white.withOpacity(0.07)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+      canvas.drawCircle(center, radius, trackPaint);
+
+      final sweep = (slice.fraction * 2 * math.pi).clamp(0.15, 2 * math.pi);
+      const startAngle = -math.pi / 2;
+
+      // Soft neon glow behind the active arc
+      final glowPaint = Paint()
+        ..color = slice.color.withOpacity(0.38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth + 2
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+      canvas.drawArc(rect, startAngle, sweep, false, glowPaint);
+
+      // Crisp foreground arc
+      final arcPaint = Paint()
+        ..color = slice.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect, startAngle, sweep, false, arcPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConcentricRingsPainter oldDelegate) {
+    return oldDelegate.slices != slices;
   }
 }

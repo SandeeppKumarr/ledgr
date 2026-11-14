@@ -177,7 +177,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
     final exprText = _formula.isNotEmpty ? _formula : '0';
 
     return SizedBox(
-      height: 508.0 - 18.0,
+      height: 512.0 - 18.0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -361,7 +361,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
           : KeyedSubtree(
               key: const ValueKey('form'),
               child: SizedBox(
-            height: 508.0 - 18.0,
+            height: 512.0 - 18.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -607,6 +607,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 14),
                 // 5. Optional Note
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -166,7 +166,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
     final exprText = _formula.isNotEmpty ? _formula : '0';
 
     return SizedBox(
-      height: 492.0 - 18.0,
+      height: 496.0 - 18.0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -350,7 +350,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
           : KeyedSubtree(
               key: const ValueKey('form'),
               child: SizedBox(
-            height: 492.0 - 18.0,
+            height: 496.0 - 18.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -530,6 +530,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 14),
                 // 4. Optional Note
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),

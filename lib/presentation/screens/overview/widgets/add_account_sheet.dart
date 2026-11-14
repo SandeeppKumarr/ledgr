@@ -535,33 +535,50 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
 
     return Padding(
       padding: EdgeInsets.only(
-        left: 14,
-        right: 14,
-        top: 14,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: AppGradients.specularBorder,
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.60),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
+              color: Colors.black.withOpacity(0.40),
+              blurRadius: 24,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
-        padding: const EdgeInsets.all(1.2),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(29),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: Container(
-              color: const Color(0x650D111E),
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child: content,
-            ),
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AdaptiveLiquidGlassLayer(
+                  settings: const LiquidGlassSettings(
+                    glassColor: Color(0x0AFFFFFF),
+                    thickness: 24,
+                    blur: 1.5,
+                    chromaticAberration: 0.015,
+                    saturation: 1.6,
+                    lightIntensity: 0.15,
+                    ambientStrength: 0.2,
+                  ),
+                  quality: GlassQuality.premium,
+                  child: AdaptiveGlass.grouped(
+                    shape: const LiquidRoundedRectangle(borderRadius: 24),
+                    quality: GlassQuality.premium,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: content,
+              ),
+            ],
           ),
         ),
       ),

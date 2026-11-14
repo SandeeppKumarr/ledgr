@@ -253,6 +253,27 @@ class VaultState extends ChangeNotifier {
 
   Future<void> reorderAccounts(int oldIndex, int newIndex) async {
     final future = _repository.reorderAccounts(oldIndex, newIndex);
+    if (_summary != null) {
+      final list = List<Account>.from(_summary!.accounts);
+      if (oldIndex >= 0 && oldIndex < list.length) {
+        var targetIndex = newIndex;
+        if (targetIndex > oldIndex) targetIndex -= 1;
+        if (targetIndex >= 0 && targetIndex < list.length) {
+          final item = list.removeAt(oldIndex);
+          list.insert(targetIndex, item);
+          _summary = FinancialSummary(
+            totalNetBalanceCents: _summary!.totalNetBalanceCents,
+            monthlyIncomeCents: _summary!.monthlyIncomeCents,
+            monthlyExpensesCents: _summary!.monthlyExpensesCents,
+            savingsRatePct: _summary!.savingsRatePct,
+            accounts: list,
+            recentTransactions: _summary!.recentTransactions,
+            budgets: _summary!.budgets,
+            analytics: _summary!.analytics,
+          );
+        }
+      }
+    }
     notifyListeners();
     await future;
   }

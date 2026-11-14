@@ -177,7 +177,7 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
     final exprText = _formula.isNotEmpty ? _formula : '0';
 
     return SizedBox(
-      height: 508.0 - 18.0,
+      height: 512.0 - 18.0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -361,7 +361,7 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
           : KeyedSubtree(
               key: const ValueKey('form'),
               child: SizedBox(
-            height: 508.0 - 18.0,
+            height: 512.0 - 18.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -605,6 +605,7 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 14),
                 // 5. Optional Note
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
