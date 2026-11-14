@@ -116,7 +116,7 @@ class _MainShellState extends State<MainShell>
   Account? _editingAccount;
   Transaction? _editingTransaction;
   bool _isDragging = false;
-  double _dragHeight = 346.0;
+  double _dragHeight = 316.0;
   double _dragTouchOffsetFromTop = 0.0;
 
   double get _currentCardTargetHeight {
@@ -126,7 +126,7 @@ class _MainShellState extends State<MainShell>
       case MorphCardMode.confirmDelete:
         return 194.0;
       case MorphCardMode.accountForm:
-        return 342.0;
+        return 316.0;
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
         return math.min(588.0, maxAllowed);
@@ -207,7 +207,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.accountForm;
-    _dragHeight = 342.0;
+    _dragHeight = 316.0;
     setState(() {
       _editingAccount = account;
       _deleteConfig = null;
