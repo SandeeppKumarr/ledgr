@@ -4,7 +4,6 @@ class Account {
   final String accountType; // "BANK", "HIGH_YIELD", "CREDIT", "CASH", "INVESTMENT"
   final int openingBalanceCents;
   final String currency;
-  final String subtitle;
   final int colorValue;
   final int sortOrder;
   final bool isArchived;
@@ -16,7 +15,6 @@ class Account {
     required this.accountType,
     required this.openingBalanceCents,
     required this.currency,
-    required this.subtitle,
     required this.colorValue,
     required this.sortOrder,
     this.isArchived = false,
@@ -29,7 +27,6 @@ class Account {
     String? accountType,
     int? openingBalanceCents,
     String? currency,
-    String? subtitle,
     int? colorValue,
     int? sortOrder,
     bool? isArchived,
@@ -41,7 +38,6 @@ class Account {
       accountType: accountType ?? this.accountType,
       openingBalanceCents: openingBalanceCents ?? this.openingBalanceCents,
       currency: currency ?? this.currency,
-      subtitle: subtitle ?? this.subtitle,
       colorValue: colorValue ?? this.colorValue,
       sortOrder: sortOrder ?? this.sortOrder,
       isArchived: isArchived ?? this.isArchived,
@@ -55,7 +51,6 @@ class Account {
         'accountType': accountType,
         'openingBalanceCents': openingBalanceCents,
         'currency': currency,
-        'subtitle': subtitle,
         'colorValue': colorValue,
         'sortOrder': sortOrder,
         'isArchived': isArchived,
@@ -68,7 +63,6 @@ class Account {
         accountType: json['accountType'] as String,
         openingBalanceCents: json['openingBalanceCents'] as int,
         currency: json['currency'] as String? ?? 'USD',
-        subtitle: json['subtitle'] as String? ?? '',
         colorValue: json['colorValue'] as int,
         sortOrder: json['sortOrder'] as int? ?? 0,
         isArchived: json['isArchived'] as bool? ?? false,
@@ -85,7 +79,6 @@ class Account {
           accountType == other.accountType &&
           openingBalanceCents == other.openingBalanceCents &&
           currency == other.currency &&
-          subtitle == other.subtitle &&
           colorValue == other.colorValue &&
           sortOrder == other.sortOrder &&
           isArchived == other.isArchived &&
@@ -98,7 +91,6 @@ class Account {
         accountType,
         openingBalanceCents,
         currency,
-        subtitle,
         colorValue,
         sortOrder,
         isArchived,

@@ -1,8 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../state/vault_state.dart';
+import '../../transactions/manage_categories_screen.dart';
 import '../../transactions/widgets/category_selector_bar.dart';
 
 class AddBudgetSheet extends StatefulWidget {
@@ -43,6 +43,18 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
     super.dispose();
   }
 
+  void _openManageCategories() {
+    HapticFeedback.lightImpact();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ManageCategoriesScreen(
+          vaultState: widget.vaultState,
+          isIncome: false,
+        ),
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     final limitText = _limitController.text.replaceAll(',', '').trim();
@@ -76,7 +88,6 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
 
   Widget _buildContent(BuildContext context) {
     final accentColor = widget.vaultState.getCategoryColor(_selectedCategory);
-    final categories = widget.vaultState.expenseCategories;
 
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
@@ -97,7 +108,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
             child: Container(
               width: 40,
               height: 4.5,
-              margin: const EdgeInsets.only(top: 4, bottom: 8),
+              margin: const EdgeInsets.only(top: 4, bottom: 6),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.60),
                 borderRadius: BorderRadius.circular(10),
@@ -115,7 +126,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
               fontFamily: 'PlusJakartaSans',
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // 1. Budget Name (Glass Input Well)
           Container(
@@ -162,24 +173,60 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          // 2. Category Selector (Reused CategorySelectorBar)
+          // 2. Category Selector Header (with Manage Categories icon) + Bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'CATEGORY',
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: Colors.white.withValues(alpha: 0.90),
+                ),
+              ),
+              GestureDetector(
+                onTap: _openManageCategories,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: Icon(
+                    Icons.edit_rounded,
+                    size: 14,
+                    color: Colors.white.withValues(alpha: 0.75),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           CategorySelectorBar(
-            categories: categories,
+            vaultState: widget.vaultState,
             selectedCategory: _selectedCategory,
             accentColor: accentColor,
-            getCategoryColor: widget.vaultState.getCategoryColor,
             onCategorySelected: (cat) {
               HapticFeedback.selectionClick();
               setState(() => _selectedCategory = cat);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          // 3. Monthly Limit (Hero Glass Well matching Amount field minus calculator)
+          // 3. Monthly Limit Header + Hero Glass Well
+          Text(
+            'MONTHLY LIMIT',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: Colors.white.withValues(alpha: 0.90),
+            ),
+          ),
+          const SizedBox(height: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
@@ -188,66 +235,51 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                 width: 1.0,
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'MONTHLY LIMIT',
+                  '\$',
                   style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Colors.white.withValues(alpha: 0.90),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: accentColor,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      '\$',
-                      style: TextStyle(
+                const SizedBox(width: 6),
+                Expanded(
+                  child: TextField(
+                    controller: _limitController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                      fontFamily: 'PlusJakartaSans',
+                    ),
+                    cursorColor: accentColor,
+                    decoration: InputDecoration(
+                      hintText: '0.00',
+                      hintStyle: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.55),
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: accentColor,
                       ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: TextField(
-                        controller: _limitController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.8,
-                          fontFamily: 'PlusJakartaSans',
-                        ),
-                        cursorColor: accentColor,
-                        decoration: InputDecoration(
-                          hintText: '0.00',
-                          hintStyle: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.55),
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
-          // 4. Action Button matching AddAccountSheet & LogExpenseSheet
+          // 4. Action Button
           GestureDetector(
             onTap: _isSubmitting ? () {} : _submit,
             child: Container(

@@ -290,15 +290,15 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                         scale: 1.0 + (0.02 * t),
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: const Color(0xE6151C28),
+                                            color: Colors.white.withValues(alpha: 0.06 * t),
                                             borderRadius:
                                                 BorderRadius.circular(16),
                                             boxShadow: [
                                               BoxShadow(
                                                 color: Colors.black.withValues(
-                                                  alpha: 0.45 * t,
+                                                  alpha: 0.35 * t,
                                                 ),
-                                                blurRadius: 18,
+                                                blurRadius: 16,
                                                 offset: const Offset(0, 6),
                                               ),
                                             ],

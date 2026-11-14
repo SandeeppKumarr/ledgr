@@ -285,6 +285,12 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     );
   }
 
+  String _truncate10(String s) {
+    final trimmed = s.trim();
+    if (trimmed.length <= 10) return trimmed;
+    return '${trimmed.substring(0, 10)}...';
+  }
+
   Widget _buildTransactionRow(Transaction tx, Account? account, Account? toAccount) {
     final isIncome = tx.txType == 'INCOME';
     final isTransfer = tx.txType == 'TRANSFER';
@@ -298,13 +304,14 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
       final toName = toAccount?.name ?? 'Account';
       titleText = '$fromName → $toName';
       primarySub = 'Transfer';
-      secondarySub = tx.notes.isNotEmpty ? tx.notes : null;
+      secondarySub = null;
     } else {
       titleText = tx.payee;
-      primarySub = account?.name ?? 'Account';
-      secondarySub = tx.category.isNotEmpty
+      primarySub = _truncate10(account?.name ?? 'Account');
+      final rawCat = tx.category.isNotEmpty
           ? CategorySelectorBar.stripLeadingEmoji(tx.category)
           : 'General';
+      secondarySub = _truncate10(rawCat);
     }
 
     final amountColor = isTransfer
@@ -324,40 +331,28 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  titleText,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                  maxLines: isTransfer ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
                 Row(
                   children: [
                     Flexible(
                       child: Text(
-                        primarySub,
+                        titleText,
                         style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textMuted,
-                          letterSpacing: -0.1,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                          letterSpacing: -0.3,
                         ),
-                        maxLines: 1,
+                        maxLines: isTransfer ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isArchived) ...[
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(5),
+                          color: Colors.white.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.14),
                             width: 0.6,
@@ -366,26 +361,26 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                         child: const Text(
                           'Archived',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 9.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textMuted,
                           ),
                         ),
                       ),
                     ],
-                    if (secondarySub != null)
-                      Text(
-                        '  •  $secondarySub',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textMuted,
-                          letterSpacing: -0.1,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
                   ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  secondarySub != null ? '$primarySub  •  $secondarySub' : primarySub,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textMuted,
+                    letterSpacing: -0.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

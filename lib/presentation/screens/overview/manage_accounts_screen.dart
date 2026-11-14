@@ -229,37 +229,14 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                               .withValues(alpha: 0.80),
                                         ),
                                       ),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Assets ${CurrencyFormatter.formatCents(totalAssetsCents)}',
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.white
-                                                  .withValues(alpha: 0.75),
-                                            ),
-                                          ),
-                                          if (totalLiabilitiesCents > 0) ...[
-                                            Text(
-                                              '  •  ',
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.35),
-                                              ),
-                                            ),
-                                            Text(
-                                              'Owed ${CurrencyFormatter.formatCents(totalLiabilitiesCents)}',
-                                              style: const TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.coralText,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
+                                      Text(
+                                        'Assets ${CurrencyFormatter.formatCents(totalAssetsCents)}',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.75),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -288,8 +265,8 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                       children: [
                                         // Concentric Radial Rings (Assets only, 1 ring per TYPE)
                                         SizedBox(
-                                          width: 112,
-                                          height: 112,
+                                          width: 108,
+                                          height: 108,
                                           child: TweenAnimationBuilder<double>(
                                             tween: Tween<double>(
                                               begin: 0,
@@ -304,7 +281,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                 alignment: Alignment.center,
                                                 children: [
                                                   CustomPaint(
-                                                    size: const Size(112, 112),
+                                                    size: const Size(108, 108),
                                                     painter:
                                                         _ConcentricRingsPainter(
                                                       slices: slices,
@@ -313,7 +290,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                     ),
                                                   ),
                                                   SizedBox(
-                                                    width: 66,
+                                                    width: 48,
                                                     child: Column(
                                                       mainAxisSize:
                                                           MainAxisSize.min,
@@ -330,7 +307,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                 const TextStyle(
                                                               color:
                                                                   Colors.white,
-                                                              fontSize: 13.5,
+                                                              fontSize: 12,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w800,
@@ -363,7 +340,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                             },
                                           ),
                                         ),
-                                        const SizedBox(width: 14),
+                                        const SizedBox(width: 10),
 
                                         // Interactive Multi-Select Legend + Owed Line
                                         Expanded(
@@ -400,7 +377,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                       ),
                                                       padding: const EdgeInsets
                                                           .symmetric(
-                                                        horizontal: 8,
+                                                        horizontal: 5,
                                                         vertical: 4,
                                                       ),
                                                       decoration: BoxDecoration(
@@ -448,32 +425,26 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                               ],
                                                             ),
                                                           ),
-                                                          const SizedBox(
-                                                            width: 7,
-                                                          ),
-                                                          Expanded(
-                                                            child: Text(
-                                                              slice.label,
-                                                              maxLines: 1,
-                                                              softWrap: false,
-                                                              style: TextStyle(
-                                                                color: Colors
-                                                                    .white
-                                                                    .withValues(
-                                                                  alpha: 0.92,
-                                                                ),
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontFamily:
-                                                                    'PlusJakartaSans',
+                                                          const SizedBox(width: 5),
+                                                          Text(
+                                                            slice.label,
+                                                            maxLines: 1,
+                                                            softWrap: false,
+                                                            style: TextStyle(
+                                                              color: Colors
+                                                                  .white
+                                                                  .withValues(
+                                                                alpha: 0.92,
                                                               ),
+                                                              fontSize: 11.5,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              fontFamily:
+                                                                  'PlusJakartaSans',
                                                             ),
                                                           ),
-                                                          const SizedBox(
-                                                            width: 4,
-                                                          ),
+                                                          const Spacer(),
                                                           Text(
                                                             '$pct%',
                                                             style: TextStyle(
@@ -482,7 +453,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   .withValues(
                                                                 alpha: 0.55,
                                                               ),
-                                                              fontSize: 11,
+                                                              fontSize: 10.5,
                                                               fontWeight:
                                                                   FontWeight
                                                                       .w600,
@@ -490,9 +461,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   'PlusJakartaSans',
                                                             ),
                                                           ),
-                                                          const SizedBox(
-                                                            width: 6,
-                                                          ),
+                                                          const SizedBox(width: 4),
                                                           Text(
                                                             CurrencyFormatter
                                                                 .formatCents(
@@ -546,7 +515,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                     child: Container(
                                                       padding: const EdgeInsets
                                                           .symmetric(
-                                                        horizontal: 8,
+                                                        horizontal: 5,
                                                         vertical: 4,
                                                       ),
                                                       decoration: BoxDecoration(
@@ -590,16 +559,14 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   .circle,
                                                             ),
                                                           ),
-                                                          const SizedBox(
-                                                            width: 7,
-                                                          ),
+                                                          const SizedBox(width: 5),
                                                           const Expanded(
                                                             child: Text(
-                                                              'Owed',
+                                                              'Credit',
                                                               style: TextStyle(
                                                                 color: AppColors
                                                                     .coralText,
-                                                                fontSize: 12,
+                                                                fontSize: 11.5,
                                                                 fontWeight:
                                                                     FontWeight
                                                                         .w600,
@@ -848,24 +815,13 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                   scale: 1.0 + (0.02 * t),
                                                   child: Container(
                                                     decoration: BoxDecoration(
-                                                      color: const Color(
-                                                        0xE6151C28,
-                                                      ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        16,
-                                                      ),
+                                                      color: Colors.white.withValues(alpha: 0.06 * t),
+                                                      borderRadius: BorderRadius.circular(16),
                                                       boxShadow: [
                                                         BoxShadow(
-                                                          color: Colors.black
-                                                              .withValues(
-                                                            alpha: 0.45 * t,
-                                                          ),
-                                                          blurRadius: 18,
-                                                          offset: const Offset(
-                                                            0,
-                                                            6,
-                                                          ),
+                                                          color: Colors.black.withValues(alpha: 0.35 * t),
+                                                          blurRadius: 16,
+                                                          offset: const Offset(0, 6),
                                                         ),
                                                       ],
                                                     ),
@@ -893,10 +849,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                             );
                                             final balCents = widget.vaultState
                                                 .getAccountBalanceCents(acc.id);
-                                            final prefix =
-                                                acc.subtitle.isNotEmpty
-                                                    ? '$typeLabel  •  ${acc.subtitle}  •  '
-                                                    : '$typeLabel  •  ';
+                                            final prefix = '$typeLabel  •  ';
 
                                             final dragHandle = Padding(
                                               padding: const EdgeInsets.only(
@@ -1026,7 +979,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   const TextStyle(
                                                                 color: AppColors
                                                                     .textMuted,
-                                                                fontSize: 12,
+                                                                fontSize: 11.5,
                                                                 fontWeight:
                                                                     FontWeight
                                                                         .w400,
@@ -1185,7 +1138,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                       onAtLimitTap: _showLimitReachedMessage,
                       onFabTap: () => _openAccountForm(),
                       cardHeight:
-                          _morphMode == _AccountsMorphMode.delete ? 194.0 : 432.0,
+                          _morphMode == _AccountsMorphMode.delete ? 194.0 : 396.0,
                       cardBuilder: (close) {
                         if (_morphMode == _AccountsMorphMode.delete &&
                             _deletingAccount != null) {
@@ -1237,8 +1190,8 @@ class _ConcentricRingsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final count = slices.length.clamp(1, 5);
-    final strokeWidth = count <= 3 ? 7.5 : (count == 4 ? 6.2 : 5.2);
-    const ringGap = 3.2;
+    final strokeWidth = count <= 3 ? 6.5 : (count == 4 ? 5.0 : 4.2);
+    const ringGap = 2.6;
     final outerRadius = (size.width / 2) - strokeWidth / 2 - 2;
     final hasFilter = selectedTypes.isNotEmpty;
 

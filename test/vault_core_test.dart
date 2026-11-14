@@ -174,7 +174,6 @@ void main() {
         accountType: 'CASH',
         openingBalanceCents: 1000,
         currency: 'USD',
-        subtitle: 'Cash',
         colorValue: 0xFF00D2FF,
       );
       expect(ok, isTrue);
@@ -187,7 +186,6 @@ void main() {
       accountType: 'CASH',
       openingBalanceCents: 1000,
       currency: 'USD',
-      subtitle: 'Cash',
       colorValue: 0xFF00D2FF,
     );
     expect(rejected, isFalse);
@@ -200,7 +198,6 @@ void main() {
       accountType: 'CASH',
       openingBalanceCents: 1000,
       currency: 'USD',
-      subtitle: 'Cash',
       colorValue: 0xFF00D2FF,
     );
     expect(allowed, isTrue);

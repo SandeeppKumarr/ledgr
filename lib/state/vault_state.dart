@@ -233,7 +233,6 @@ class VaultState extends ChangeNotifier {
     required String accountType,
     required int openingBalanceCents,
     required String currency,
-    required String subtitle,
     required int colorValue,
   }) async {
     final success = await _repository.insertAccount(
@@ -241,7 +240,6 @@ class VaultState extends ChangeNotifier {
       accountType: accountType,
       openingBalanceCents: openingBalanceCents,
       currency: currency,
-      subtitle: subtitle,
       colorValue: colorValue,
     );
     if (success) await refresh();
@@ -254,7 +252,6 @@ class VaultState extends ChangeNotifier {
     required String accountType,
     required int openingBalanceCents,
     required int colorValue,
-    String? subtitle,
   }) async {
     final success = await _repository.updateAccount(
       id: id,
@@ -262,7 +259,6 @@ class VaultState extends ChangeNotifier {
       accountType: accountType,
       openingBalanceCents: openingBalanceCents,
       colorValue: colorValue,
-      subtitle: subtitle,
     );
     if (success) await refresh();
     return success;

@@ -117,7 +117,7 @@ class _MainShellState extends State<MainShell>
   Account? _editingAccount;
   Transaction? _editingTransaction;
   bool _isDragging = false;
-  double _dragHeight = math.min(432.0, MediaQuery.of(context).size.height - 72.0);
+  double _dragHeight = 396.0;
   double _dragTouchOffsetFromTop = 0.0;
 
   double get _currentCardTargetHeight {
@@ -127,14 +127,14 @@ class _MainShellState extends State<MainShell>
       case MorphCardMode.confirmDelete:
         return 194.0;
       case MorphCardMode.accountForm:
-        return math.min(432.0, maxAllowed);
+        return math.min(396.0, maxAllowed);
       case MorphCardMode.budgetForm:
-        return math.min(436.0, maxAllowed);
+        return math.min(346.0, maxAllowed);
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
         return math.min(512.0, maxAllowed);
       case MorphCardMode.logTransfer:
-        return math.min(496.0, maxAllowed);
+        return math.min(450.0, maxAllowed);
     }
   }
 
@@ -524,7 +524,7 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _morphCardMode = MorphCardMode.budgetForm;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(436.0, screenH - 72.0);
+    _dragHeight = math.min(346.0, screenH - 72.0);
     setState(() {
       _editingAccount = null;
       _editingTransaction = null;
@@ -606,7 +606,7 @@ class _MainShellState extends State<MainShell>
     _editingAccount = null;
     _deleteConfig = null;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(496.0, screenH - 72.0);
+    _dragHeight = math.min(450.0, screenH - 72.0);
     setState(() {
       _isNavbarMorphed = true;
     });

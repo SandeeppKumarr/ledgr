@@ -175,7 +175,6 @@ class VaultRepository {
         accountType: 'BANK',
         openingBalanceCents: 1800000,
         currency: 'USD',
-        subtitle: 'Primary checking',
         colorValue: 0xFF00F2FE,
         sortOrder: 0,
       ),
@@ -185,7 +184,6 @@ class VaultRepository {
         accountType: 'HIGH_YIELD',
         openingBalanceCents: 1500000,
         currency: 'USD',
-        subtitle: '4.60% APY',
         colorValue: 0xFF10B981,
         sortOrder: 1,
       ),
@@ -195,7 +193,6 @@ class VaultRepository {
         accountType: 'CREDIT',
         openingBalanceCents: -250000,
         currency: 'USD',
-        subtitle: 'Ending in 4821',
         colorValue: 0xFFA81D37,
         sortOrder: 2,
       ),
@@ -205,7 +202,6 @@ class VaultRepository {
         accountType: 'INVESTMENT',
         openingBalanceCents: 1200000,
         currency: 'USD',
-        subtitle: 'Index ETFs',
         colorValue: 0xFFA18CD1,
         sortOrder: 3,
       ),
@@ -215,7 +211,6 @@ class VaultRepository {
         accountType: 'CASH',
         openingBalanceCents: 200000,
         currency: 'USD',
-        subtitle: '',
         colorValue: 0xFFFFB800,
         sortOrder: 4,
       ),
@@ -225,7 +220,6 @@ class VaultRepository {
         accountType: 'BANK',
         openingBalanceCents: 50000,
         currency: 'USD',
-        subtitle: 'Closed 2026',
         colorValue: 0xFF38BDF8,
         sortOrder: 5,
         isArchived: true,
@@ -942,7 +936,6 @@ class VaultRepository {
     required String accountType,
     required int openingBalanceCents,
     required String currency,
-    required String subtitle,
     required int colorValue,
   }) async {
     final activeCount = _accounts.where((a) => !a.isArchived).length;
@@ -954,7 +947,6 @@ class VaultRepository {
       accountType: accountType,
       openingBalanceCents: openingBalanceCents,
       currency: currency,
-      subtitle: subtitle,
       colorValue: colorValue,
       sortOrder: maxOrder + 1,
     );
@@ -969,7 +961,6 @@ class VaultRepository {
     required String accountType,
     required int openingBalanceCents,
     required int colorValue,
-    String? subtitle,
   }) async {
     final idx = _accounts.indexWhere((a) => a.id == id);
     if (idx == -1) return false;
@@ -979,7 +970,6 @@ class VaultRepository {
       accountType: accountType,
       openingBalanceCents: openingBalanceCents,
       colorValue: colorValue,
-      subtitle: subtitle ?? existing.subtitle,
     );
     await _persist();
     return true;
