@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_gradients.dart';
 import '../../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../../widgets/floating_plus_morph.dart';
 import '../../widgets/glass_card.dart';
 import 'widgets/category_selector_bar.dart';
 
@@ -65,9 +65,11 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     ambientStrength: 0.2,
   );
 
+  final FloatingPlusMorphController _morphController =
+      FloatingPlusMorphController();
   final _emojiController = TextEditingController();
   final _nameController = TextEditingController();
-  int _selectedColorValue = _categoryColors.first.value;
+  int _selectedColorValue = _categoryColors.first.toARGB32();
   int? _editingIndex;
 
   @override
@@ -100,7 +102,47 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     return '$cleanEmoji $formattedName';
   }
 
-  Future<void> _saveCategory() async {
+  void _openAddCategoryForm() {
+    HapticFeedback.lightImpact();
+    _emojiController.clear();
+    _nameController.clear();
+    setState(() {
+      _editingIndex = null;
+      _selectedColorValue = _categoryColors.first.toARGB32();
+    });
+    _morphController.open();
+  }
+
+  void _startEdit(int index, String value) {
+    HapticFeedback.selectionClick();
+    final (emoji, name) = _splitEmojiAndName(value);
+    setState(() {
+      _editingIndex = index;
+      _emojiController.text = emoji;
+      _nameController.text = name;
+      _selectedColorValue = widget.vaultState.getCategoryColorValue(value);
+    });
+    _morphController.open();
+  }
+
+  void _showLimitReachedMessage() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Category limit reached (20 max)'),
+        backgroundColor: const Color(0xFF131A26),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _saveCategory(VoidCallback closeMorph) async {
     final combined = _combineEmojiAndName(
       _emojiController.text,
       _nameController.text,
@@ -142,38 +184,14 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
         _nameController.clear();
         setState(() {
           _editingIndex = null;
-          _selectedColorValue = _categoryColors.first.value;
+          _selectedColorValue = _categoryColors.first.toARGB32();
         });
+        closeMorph();
       } else {
         HapticFeedback.vibrate();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Category limit reached (20 max)'),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        _showLimitReachedMessage();
       }
     }
-  }
-
-  void _startEdit(int index, String value) {
-    HapticFeedback.selectionClick();
-    final (emoji, name) = _splitEmojiAndName(value);
-    setState(() {
-      _editingIndex = index;
-      _emojiController.text = emoji;
-      _nameController.text = name;
-      _selectedColorValue = widget.vaultState.getCategoryColorValue(value);
-    });
-  }
-
-  void _cancelEdit() {
-    _emojiController.clear();
-    _nameController.clear();
-    setState(() {
-      _editingIndex = null;
-      _selectedColorValue = _categoryColors.first.value;
-    });
   }
 
   Future<void> _deleteCategory(int index) async {
@@ -188,7 +206,9 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
       return;
     }
     HapticFeedback.mediumImpact();
-    if (_editingIndex == index) _cancelEdit();
+    if (_editingIndex == index) {
+      _editingIndex = null;
+    }
     if (widget.isIncome) {
       await widget.vaultState.deleteIncomeCategory(index);
     } else {
@@ -198,7 +218,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
   }
 
   void _onReorder(int oldIndex, int newIndex) {
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     if (widget.isIncome) {
       widget.vaultState.reorderIncomeCategories(oldIndex, newIndex);
     } else {
@@ -214,400 +234,206 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
         children: [
           const AmbientGlowOrbs(),
           SafeArea(
+            bottom: false,
             child: ListenableBuilder(
               listenable: widget.vaultState,
               builder: (context, _) {
                 final categories = _categories;
-                final isEditing = _editingIndex != null;
-                final canAddMore = categories.length < 20;
+                final isAtLimit = categories.length >= 20;
 
                 return Stack(
                   children: [
-                    // Main Content below Top App Bar
-                    Padding(
-                      padding: const EdgeInsets.only(top: 64),
+                    // Whole-page scrollable category list
+                    SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(0, 64, 0, 108),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Add / Edit Category Card
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: GlassCard(
-                              padding: const EdgeInsets.all(14),
-                              borderRadius: 20,
-                              backgroundColor: AppColors.glassCard,
-                              borderGradient: AppGradients.specularBorder,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        isEditing
-                                            ? 'EDIT CATEGORY'
-                                            : 'ADD CATEGORY',
-                                        style: TextStyle(
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.8,
-                                          color: Colors.white.withOpacity(0.90),
-                                        ),
-                                      ),
-                                      if (isEditing)
-                                        GestureDetector(
-                                          onTap: _cancelEdit,
-                                          child: Text(
-                                            'Cancel',
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.white
-                                                  .withOpacity(0.65),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-
-                                  // Liquid Glass Emoji Droplet + Stadium Name Pill + Jelly '+' GlassButton
-                                  SizedBox(
-                                    height: 48,
-                                    child: AdaptiveLiquidGlassLayer(
-                                      settings: _glassSettings,
-                                      quality: GlassQuality.premium,
-                                      blendAmount: 16.0,
-                                      clipExpansion: const EdgeInsets.symmetric(
-                                        horizontal: 16.0,
-                                        vertical: 12.0,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          SizedBox(
-                                            width: 48,
-                                            height: 48,
-                                            child: AdaptiveGlass.grouped(
-                                              shape: const LiquidOval(),
-                                              quality: GlassQuality.premium,
-                                              child: Center(
-                                                child: TextField(
-                                                  controller: _emojiController,
-                                                  inputFormatters: [
-                                                    _SingleEmojiFormatter(),
-                                                  ],
-                                                  textAlign: TextAlign.center,
-                                                  style: const TextStyle(
-                                                    fontSize: 20,
-                                                  ),
-                                                  decoration: InputDecoration(
-                                                    hintText: '🏷️',
-                                                    hintStyle: TextStyle(
-                                                      color: Colors.white
-                                                          .withOpacity(0.35),
-                                                      fontSize: 18,
-                                                    ),
-                                                    border: InputBorder.none,
-                                                    isDense: true,
-                                                    contentPadding:
-                                                        EdgeInsets.zero,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 14),
-
-                                          Expanded(
-                                            child: SizedBox(
-                                              height: 48,
-                                              child: AdaptiveGlass.grouped(
-                                                shape:
-                                                    const LiquidRoundedRectangle(
-                                                  borderRadius: 24,
-                                                ),
-                                                quality: GlassQuality.premium,
-                                                child: Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 16,
-                                                  ),
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: TextField(
-                                                    controller: _nameController,
-                                                    enabled:
-                                                        isEditing || canAddMore,
-                                                    textCapitalization:
-                                                        TextCapitalization
-                                                            .words,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 13.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontFamily:
-                                                          'PlusJakartaSans',
-                                                    ),
-                                                    cursorColor: Colors.white,
-                                                    decoration: InputDecoration(
-                                                      hintText: 'Name',
-                                                      hintStyle: TextStyle(
-                                                        color: Colors.white
-                                                            .withOpacity(0.50),
-                                                        fontSize: 13.0,
-                                                      ),
-                                                      border: InputBorder.none,
-                                                      isDense: true,
-                                                      contentPadding:
-                                                          EdgeInsets.zero,
-                                                    ),
-                                                    onSubmitted: (_) =>
-                                                        _saveCategory(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 14),
-
-                                          GlassButton.custom(
-                                            onTap: () {
-                                              if (isEditing || canAddMore) {
-                                                _saveCategory();
-                                              }
-                                            },
-                                            width: 48,
-                                            height: 48,
-                                            shape: const LiquidOval(),
-                                            settings: _glassSettings,
-                                            quality: GlassQuality.premium,
-                                            ambientBaseLight: 0.0,
-                                            glowRadius: 0.0,
-                                            glowOpacity: 0.0,
-                                            child: Center(
-                                              child: Icon(
-                                                isEditing
-                                                    ? Icons.check_rounded
-                                                    : Icons.add_rounded,
-                                                color: Colors.white,
-                                                size: 22,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-
-                                  // 10-Color Swatch Grid (2 rows x 5 columns)
-                                  Text(
-                                    'CATEGORY COLOR',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8,
-                                      color: Colors.white.withOpacity(0.85),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Column(
-                                    children: [
-                                      _buildColorRow(
-                                        _categoryColors.sublist(0, 5),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      _buildColorRow(
-                                        _categoryColors.sublist(5, 10),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'DRAG TO REORDER',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.9,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 14),
-
-                          // Section Header
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              children: [
-                                Text(
-                                  'DRAG TO REORDER',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.9,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                           const SizedBox(height: 10),
-
-                          // Connected GlassCard List
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                              child: GlassCard(
-                                borderRadius: 24,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 4,
-                                ),
-                                child: ReorderableListView.builder(
-                                  physics: const BouncingScrollPhysics(),
-                                  itemCount: categories.length,
-                                  onReorder: _onReorder,
-                                  proxyDecorator: (child, index, animation) {
-                                    return Material(
-                                      color: Colors.transparent,
-                                      elevation: 0,
-                                      child: child,
-                                    );
-                                  },
-                                  itemBuilder: (context, index) {
-                                    final cat = categories[index];
-                                    final hasEmoji =
-                                        CategorySelectorBar.startsWithEmoji(
-                                      cat,
-                                    );
-                                    final isCurrentlyEditing =
-                                        _editingIndex == index;
-                                    final catColor = widget.vaultState
-                                        .getCategoryColor(cat);
-                                    final (emoji, label) =
-                                        _splitEmojiAndName(cat);
-
-                                    return Column(
-                                      key: ValueKey(cat),
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 10,
-                                          ),
-                                          decoration: isCurrentlyEditing
-                                              ? BoxDecoration(
-                                                  color: Colors.white
-                                                      .withOpacity(0.06),
-                                                  borderRadius:
-                                                      BorderRadius.circular(14),
-                                                )
-                                              : null,
-                                          child: Row(
-                                            children: [
-                                              ReorderableDragStartListener(
-                                                index: index,
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                    right: 10,
-                                                  ),
-                                                  child: Icon(
-                                                    Icons
-                                                        .drag_indicator_rounded,
-                                                    color: Colors.white
-                                                        .withOpacity(0.40),
-                                                    size: 20,
-                                                  ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: GlassCard(
+                              borderRadius: 24,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 4,
+                              ),
+                              child: ReorderableListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                buildDefaultDragHandles: false,
+                                itemCount: categories.length,
+                                onReorder: _onReorder,
+                                onReorderStart: (_) =>
+                                    HapticFeedback.mediumImpact(),
+                                onReorderEnd: (_) =>
+                                    HapticFeedback.lightImpact(),
+                                proxyDecorator: (child, index, animation) {
+                                  return AnimatedBuilder(
+                                    animation: animation,
+                                    builder: (context, _) {
+                                      final t = animation.value;
+                                      return Transform.scale(
+                                        scale: 1.0 + (0.02 * t),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xE6151C28),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.45 * t,
                                                 ),
-                                              ),
-                                              Container(
-                                                width: 40,
-                                                height: 40,
-                                                decoration: BoxDecoration(
-                                                  color: catColor
-                                                      .withOpacity(0.16),
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: catColor
-                                                        .withOpacity(0.28),
-                                                    width: 0.8,
-                                                  ),
-                                                ),
-                                                alignment: Alignment.center,
-                                                child: hasEmoji
-                                                    ? Text(
-                                                        emoji,
-                                                        style: const TextStyle(
-                                                          fontSize: 19,
-                                                        ),
-                                                      )
-                                                    : Icon(
-                                                        CategorySelectorBar
-                                                            .getCategoryIcon(
-                                                          cat,
-                                                        ),
-                                                        color: catColor,
-                                                        size: 19,
-                                                      ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Text(
-                                                  label,
-                                                  style: const TextStyle(
-                                                    color:
-                                                        AppColors.textPrimary,
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w600,
-                                                    letterSpacing: -0.3,
-                                                    fontFamily:
-                                                        'PlusJakartaSans',
-                                                  ),
-                                                ),
-                                              ),
-                                              GestureDetector(
-                                                onTap: () =>
-                                                    _startEdit(index, cat),
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.all(6),
-                                                  child: Icon(
-                                                    Icons.edit_rounded,
-                                                    color: Colors.white
-                                                        .withOpacity(0.75),
-                                                    size: 17,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 4),
-                                              GestureDetector(
-                                                onTap: () =>
-                                                    _deleteCategory(index),
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                child: const Padding(
-                                                  padding: EdgeInsets.all(6),
-                                                  child: Icon(
-                                                    Icons
-                                                        .delete_outline_rounded,
-                                                    color: AppColors.coralText,
-                                                    size: 18,
-                                                  ),
-                                                ),
+                                                blurRadius: 18,
+                                                offset: const Offset(0, 6),
                                               ),
                                             ],
                                           ),
-                                        ),
-                                        if (index < categories.length - 1)
-                                          Divider(
-                                            height: 1,
-                                            thickness: 0.6,
-                                            color:
-                                                Colors.white.withOpacity(0.06),
-                                            indent: 58,
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            elevation: 0,
+                                            child: child,
                                           ),
-                                      ],
-                                    );
-                                  },
-                                ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                itemBuilder: (context, index) {
+                                  final cat = categories[index];
+                                  final hasEmoji =
+                                      CategorySelectorBar.startsWithEmoji(cat);
+                                  final catColor =
+                                      widget.vaultState.getCategoryColor(cat);
+                                  final (emoji, label) =
+                                      _splitEmojiAndName(cat);
+
+                                  return Column(
+                                    key: ValueKey(cat),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            ReorderableDragStartListener(
+                                              index: index,
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 10,
+                                                ),
+                                                child: Icon(
+                                                  Icons.drag_indicator_rounded,
+                                                  color: Colors.white.withValues(
+                                                    alpha: 0.40,
+                                                  ),
+                                                  size: 20,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              width: 40,
+                                              height: 40,
+                                              decoration: BoxDecoration(
+                                                color: catColor.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: catColor.withValues(
+                                                    alpha: 0.28,
+                                                  ),
+                                                  width: 0.8,
+                                                ),
+                                              ),
+                                              alignment: Alignment.center,
+                                              child: hasEmoji
+                                                  ? Text(
+                                                      emoji,
+                                                      style: const TextStyle(
+                                                        fontSize: 19,
+                                                      ),
+                                                    )
+                                                  : Icon(
+                                                      CategorySelectorBar
+                                                          .getCategoryIcon(cat),
+                                                      color: catColor,
+                                                      size: 19,
+                                                    ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                label,
+                                                style: const TextStyle(
+                                                  color: AppColors.textPrimary,
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                  letterSpacing: -0.3,
+                                                  fontFamily: 'PlusJakartaSans',
+                                                ),
+                                              ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  _startEdit(index, cat),
+                                              behavior: HitTestBehavior.opaque,
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(6),
+                                                child: Icon(
+                                                  Icons.edit_rounded,
+                                                  color: Colors.white.withValues(
+                                                    alpha: 0.75,
+                                                  ),
+                                                  size: 17,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  _deleteCategory(index),
+                                              behavior: HitTestBehavior.opaque,
+                                              child: const Padding(
+                                                padding: EdgeInsets.all(6),
+                                                child: Icon(
+                                                  Icons.delete_outline_rounded,
+                                                  color: AppColors.coralText,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (index < categories.length - 1)
+                                        Divider(
+                                          height: 1,
+                                          thickness: 0.6,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.06),
+                                          indent: 58,
+                                        ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ),
@@ -615,7 +441,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                       ),
                     ),
 
-                    // Top App Bar placed last in Stack so Back GlassButton floats ABOVE Add Category card
+                    // Top App Bar
                     Positioned(
                       top: 0,
                       left: 0,
@@ -670,15 +496,15 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.10),
+                                color: Colors.white.withValues(alpha: 0.10),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.white.withOpacity(0.22),
+                                  color: Colors.white.withValues(alpha: 0.22),
                                   width: 0.9,
                                 ),
                               ),
                               child: Text(
-                                '${categories.length}/20',
+                                '${categories.length} of 20',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 11.5,
@@ -691,9 +517,191 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                         ),
                       ),
                     ),
+
+                    // Floating Bottom-Right '+' Droplet + Add/Edit Category Morph Card
+                    FloatingPlusMorph(
+                      controller: _morphController,
+                      isAtLimit: isAtLimit,
+                      limitBadgeText: '20/20',
+                      onAtLimitTap: _showLimitReachedMessage,
+                      onFabTap: _openAddCategoryForm,
+                      cardHeight: 332.0,
+                      cardBuilder: (close) => _buildCategoryMorphForm(close),
+                    ),
                   ],
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryMorphForm(VoidCallback close) {
+    final isEditing = _editingIndex != null;
+    final accentColor = Color(_selectedColorValue);
+
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Drag Indicator
+          Center(
+            child: Container(
+              width: 40,
+              height: 4.5,
+              margin: const EdgeInsets.only(top: 6, bottom: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.60),
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+          Text(
+            isEditing ? 'Edit Category' : 'Add Category',
+            style: const TextStyle(
+              fontSize: 18.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: Colors.white,
+              fontFamily: 'PlusJakartaSans',
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Emoji + Name Row
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.22),
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: TextField(
+                  controller: _emojiController,
+                  inputFormatters: [_SingleEmojiFormatter()],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 20),
+                  decoration: InputDecoration(
+                    hintText: '🏷️',
+                    hintStyle: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.40),
+                      fontSize: 18,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.22),
+                    ),
+                  ),
+                  alignment: Alignment.centerLeft,
+                  child: TextField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'PlusJakartaSans',
+                    ),
+                    cursorColor: accentColor,
+                    decoration: InputDecoration(
+                      hintText: 'Category name',
+                      hintStyle: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.50),
+                        fontSize: 13,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    onSubmitted: (_) => _saveCategory(close),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          Text(
+            'CATEGORY COLOR',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _buildColorRow(_categoryColors.sublist(0, 5)),
+          const SizedBox(height: 8),
+          _buildColorRow(_categoryColors.sublist(5, 10)),
+          const SizedBox(height: 16),
+
+          GestureDetector(
+            onTap: () => _saveCategory(close),
+            child: Container(
+              height: 44,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.85),
+                  width: 1.4,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withValues(alpha: 0.30),
+                    blurRadius: 12,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      isEditing ? Icons.check_rounded : Icons.add_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isEditing ? 'Save Changes' : 'Add Category',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -705,11 +713,11 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: colors.map((color) {
-        final isSelected = color.value == _selectedColorValue;
+        final isSelected = color.toARGB32() == _selectedColorValue;
         return GestureDetector(
           onTap: () {
             HapticFeedback.selectionClick();
-            setState(() => _selectedColorValue = color.value);
+            setState(() => _selectedColorValue = color.toARGB32());
           },
           behavior: HitTestBehavior.opaque,
           child: AnimatedContainer(
@@ -718,17 +726,17 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
             height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: color.withOpacity(isSelected ? 0.34 : 0.18),
+              color: color.withValues(alpha: isSelected ? 0.34 : 0.18),
               border: Border.all(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.92)
-                    : color.withOpacity(0.65),
+                    ? Colors.white.withValues(alpha: 0.92)
+                    : color.withValues(alpha: 0.65),
                 width: isSelected ? 2.0 : 1.2,
               ),
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: color.withOpacity(0.45),
+                        color: color.withValues(alpha: 0.45),
                         blurRadius: 10,
                         spreadRadius: 1,
                       ),

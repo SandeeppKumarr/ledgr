@@ -51,7 +51,7 @@ class MorphingPrivacyAmount extends StatelessWidget {
       } else if (showSign) {
         text = cents > 0 ? '+\$$numStr' : (cents < 0 ? '-\$$numStr' : '\$$numStr');
       } else {
-        text = '\$$numStr';
+        text = cents < 0 ? '-\$$numStr' : '\$$numStr';
       }
       return Text(text, style: style);
     }
@@ -67,6 +67,8 @@ class MorphingPrivacyAmount extends StatelessWidget {
       leadingSymbol = prefix!;
     } else if (showSign) {
       leadingSymbol = cents > 0 ? '+\$' : (cents < 0 ? '-\$' : '\$');
+    } else if (cents < 0) {
+      leadingSymbol = '-\$';
     }
 
     return Row(

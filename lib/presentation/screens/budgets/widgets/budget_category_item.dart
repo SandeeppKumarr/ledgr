@@ -46,7 +46,9 @@ class BudgetCategoryItem extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    budget.category,
+                    budget.name.isNotEmpty
+                        ? '${budget.name} (${budget.category})'
+                        : budget.category,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,

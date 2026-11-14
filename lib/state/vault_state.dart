@@ -311,11 +311,13 @@ class VaultState extends ChangeNotifier {
   }
 
   Future<bool> updateBudget({
+    String name = '',
     required String category,
     required int limitCents,
     String period = 'MONTHLY',
   }) async {
     final success = await _repository.saveBudget(
+      name: name,
       category: category,
       limitCents: limitCents,
       period: period,

@@ -208,6 +208,7 @@ class Transaction {
 
 class Budget {
   final String id;
+  final String name;
   final String category;
   final int limitCents;
   final int spentCents;
@@ -215,6 +216,7 @@ class Budget {
 
   const Budget({
     required this.id,
+    this.name = '',
     required this.category,
     required this.limitCents,
     required this.spentCents,
@@ -223,6 +225,7 @@ class Budget {
 
   Budget copyWith({
     String? id,
+    String? name,
     String? category,
     int? limitCents,
     int? spentCents,
@@ -230,6 +233,7 @@ class Budget {
   }) {
     return Budget(
       id: id ?? this.id,
+      name: name ?? this.name,
       category: category ?? this.category,
       limitCents: limitCents ?? this.limitCents,
       spentCents: spentCents ?? this.spentCents,
@@ -239,6 +243,7 @@ class Budget {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'name': name,
         'category': category,
         'limitCents': limitCents,
         'spentCents': spentCents,
@@ -247,6 +252,7 @@ class Budget {
 
   factory Budget.fromJson(Map<String, dynamic> json) => Budget(
         id: json['id'] as String,
+        name: json['name'] as String? ?? '',
         category: json['category'] as String,
         limitCents: json['limitCents'] as int,
         spentCents: json['spentCents'] as int? ?? 0,
@@ -259,13 +265,15 @@ class Budget {
       other is Budget &&
           runtimeType == other.runtimeType &&
           id == other.id &&
+          name == other.name &&
           category == other.category &&
           limitCents == other.limitCents &&
           spentCents == other.spentCents &&
           period == other.period;
 
   @override
-  int get hashCode => Object.hash(id, category, limitCents, spentCents, period);
+  int get hashCode =>
+      Object.hash(id, name, category, limitCents, spentCents, period);
 }
 
 class CategoryBreakdown {

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_gradients.dart';
 import '../../../../state/vault_state.dart';
 
 class AddAccountSheet extends StatefulWidget {
@@ -28,6 +27,7 @@ class AddAccountSheet extends StatefulWidget {
 class _AddAccountSheetState extends State<AddAccountSheet> {
   final _nameController = TextEditingController();
   final _balanceController = TextEditingController();
+  final _subtitleController = TextEditingController();
 
   static const List<Color> _accountColors = [
     AppColors.cyan,
@@ -60,11 +60,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       _nameController.text = acc.name;
       final dollars = acc.openingBalanceCents / 100.0;
       _balanceController.text = dollars.toStringAsFixed(2);
+      _subtitleController.text = acc.subtitle;
       _selectedType = acc.accountType;
       _selectedColorValue = acc.colorValue;
     } else {
       _nameController.clear();
       _balanceController.clear();
+      _subtitleController.clear();
       _selectedType = 'BANK';
       _selectedColorValue = _accountColors.first.value;
     }
@@ -112,6 +114,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   void dispose() {
     _nameController.dispose();
     _balanceController.dispose();
+    _subtitleController.dispose();
     super.dispose();
   }
 
@@ -129,6 +132,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     setState(() => _isSubmitting = true);
     HapticFeedback.heavyImpact();
 
+    final subtitleText = _subtitleController.text.trim();
     final bool isEditing = widget.initialAccount != null;
     final success = isEditing
         ? await widget.vaultState.updateAccount(
@@ -137,13 +141,14 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             accountType: _selectedType,
             openingBalanceCents: balanceCents,
             colorValue: _selectedColorValue,
+            subtitle: subtitleText,
           )
         : await widget.vaultState.createAccount(
             name: name,
             accountType: _selectedType,
             openingBalanceCents: balanceCents,
             currency: 'USD',
-            subtitle: '',
+            subtitle: subtitleText,
             colorValue: _selectedColorValue,
           );
 
@@ -390,6 +395,52 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 3b. Optional Note / Last 4 (Glass Input Well)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.tag_rounded,
+                  color: accentColor,
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _subtitleController,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    cursorColor: accentColor,
+                    decoration: InputDecoration(
+                      hintText: 'Note / Last 4 (optional, e.g. •••• 4821)',
+                      hintStyle: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.55),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 9),
                     ),
                   ),
                 ),

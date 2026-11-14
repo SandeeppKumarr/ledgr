@@ -291,17 +291,20 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     final isArchived = (account?.isArchived ?? false) || (isTransfer && (toAccount?.isArchived ?? false));
 
     final String titleText;
-    final String subtitleText;
+    final String primarySub;
+    final String? secondarySub;
     if (isTransfer) {
       final fromName = account?.name ?? 'Account';
       final toName = toAccount?.name ?? 'Account';
       titleText = '$fromName → $toName';
-      subtitleText = tx.notes.isNotEmpty ? 'Transfer  •  ${tx.notes}' : 'Transfer';
+      primarySub = 'Transfer';
+      secondarySub = tx.notes.isNotEmpty ? tx.notes : null;
     } else {
       titleText = tx.payee;
-      final accountName = account?.name ?? 'Account';
-      final categoryDisplay = tx.category.isNotEmpty ? CategorySelectorBar.stripLeadingEmoji(tx.category) : 'General';
-      subtitleText = '$accountName  •  $categoryDisplay';
+      primarySub = account?.name ?? 'Account';
+      secondarySub = tx.category.isNotEmpty
+          ? CategorySelectorBar.stripLeadingEmoji(tx.category)
+          : 'General';
     }
 
     final amountColor = isTransfer
@@ -329,7 +332,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                     color: AppColors.textPrimary,
                     letterSpacing: -0.3,
                   ),
-                  maxLines: 1,
+                  maxLines: isTransfer ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
@@ -337,7 +340,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                   children: [
                     Flexible(
                       child: Text(
-                        subtitleText,
+                        primarySub,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
@@ -349,27 +352,39 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                       ),
                     ),
                     if (isArchived) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 5),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(6),
+                          color: Colors.white.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(5),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.14),
+                            color: Colors.white.withValues(alpha: 0.14),
                             width: 0.6,
                           ),
                         ),
                         child: const Text(
                           'Archived',
                           style: TextStyle(
-                            fontSize: 9.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textMuted,
                           ),
                         ),
                       ),
                     ],
+                    if (secondarySub != null)
+                      Text(
+                        '  •  $secondarySub',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textMuted,
+                          letterSpacing: -0.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ],

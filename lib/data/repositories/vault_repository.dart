@@ -1023,6 +1023,7 @@ class VaultRepository {
   }
 
   Future<bool> saveBudget({
+    String name = '',
     required String category,
     required int limitCents,
     String period = 'MONTHLY',
@@ -1031,10 +1032,14 @@ class VaultRepository {
       (b) => b.category.toLowerCase() == category.toLowerCase() && b.period == period,
     );
     if (idx != -1) {
-      _budgets[idx] = _budgets[idx].copyWith(limitCents: limitCents);
+      _budgets[idx] = _budgets[idx].copyWith(
+        name: name.isNotEmpty ? name : _budgets[idx].name,
+        limitCents: limitCents,
+      );
     } else {
       _budgets.add(Budget(
         id: 'b_${DateTime.now().microsecondsSinceEpoch}',
+        name: name,
         category: category,
         limitCents: limitCents,
         spentCents: 0,

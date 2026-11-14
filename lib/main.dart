@@ -117,7 +117,7 @@ class _MainShellState extends State<MainShell>
   Account? _editingAccount;
   Transaction? _editingTransaction;
   bool _isDragging = false;
-  double _dragHeight = 384.0;
+  double _dragHeight = math.min(432.0, MediaQuery.of(context).size.height - 72.0);
   double _dragTouchOffsetFromTop = 0.0;
 
   double get _currentCardTargetHeight {
@@ -127,9 +127,9 @@ class _MainShellState extends State<MainShell>
       case MorphCardMode.confirmDelete:
         return 194.0;
       case MorphCardMode.accountForm:
-        return 384.0;
+        return math.min(432.0, maxAllowed);
       case MorphCardMode.budgetForm:
-        return math.min(340.0, maxAllowed);
+        return math.min(436.0, maxAllowed);
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
         return math.min(512.0, maxAllowed);
@@ -210,7 +210,7 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.accountForm;
-    _dragHeight = 384.0;
+    _dragHeight = math.min(432.0, MediaQuery.of(context).size.height - 72.0);
     setState(() {
       _editingAccount = account;
       _deleteConfig = null;
@@ -524,7 +524,7 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _morphCardMode = MorphCardMode.budgetForm;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(340.0, screenH - 72.0);
+    _dragHeight = math.min(436.0, screenH - 72.0);
     setState(() {
       _editingAccount = null;
       _editingTransaction = null;
@@ -1117,9 +1117,14 @@ class _MainShellState extends State<MainShell>
       case MorphCardMode.budgetForm:
         return AddBudgetSheet(
           key: const ValueKey('add_budget'),
+          vaultState: widget.vaultState,
           isEmbedded: true,
           onClose: _closeNavbarMorph,
-          onSave: (cat, limit) => widget.vaultState.updateBudget(category: cat, limitCents: limit),
+          onSave: (name, cat, limit) => widget.vaultState.updateBudget(
+            name: name,
+            category: cat,
+            limitCents: limit,
+          ),
         );
     }
   }
