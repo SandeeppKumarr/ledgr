@@ -105,6 +105,7 @@ class VaultRepository {
         balanceCents: 2415000,
         currency: 'USD',
         subtitle: '',
+        colorValue: 0xFF00F2FE,
       ),
       const Account(
         id: 'acc_2',
@@ -113,6 +114,7 @@ class VaultRepository {
         balanceCents: 342050,
         currency: 'USD',
         subtitle: '',
+        colorValue: 0xFFA81D37,
       ),
       const Account(
         id: 'acc_3',
@@ -121,6 +123,7 @@ class VaultRepository {
         balanceCents: 1872000,
         currency: 'USD',
         subtitle: '',
+        colorValue: 0xFF10B981,
       ),
       const Account(
         id: 'acc_4',
@@ -129,6 +132,7 @@ class VaultRepository {
         balanceCents: 200000,
         currency: 'USD',
         subtitle: '',
+        colorValue: 0xFFFFB800,
       ),
     ]);
 
@@ -382,6 +386,7 @@ class VaultRepository {
         balanceCents: newBalance,
         currency: acc.currency,
         subtitle: acc.subtitle,
+        colorValue: acc.colorValue,
       );
     }
 
@@ -422,6 +427,7 @@ class VaultRepository {
         balanceCents: acc.balanceCents - amountCents,
         currency: acc.currency,
         subtitle: acc.subtitle,
+        colorValue: acc.colorValue,
       );
     }
 
@@ -436,6 +442,7 @@ class VaultRepository {
         balanceCents: acc.balanceCents + amountCents,
         currency: acc.currency,
         subtitle: acc.subtitle,
+        colorValue: acc.colorValue,
       );
     }
 
@@ -470,6 +477,7 @@ class VaultRepository {
           balanceCents: revertedBalance,
           currency: acc.currency,
           subtitle: acc.subtitle,
+          colorValue: acc.colorValue,
         );
       }
 
@@ -487,6 +495,7 @@ class VaultRepository {
           balanceCents: newBalance,
           currency: acc.currency,
           subtitle: acc.subtitle,
+          colorValue: acc.colorValue,
         );
       }
 
@@ -526,6 +535,7 @@ class VaultRepository {
           balanceCents: newBalance,
           currency: acc.currency,
           subtitle: acc.subtitle,
+          colorValue: acc.colorValue,
         );
       }
       await _persist();
@@ -540,6 +550,7 @@ class VaultRepository {
     required int balanceCents,
     required String currency,
     required String subtitle,
+    required int colorValue,
   }) async {
     if (_accounts.length >= 20) return false; // Capped at 20 accounts!
     final newAcc = Account(
@@ -549,6 +560,7 @@ class VaultRepository {
       balanceCents: balanceCents,
       currency: currency,
       subtitle: subtitle,
+      colorValue: colorValue,
     );
     _accounts.add(newAcc);
     await _persist();
@@ -560,6 +572,7 @@ class VaultRepository {
     required String name,
     required String accountType,
     required int balanceCents,
+    required int colorValue,
   }) async {
     final idx = _accounts.indexWhere((a) => a.id == id);
     if (idx != -1) {
@@ -571,6 +584,7 @@ class VaultRepository {
         balanceCents: balanceCents,
         currency: existing.currency,
         subtitle: existing.subtitle,
+        colorValue: colorValue,
       );
       await _persist();
       return true;

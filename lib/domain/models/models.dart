@@ -5,6 +5,7 @@ class Account {
   final int balanceCents;
   final String currency;
   final String subtitle;
+  final int colorValue;
 
   const Account({
     required this.id,
@@ -13,6 +14,7 @@ class Account {
     required this.balanceCents,
     required this.currency,
     required this.subtitle,
+    required this.colorValue,
   });
 
   Map<String, dynamic> toJson() => {
@@ -22,6 +24,7 @@ class Account {
         'balanceCents': balanceCents,
         'currency': currency,
         'subtitle': subtitle,
+        'colorValue': colorValue,
       };
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
@@ -31,6 +34,7 @@ class Account {
         balanceCents: json['balanceCents'] as int,
         currency: json['currency'] as String? ?? 'USD',
         subtitle: json['subtitle'] as String? ?? '',
+        colorValue: json['colorValue'] as int,
       );
 }
 

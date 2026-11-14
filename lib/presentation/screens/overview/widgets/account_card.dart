@@ -81,7 +81,7 @@ class AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = getColorForType(account.accountType);
+    final color = Color(account.colorValue);
     final icon = getIconForType(account.accountType);
     final label = formatTypeLabel(account.accountType);
 

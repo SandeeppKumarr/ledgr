@@ -29,7 +29,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   final _nameController = TextEditingController();
   final _balanceController = TextEditingController();
 
+  static const List<Color> _accountColors = [
+    AppColors.cyan,
+    AppColors.emerald,
+    AppColors.coral,
+    AppColors.amber,
+    AppColors.purple,
+  ];
+
   String _selectedType = 'BANK';
+  int _selectedColorValue = 0xFF00F2FE;
   bool _isSubmitting = false;
 
   @override
@@ -52,10 +61,12 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       final dollars = acc.balanceCents / 100.0;
       _balanceController.text = dollars.toStringAsFixed(2);
       _selectedType = acc.accountType;
+      _selectedColorValue = acc.colorValue;
     } else {
       _nameController.clear();
       _balanceController.clear();
       _selectedType = 'BANK';
+      _selectedColorValue = _accountColors.first.value;
     }
   }
 
@@ -125,6 +136,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             name: name,
             accountType: _selectedType,
             balanceCents: balanceCents,
+            colorValue: _selectedColorValue,
           )
         : await widget.vaultState.createAccount(
             name: name,
@@ -132,6 +144,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             balanceCents: balanceCents,
             currency: 'USD',
             subtitle: '',
+            colorValue: _selectedColorValue,
           );
 
     if (mounted) {
@@ -152,7 +165,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       (t) => t['type'] == _selectedType,
       orElse: () => _accountTypes.first,
     );
-    final accentColor = selectedInfo['color'] as Color;
+    final accentColor = Color(_selectedColorValue);
 
     final content = SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
@@ -383,9 +396,76 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+
+          // 4. Account Color (Curated Obsidian Liquid Glass Palette)
+          Text(
+            'ACCOUNT COLOR',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: Colors.white.withOpacity(0.90),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: _accountColors.map((color) {
+              final isSelected = color.value == _selectedColorValue;
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedColorValue = color.value);
+                },
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withOpacity(isSelected ? 0.34 : 0.18),
+                    border: Border.all(
+                      color: isSelected
+                          ? Colors.white.withOpacity(0.92)
+                          : color.withOpacity(0.65),
+                      width: isSelected ? 2.0 : 1.2,
+                    ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: color.withOpacity(0.45),
+                              blurRadius: 10,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: color,
+                      ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
           const SizedBox(height: 12),
 
-          // 4. Action Button: Translucent Glass Button with Accent Border & Glow
+          // 5. Action Button: Translucent Glass Button with Accent Border & Glow
           GestureDetector(
             onTap: _isSubmitting ? () {} : _submit,
             child: Container(
