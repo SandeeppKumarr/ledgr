@@ -19,13 +19,10 @@ class DeleteConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // Top Drag Indicator (Exact match to AddAccountSheet)
           Container(
             width: double.infinity,
@@ -71,7 +68,7 @@ class DeleteConfirmSheet extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 16),
+          const Spacer(),
 
           // Two Action Buttons (Side by Side)
           Row(
@@ -145,7 +142,6 @@ class DeleteConfirmSheet extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
+    );
   }
 }

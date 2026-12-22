@@ -228,6 +228,12 @@ class VaultState extends ChangeNotifier {
     return success;
   }
 
+  Future<int> deleteTransactions(List<String> ids) async {
+    final removed = await _repository.removeTransactions(ids);
+    if (removed > 0) await refresh();
+    return removed;
+  }
+
   Future<bool> createAccount({
     required String name,
     required String accountType,

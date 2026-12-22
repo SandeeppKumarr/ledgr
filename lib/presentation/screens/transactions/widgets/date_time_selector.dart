@@ -21,11 +21,13 @@ class DateTimeSelectorBar extends StatelessWidget {
 
   Future<void> _pickCustomDate(BuildContext context) async {
     HapticFeedback.selectionClick();
+    final now = DateTime.now();
+    final safeInitial = selectedDateTime.isAfter(now) ? now : selectedDateTime;
     final pickedDate = await showDatePicker(
       context: context,
-      initialDate: selectedDateTime,
+      initialDate: safeInitial,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
+      lastDate: now,
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
@@ -50,7 +52,8 @@ class DateTimeSelectorBar extends StatelessWidget {
         selectedDateTime.hour,
         selectedDateTime.minute,
       );
-      onDateTimeChanged(combined);
+      final now2 = DateTime.now();
+      onDateTimeChanged(combined.isAfter(now2) ? now2 : combined);
     }
   }
 
@@ -83,7 +86,8 @@ class DateTimeSelectorBar extends StatelessWidget {
         pickedTime.hour,
         pickedTime.minute,
       );
-      onDateTimeChanged(combined);
+      final now2 = DateTime.now();
+      onDateTimeChanged(combined.isAfter(now2) ? now2 : combined);
     }
   }
 

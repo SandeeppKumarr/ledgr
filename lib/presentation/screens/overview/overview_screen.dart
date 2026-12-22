@@ -17,6 +17,7 @@ class OverviewScreen extends StatefulWidget {
   final VoidCallback onAddAccountPressed;
   final Function(Account)? onEditAccountPressed;
   final Function(Account)? onDeleteAccountPressed;
+  final Function(Transaction)? onTapTransactionPressed;
   final Function(Transaction)? onEditTransactionPressed;
   final Function(Transaction)? onDeleteTransactionPressed;
   final Function(int) onNavigateTab;
@@ -28,6 +29,7 @@ class OverviewScreen extends StatefulWidget {
     required this.onAddAccountPressed,
     this.onEditAccountPressed,
     this.onDeleteAccountPressed,
+    this.onTapTransactionPressed,
     this.onEditTransactionPressed,
     this.onDeleteTransactionPressed,
     required this.onNavigateTab,
@@ -195,6 +197,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                               transactions: transactions,
                               accounts: allAccounts,
                               onViewAll: () => widget.onNavigateTab(1),
+                              onTapTransaction: widget.onTapTransactionPressed,
                               onEditTransaction: widget.onEditTransactionPressed,
                               onDeleteTransaction: widget.onDeleteTransactionPressed,
                             ),

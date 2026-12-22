@@ -11,6 +11,7 @@ class RecentActivitySection extends StatefulWidget {
   final List<Transaction> transactions;
   final List<Account> accounts;
   final VoidCallback onViewAll;
+  final Function(Transaction)? onTapTransaction;
   final Function(Transaction)? onEditTransaction;
   final Function(Transaction)? onDeleteTransaction;
 
@@ -19,6 +20,7 @@ class RecentActivitySection extends StatefulWidget {
     required this.transactions,
     this.accounts = const [],
     required this.onViewAll,
+    this.onTapTransaction,
     this.onEditTransaction,
     this.onDeleteTransaction,
   });
@@ -108,6 +110,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
                       account: _findAccount(displayItems[i].accountId),
                       toAccount: _findAccount(displayItems[i].toAccountId),
                       openTileIdNotifier: _openTileIdNotifier,
+                      onTap: widget.onTapTransaction != null ? () => widget.onTapTransaction!(displayItems[i]) : null,
                       onEdit: () => widget.onEditTransaction?.call(displayItems[i]),
                       onDelete: () => widget.onDeleteTransaction?.call(displayItems[i]),
                     ),
@@ -135,6 +138,13 @@ class SwipeableTransactionTile extends StatefulWidget {
   final Account? account;
   final Account? toAccount;
   final ValueNotifier<String?> openTileIdNotifier;
+  final VoidCallback? onTap;
+  final VoidCallback? onIconTap;
+  final bool isSelected;
+  final bool isPrevSelected;
+  final bool isNextSelected;
+  final bool isSelectionMode;
+  final bool respectPrivacyMode;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
@@ -144,6 +154,13 @@ class SwipeableTransactionTile extends StatefulWidget {
     this.account,
     this.toAccount,
     required this.openTileIdNotifier,
+    this.onTap,
+    this.onIconTap,
+    this.isSelected = false,
+    this.isPrevSelected = false,
+    this.isNextSelected = false,
+    this.isSelectionMode = false,
+    this.respectPrivacyMode = true,
     this.onEdit,
     this.onDelete,
   });
@@ -167,6 +184,14 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     );
 
     widget.openTileIdNotifier.addListener(_onOpenTileChanged);
+  }
+
+  @override
+  void didUpdateWidget(SwipeableTransactionTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isSelectionMode && !oldWidget.isSelectionMode && _controller.value > 0.0) {
+      _close();
+    }
   }
 
   @override
@@ -251,38 +276,78 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
 
   Widget _buildCategoryIcon(String category, String txType) {
     final color = Color(VaultRepository.instance.getCategoryColorValue(category));
-    final bgColor = color.withOpacity(0.16);
+    final bgColor = color.withValues(alpha: 0.16);
     final hasEmoji = CategorySelectorBar.startsWithEmoji(category);
 
+    final Widget normalIcon;
     if (hasEmoji) {
       final firstChar = CategorySelectorBar.extractLeadingEmoji(category);
-      return Container(
+      normalIcon = Container(
+        key: const ValueKey('cat_emoji'),
         width: 44,
         height: 44,
         decoration: BoxDecoration(
           color: bgColor,
           shape: BoxShape.circle,
-          border: Border.all(color: color.withOpacity(0.28), width: 0.8),
+          border: Border.all(color: color.withValues(alpha: 0.28), width: 0.8),
         ),
         alignment: Alignment.center,
         child: Text(firstChar, style: const TextStyle(fontSize: 20)),
       );
+    } else {
+      final icon = txType == 'TRANSFER'
+          ? Icons.swap_horiz_rounded
+          : CategorySelectorBar.getCategoryIcon(category);
+      normalIcon = Container(
+        key: const ValueKey('cat_icon'),
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: bgColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: color.withValues(alpha: 0.28), width: 0.8),
+        ),
+        child: Icon(icon, color: color, size: 21),
+      );
     }
 
-    final icon = txType == 'TRANSFER'
-        ? Icons.swap_horiz_rounded
-        : CategorySelectorBar.getCategoryIcon(category);
-
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: bgColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withOpacity(0.28), width: 0.8),
-      ),
-      child: Icon(icon, color: color, size: 21),
+    final Widget iconChild = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+      child: widget.isSelected
+          ? Container(
+              key: const ValueKey('selected_check'),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.cyan.withValues(alpha: 0.24),
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.cyan, width: 1.5),
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                color: AppColors.cyan,
+                size: 22,
+              ),
+            )
+          : normalIcon,
     );
+
+    if (widget.onIconTap == null) return iconChild;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.onIconTap!();
+      },
+      behavior: HitTestBehavior.opaque,
+      child: iconChild,
+    );
+  }
+
+  String _truncate15(String s) {
+    final trimmed = s.trim();
+    if (trimmed.length <= 15) return trimmed;
+    return '${trimmed.substring(0, 15)}...';
   }
 
   String _truncate10(String s) {
@@ -306,7 +371,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
       primarySub = 'Transfer';
       secondarySub = null;
     } else {
-      titleText = tx.payee;
+      titleText = _truncate15(tx.payee);
       primarySub = _truncate10(account?.name ?? 'Account');
       final rawCat = tx.category.isNotEmpty
           ? CategorySelectorBar.stripLeadingEmoji(tx.category)
@@ -320,8 +385,18 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
     final amountPrefix = isTransfer ? '\$' : (isIncome ? '+\$' : '-\$');
     final dateText = _formatDate(tx.timestampMs);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+      decoration: BoxDecoration(
+        color: widget.isSelected
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.transparent,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(widget.isPrevSelected ? 0 : 14),
+          bottom: Radius.circular(widget.isNextSelected ? 0 : 14),
+        ),
+      ),
       child: Row(
         children: [
           _buildCategoryIcon(tx.category, tx.txType),
@@ -392,6 +467,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
             children: [
               MorphingPrivacyAmount(
                 cents: tx.amountCents,
+                isPrivate: widget.respectPrivacyMode ? null : false,
                 prefix: amountPrefix,
                 style: TextStyle(
                   fontSize: 15.5,
@@ -434,10 +510,15 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
             Transform.translate(
               offset: Offset(currentOffset, 0),
               child: GestureDetector(
-                onHorizontalDragStart: _onHorizontalDragStart,
-                onHorizontalDragUpdate: _onHorizontalDragUpdate,
-                onHorizontalDragEnd: _onHorizontalDragEnd,
-                onTap: progress > 0.05 ? _close : null,
+                onHorizontalDragStart:
+                    widget.isSelectionMode ? null : _onHorizontalDragStart,
+                onHorizontalDragUpdate:
+                    widget.isSelectionMode ? null : _onHorizontalDragUpdate,
+                onHorizontalDragEnd:
+                    widget.isSelectionMode ? null : _onHorizontalDragEnd,
+                onTap: progress > 0.05
+                    ? _close
+                    : (widget.isSelectionMode ? widget.onIconTap : widget.onTap),
                 behavior: HitTestBehavior.opaque,
                 child: _buildTransactionRow(widget.transaction, widget.account, widget.toAccount),
               ),

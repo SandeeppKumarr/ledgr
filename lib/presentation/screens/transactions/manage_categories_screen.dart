@@ -6,6 +6,7 @@ import '../../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
 import '../../widgets/floating_plus_morph.dart';
 import '../../widgets/glass_card.dart';
+import '../overview/widgets/delete_confirm_sheet.dart';
 import 'widgets/category_selector_bar.dart';
 
 class _SingleEmojiFormatter extends TextInputFormatter {
@@ -26,6 +27,8 @@ class _SingleEmojiFormatter extends TextInputFormatter {
     );
   }
 }
+
+enum _CategoriesMorphMode { form, delete }
 
 class ManageCategoriesScreen extends StatefulWidget {
   final VaultState vaultState;
@@ -70,7 +73,9 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
   final _emojiController = TextEditingController();
   final _nameController = TextEditingController();
   int _selectedColorValue = _categoryColors.first.toARGB32();
+  _CategoriesMorphMode _morphMode = _CategoriesMorphMode.form;
   int? _editingIndex;
+  int? _deletingIndex;
 
   @override
   void dispose() {
@@ -107,7 +112,9 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     _emojiController.clear();
     _nameController.clear();
     setState(() {
+      _morphMode = _CategoriesMorphMode.form;
       _editingIndex = null;
+      _deletingIndex = null;
       _selectedColorValue = _categoryColors.first.toARGB32();
     });
     _morphController.open();
@@ -117,10 +124,31 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     HapticFeedback.selectionClick();
     final (emoji, name) = _splitEmojiAndName(value);
     setState(() {
+      _morphMode = _CategoriesMorphMode.form;
       _editingIndex = index;
+      _deletingIndex = null;
       _emojiController.text = emoji;
       _nameController.text = name;
       _selectedColorValue = widget.vaultState.getCategoryColorValue(value);
+    });
+    _morphController.open();
+  }
+
+  void _confirmDeleteCategory(int index) {
+    if (_categories.length <= 1) {
+      HapticFeedback.vibrate();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('At least 1 category is required'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    HapticFeedback.lightImpact();
+    setState(() {
+      _morphMode = _CategoriesMorphMode.delete;
+      _deletingIndex = index;
     });
     _morphController.open();
   }
@@ -228,7 +256,20 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ValueListenableBuilder<bool>(
+      valueListenable: _morphController.isOpenNotifier,
+      builder: (context, isCardOpen, child) {
+        return PopScope(
+          canPop: !isCardOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && isCardOpen) {
+              _morphController.close();
+            }
+          },
+          child: child!,
+        );
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
@@ -244,7 +285,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                 return Stack(
                   children: [
                     // Whole-page scrollable category list
-                    SingleChildScrollView(
+                    Positioned.fill(
+                      child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(0, 64, 0, 108),
                       child: Column(
@@ -264,7 +306,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                           ),
                           const SizedBox(height: 10),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: GlassCard(
                               borderRadius: 24,
                               padding: const EdgeInsets.symmetric(
@@ -409,7 +451,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                             const SizedBox(width: 4),
                                             GestureDetector(
                                               onTap: () =>
-                                                  _deleteCategory(index),
+                                                  _confirmDeleteCategory(index),
                                               behavior: HitTestBehavior.opaque,
                                               child: const Padding(
                                                 padding: EdgeInsets.all(6),
@@ -439,6 +481,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                           ),
                         ],
                       ),
+                    ),
                     ),
 
                     // Top App Bar
@@ -490,26 +533,28 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.22),
-                                  width: 0.9,
+                            AdaptiveLiquidGlassLayer(
+                              settings: _glassSettings,
+                              quality: GlassQuality.premium,
+                              child: AdaptiveGlass.grouped(
+                                shape: const LiquidRoundedRectangle(
+                                  borderRadius: 16,
                                 ),
-                              ),
-                              child: Text(
-                                '${categories.length} of 20',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: 'PlusJakartaSans',
+                                quality: GlassQuality.premium,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  child: Text(
+                                    '${categories.length} of 20',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: 'PlusJakartaSans',
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -525,8 +570,28 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                       limitBadgeText: '20/20',
                       onAtLimitTap: _showLimitReachedMessage,
                       onFabTap: _openAddCategoryForm,
-                      cardHeight: 332.0,
-                      cardBuilder: (close) => _buildCategoryMorphForm(close),
+                      cardHeight:
+                          _morphMode == _CategoriesMorphMode.delete ? 168.0 : 298.0,
+                      cardBuilder: (close) {
+                        if (_morphMode == _CategoriesMorphMode.delete &&
+                            _deletingIndex != null &&
+                            _deletingIndex! < categories.length) {
+                          final idx = _deletingIndex!;
+                          final (_, label) = _splitEmojiAndName(categories[idx]);
+                          return DeleteConfirmSheet(
+                            key: ValueKey('del_cat_$idx'),
+                            title: 'Delete $label?',
+                            message:
+                                'Are you sure you want to delete this category? Existing transactions will keep their label.',
+                            onCancel: close,
+                            onConfirm: () async {
+                              close();
+                              await _deleteCategory(idx);
+                            },
+                          );
+                        }
+                        return _buildCategoryMorphForm(close);
+                      },
                     ),
                   ],
                 );
@@ -535,6 +600,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -543,6 +609,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     final accentColor = Color(_selectedColorValue);
 
     return SingleChildScrollView(
+      clipBehavior: Clip.none,
       physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(

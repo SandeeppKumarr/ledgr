@@ -931,6 +931,18 @@ class VaultRepository {
     return true;
   }
 
+  Future<int> removeTransactions(List<String> ids) async {
+    if (ids.isEmpty) return 0;
+    final idSet = ids.toSet();
+    final before = _transactions.length;
+    _transactions.removeWhere((t) => idSet.contains(t.id));
+    final removed = before - _transactions.length;
+    if (removed > 0) {
+      await _persist();
+    }
+    return removed;
+  }
+
   Future<bool> insertAccount({
     required String name,
     required String accountType,

@@ -57,7 +57,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   void _populateFromAccount(Account? acc) {
     if (acc != null) {
       _nameController.text = acc.name;
-      final dollars = acc.openingBalanceCents / 100.0;
+      final dollars = acc.openingBalanceCents.abs() / 100.0;
       _balanceController.text = dollars.toStringAsFixed(2);
       _selectedType = acc.accountType;
       _selectedColorValue = acc.colorValue;
@@ -123,7 +123,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
 
     final balanceText = _balanceController.text.replaceAll(',', '').trim();
     final balanceDollars = double.tryParse(balanceText) ?? 0.0;
-    final balanceCents = (balanceDollars * 100).round();
+    final rawCents = (balanceDollars * 100).round().abs();
+    final balanceCents = _selectedType == 'CREDIT' ? -rawCents : rawCents;
 
     setState(() => _isSubmitting = true);
     HapticFeedback.heavyImpact();
@@ -166,6 +167,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     final accentColor = Color(_selectedColorValue);
 
     final content = SingleChildScrollView(
+      clipBehavior: Clip.none,
       physics: const ClampingScrollPhysics(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -307,7 +309,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      '\$',
+                      _selectedType == 'CREDIT' ? '-\$' : '\$',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,

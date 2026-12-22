@@ -13,6 +13,7 @@ import 'presentation/screens/ledger/ledger_screen.dart';
 import 'presentation/screens/transactions/log_expense_sheet.dart';
 import 'presentation/screens/transactions/log_income_sheet.dart';
 import 'presentation/screens/transactions/log_transfer_sheet.dart';
+import 'presentation/screens/transactions/widgets/transaction_receipt_sheet.dart';
 import 'presentation/screens/overview/overview_screen.dart';
 import 'presentation/screens/overview/widgets/add_account_sheet.dart';
 import 'presentation/screens/overview/widgets/delete_confirm_sheet.dart';
@@ -22,6 +23,7 @@ enum MorphCardMode {
   accountForm,
   budgetForm,
   confirmDelete,
+  receipt,
   logExpense,
   logIncome,
   logTransfer,
@@ -31,12 +33,14 @@ class ConfirmDeleteConfig {
   final String title;
   final String message;
   final String confirmLabel;
+  final double cardHeight;
   final Future<void> Function() onConfirm;
 
   const ConfirmDeleteConfig({
     required this.title,
     required this.message,
     this.confirmLabel = 'Delete',
+    this.cardHeight = 168.0,
     required this.onConfirm,
   });
 }
@@ -105,6 +109,7 @@ class _MainShellState extends State<MainShell>
     with TickerProviderStateMixin {
   late AnimationController _dialController;
   late AnimationController _morphController;
+  late AnimationController _heightTransitionController;
   late Animation<double> _rotationAnimation;
   late Animation<double> _transferAnim;
   late Animation<double> _incomeAnim;
@@ -116,6 +121,11 @@ class _MainShellState extends State<MainShell>
   ConfirmDeleteConfig? _deleteConfig;
   Account? _editingAccount;
   Transaction? _editingTransaction;
+  Transaction? _receiptTransaction;
+  Transaction? _returnToReceiptTx;
+  double _fromTransitionHeight = 386.0;
+  bool _isLedgerSelectionMode = false;
+  final ValueNotifier<int> _clearLedgerSelectionSignal = ValueNotifier<int>(0);
   bool _isDragging = false;
   double _dragHeight = 396.0;
   double _dragTouchOffsetFromTop = 0.0;
@@ -125,16 +135,19 @@ class _MainShellState extends State<MainShell>
     final maxAllowed = screenH - 72.0;
     switch (_morphCardMode) {
       case MorphCardMode.confirmDelete:
-        return 194.0;
+        return _deleteConfig?.cardHeight ?? 168.0;
+      case MorphCardMode.receipt:
+        final hasNote = _receiptTransaction?.notes.isNotEmpty ?? false;
+        return math.min(hasNote ? 380.0 : 354.0, maxAllowed);
       case MorphCardMode.accountForm:
         return math.min(396.0, maxAllowed);
       case MorphCardMode.budgetForm:
-        return math.min(346.0, maxAllowed);
+        return math.min(314.0, maxAllowed);
       case MorphCardMode.logExpense:
       case MorphCardMode.logIncome:
         return math.min(512.0, maxAllowed);
       case MorphCardMode.logTransfer:
-        return math.min(450.0, maxAllowed);
+        return math.min(474.0, maxAllowed);
     }
   }
 
@@ -167,6 +180,11 @@ class _MainShellState extends State<MainShell>
     });
 
     _morphAnimation = _morphController;
+    _heightTransitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+      value: 1.0,
+    );
 
     // Rotates '+' into '×' (45 degrees = 0.125 turns)
     _rotationAnimation = Tween<double>(begin: 0.0, end: 0.125).animate(
@@ -200,6 +218,8 @@ class _MainShellState extends State<MainShell>
   void dispose() {
     _dialController.dispose();
     _morphController.dispose();
+    _heightTransitionController.dispose();
+    _clearLedgerSelectionSignal.dispose();
     super.dispose();
   }
 
@@ -226,6 +246,7 @@ class _MainShellState extends State<MainShell>
   void _openDeleteConfirmation({
     required String title,
     required String message,
+    double cardHeight = 168.0,
     required Future<void> Function() onConfirm,
   }) {
     HapticFeedback.lightImpact();
@@ -234,14 +255,17 @@ class _MainShellState extends State<MainShell>
     }
     _isDragging = false;
     _morphCardMode = MorphCardMode.confirmDelete;
-    _dragHeight = 194.0;
+    _dragHeight = cardHeight;
     setState(() {
       _deleteConfig = ConfirmDeleteConfig(
         title: title,
         message: message,
+        cardHeight: cardHeight,
         onConfirm: onConfirm,
       );
       _editingAccount = null;
+      _receiptTransaction = null;
+          _returnToReceiptTx = null;
       _isNavbarMorphed = true;
     });
     _morphController.animateTo(
@@ -271,10 +295,108 @@ class _MainShellState extends State<MainShell>
       title: 'Delete Transaction?',
       message:
           'Are you sure you want to delete this \$$amountStr transaction for "$payeeOrCat"? This will revert its effect on your balance.',
+      cardHeight: 182.0,
       onConfirm: () async {
         HapticFeedback.heavyImpact();
         await widget.vaultState.deleteTx(tx.id);
       },
+    );
+  }
+
+  void _openDeleteMultipleTransactionsConfirmation(
+    List<String> ids,
+    VoidCallback onCleared,
+  ) {
+    final count = ids.length;
+    _openDeleteConfirmation(
+      title: 'Delete $count ${count == 1 ? 'transaction' : 'transactions'}?',
+      message:
+          'This will remove $count selected ${count == 1 ? 'transaction' : 'transactions'} and update your account balances.',
+      cardHeight: 176.0,
+      onConfirm: () async {
+        HapticFeedback.heavyImpact();
+        await widget.vaultState.deleteTransactions(ids);
+        onCleared();
+      },
+    );
+  }
+
+  void _switchMorphedMode({
+    required MorphCardMode mode,
+    Transaction? editingTx,
+    Transaction? receiptTx,
+    ConfirmDeleteConfig? deleteConfig,
+    Transaction? returnToReceiptTx,
+  }) {
+    final fromH = _currentCardTargetHeight;
+    setState(() {
+      _fromTransitionHeight = fromH;
+      _morphCardMode = mode;
+      _editingTransaction = editingTx;
+      _receiptTransaction = receiptTx;
+      _deleteConfig = deleteConfig;
+      _returnToReceiptTx = returnToReceiptTx;
+    });
+    _heightTransitionController.forward(from: 0.0);
+  }
+
+  void _onFormSavedOrClose() {
+    if (_returnToReceiptTx != null) {
+      final targetId = _returnToReceiptTx!.id;
+      final txs = widget.vaultState.summary?.recentTransactions ?? [];
+      Transaction updated = _returnToReceiptTx!;
+      for (final t in txs) {
+        if (t.id == targetId) {
+          updated = t;
+          break;
+        }
+      }
+      _switchMorphedMode(
+        mode: MorphCardMode.receipt,
+        receiptTx: updated,
+        returnToReceiptTx: null,
+      );
+      return;
+    }
+    _closeNavbarMorph();
+  }
+
+  void _onDeleteCancelled() {
+    if (_returnToReceiptTx != null) {
+      final tx = _returnToReceiptTx!;
+      _switchMorphedMode(
+        mode: MorphCardMode.receipt,
+        receiptTx: tx,
+        returnToReceiptTx: null,
+      );
+      return;
+    }
+    _closeNavbarMorph();
+  }
+
+  void _openReceiptSheet(Transaction tx) {
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.receipt;
+    final screenH = MediaQuery.of(context).size.height;
+    final hasNote = tx.notes.isNotEmpty;
+    _dragHeight = math.min(hasNote ? 380.0 : 354.0, screenH - 72.0);
+    _returnToReceiptTx = null;
+    _heightTransitionController.value = 1.0;
+    setState(() {
+      _receiptTransaction = tx;
+      _editingTransaction = null;
+      _editingAccount = null;
+      _deleteConfig = null;
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
     );
   }
 
@@ -292,6 +414,8 @@ class _MainShellState extends State<MainShell>
           _isNavbarMorphed = false;
           _editingAccount = null;
           _editingTransaction = null;
+          _receiptTransaction = null;
+          _returnToReceiptTx = null;
           _deleteConfig = null;
           _morphCardMode = MorphCardMode.accountForm;
         });
@@ -348,6 +472,8 @@ class _MainShellState extends State<MainShell>
             _isNavbarMorphed = false;
             _editingAccount = null;
             _editingTransaction = null;
+          _receiptTransaction = null;
+          _returnToReceiptTx = null;
             _deleteConfig = null;
             _morphCardMode = MorphCardMode.accountForm;
           });
@@ -400,6 +526,8 @@ class _MainShellState extends State<MainShell>
             _isNavbarMorphed = false;
             _editingAccount = null;
             _editingTransaction = null;
+          _receiptTransaction = null;
+          _returnToReceiptTx = null;
             _deleteConfig = null;
             _morphCardMode = MorphCardMode.accountForm;
           });
@@ -524,10 +652,12 @@ class _MainShellState extends State<MainShell>
     _isDragging = false;
     _morphCardMode = MorphCardMode.budgetForm;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(346.0, screenH - 72.0);
+    _dragHeight = math.min(314.0, screenH - 72.0);
     setState(() {
       _editingAccount = null;
       _editingTransaction = null;
+          _receiptTransaction = null;
+          _returnToReceiptTx = null;
       _deleteConfig = null;
       _isNavbarMorphed = true;
     });
@@ -606,7 +736,7 @@ class _MainShellState extends State<MainShell>
     _editingAccount = null;
     _deleteConfig = null;
     final screenH = MediaQuery.of(context).size.height;
-    _dragHeight = math.min(450.0, screenH - 72.0);
+    _dragHeight = math.min(474.0, screenH - 72.0);
     setState(() {
       _isNavbarMorphed = true;
     });
@@ -685,7 +815,23 @@ class _MainShellState extends State<MainShell>
         const verticalPadding = 20.0;
         final pillsBottomOffset = bottomInset + verticalPadding + barHeight + 22.0;
 
-        return Scaffold(
+        return PopScope(
+          canPop: !_isNavbarMorphed && !_isDialOpen && !_isLedgerSelectionMode,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            if (_isNavbarMorphed) {
+              if (_returnToReceiptTx != null) {
+                _onDeleteCancelled();
+              } else {
+                _closeNavbarMorph();
+              }
+            } else if (_isDialOpen) {
+              _closeDial();
+            } else if (_isLedgerSelectionMode) {
+              _clearLedgerSelectionSignal.value++;
+            }
+          },
+          child: Scaffold(
           backgroundColor: AppColors.background,
           body: Stack(
             children: [
@@ -699,6 +845,7 @@ class _MainShellState extends State<MainShell>
                     onAddAccountPressed: () => _openAddAccountSheet(),
                     onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
                     onDeleteAccountPressed: (acc) => _openDeleteAccountConfirmation(acc),
+                    onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
                     onEditTransactionPressed: (tx) => _onEditTransaction(tx),
                     onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                     onNavigateTab: (index) => widget.vaultState.switchTab(index),
@@ -706,8 +853,16 @@ class _MainShellState extends State<MainShell>
                   LedgerScreen(
                     vaultState: widget.vaultState,
                     onLogEntryPressed: () => _openLogExpenseSheet(),
+                    onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
                     onEditTransactionPressed: (tx) => _onEditTransaction(tx),
                     onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
+                    onDeleteMultiplePressed: _openDeleteMultipleTransactionsConfirmation,
+                    onSelectionModeChanged: (active) {
+                      if (_isLedgerSelectionMode != active) {
+                        setState(() => _isLedgerSelectionMode = active);
+                      }
+                    },
+                    clearSelectionSignal: _clearLedgerSelectionSignal,
                   ),
                   AnalyticsScreen(
                     vaultState: widget.vaultState,
@@ -897,10 +1052,21 @@ class _MainShellState extends State<MainShell>
                 // Animated Choreography: Droplet Coalescence & Expansion
                 Positioned.fill(
                   child: AnimatedBuilder(
-                    animation: _morphAnimation,
+                    animation: Listenable.merge([
+                      _morphAnimation,
+                      _heightTransitionController,
+                    ]),
                     builder: (context, _) {
                       const currentBottom = 20.0; // Strictly matches GlassTabBar.bottom resting position
-                      final targetHeight = _currentCardTargetHeight;
+                      final rawTargetHeight = _currentCardTargetHeight;
+                      final transitionT = Curves.easeOutCubic.transform(
+                        _heightTransitionController.value,
+                      );
+                      final targetHeight = lerpDouble(
+                        _fromTransitionHeight,
+                        rawTargetHeight,
+                        transitionT,
+                      )!;
 
                       final morph = _isDragging
                           ? (0.53 + (((_dragHeight - 64.0) / (targetHeight - 64.0)).clamp(0.0, 1.0) * 0.47))
@@ -1028,7 +1194,28 @@ class _MainShellState extends State<MainShell>
                                           left: 0,
                                           right: 0,
                                           height: targetHeight,
-                                          child: _buildMorphedCardContent(),
+                                          child: ClipRect(
+                                            child: OverflowBox(
+                                              minHeight: 0,
+                                              maxHeight: math.max(_fromTransitionHeight, rawTargetHeight),
+                                              alignment: Alignment.topCenter,
+                                              child: AnimatedSwitcher(
+                                                  duration: const Duration(milliseconds: 220),
+                                                  switchInCurve: Curves.easeOutCubic,
+                                                  switchOutCurve: Curves.easeInCubic,
+                                                  layoutBuilder: (currentChild, previousChildren) {
+                                                    return Stack(
+                                                      alignment: Alignment.topCenter,
+                                                      children: [
+                                                        ...previousChildren,
+                                                        if (currentChild != null) currentChild,
+                                                      ],
+                                                    );
+                                                  },
+                                                child: _buildMorphedCardContent(),
+                                              ),
+                                            ),
+                                          ),
                                         ),
 
                                       // Dedicated top handle drag overlay (raw pointer capture: never lost, never cancelled)
@@ -1060,33 +1247,85 @@ class _MainShellState extends State<MainShell>
               ],
             ],
           ),
+        ),
         );
       },
     );
   }
 
   // Speed Dial Liquid Glass Pill (Matching navbar fluid glass design)
-    Widget _buildMorphedCardContent() {
+  Widget _buildMorphedCardContent() {
     switch (_morphCardMode) {
+      case MorphCardMode.receipt:
+        final tx = _receiptTransaction;
+        if (tx == null) return const SizedBox.shrink();
+        final allTxs = List<Transaction>.from(
+          widget.vaultState.summary?.recentTransactions ?? [],
+        )..sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
+        final seqIdx = allTxs.indexWhere((t) => t.id == tx.id);
+        final seqNum = seqIdx >= 0 ? seqIdx + 1 : 1;
+        return TransactionReceiptSheet(
+          key: ValueKey('receipt_${tx.id}_${tx.amountCents}_${tx.timestampMs}'),
+          transaction: tx,
+          account: widget.vaultState.findAccountById(tx.accountId),
+          toAccount: widget.vaultState.findAccountById(tx.toAccountId),
+          sequenceNumber: seqNum,
+          onEdit: () {
+            HapticFeedback.lightImpact();
+            final editMode = switch (tx.txType.toUpperCase()) {
+              'INCOME' => MorphCardMode.logIncome,
+              'TRANSFER' => MorphCardMode.logTransfer,
+              _ => MorphCardMode.logExpense,
+            };
+            _switchMorphedMode(
+              mode: editMode,
+              editingTx: tx,
+              returnToReceiptTx: tx,
+            );
+          },
+          onDelete: () {
+            HapticFeedback.lightImpact();
+            final payeeOrCat = tx.payee.isNotEmpty ? tx.payee : tx.category;
+            final amountStr = (tx.amountCents / 100.0).toStringAsFixed(2);
+            _switchMorphedMode(
+              mode: MorphCardMode.confirmDelete,
+              returnToReceiptTx: tx,
+              deleteConfig: ConfirmDeleteConfig(
+                title: 'Delete Transaction?',
+                message:
+                    'Are you sure you want to delete this \$$amountStr transaction for "$payeeOrCat"? This will revert its effect on your balance.',
+                cardHeight: 182.0,
+                onConfirm: () async {
+                  HapticFeedback.heavyImpact();
+                  await widget.vaultState.deleteTx(tx.id);
+                },
+              ),
+            );
+          },
+        );
       case MorphCardMode.confirmDelete:
         if (_deleteConfig == null) return const SizedBox.shrink();
-        return DeleteConfirmSheet(
+        return SizedBox(
           key: ValueKey(_deleteConfig!.title),
-          title: _deleteConfig!.title,
-          message: _deleteConfig!.message,
-          confirmLabel: _deleteConfig!.confirmLabel,
-          onCancel: _closeNavbarMorph,
-          onConfirm: () async {
-            final fn = _deleteConfig!.onConfirm;
-            _closeNavbarMorph();
-            await fn();
-          },
+          height: _deleteConfig!.cardHeight,
+          child: DeleteConfirmSheet(
+            title: _deleteConfig!.title,
+            message: _deleteConfig!.message,
+            confirmLabel: _deleteConfig!.confirmLabel,
+            onCancel: _onDeleteCancelled,
+            onConfirm: () async {
+              final fn = _deleteConfig!.onConfirm;
+              _returnToReceiptTx = null;
+              _closeNavbarMorph();
+              await fn();
+            },
+          ),
         );
       case MorphCardMode.logExpense:
         return LogExpenseSheet(
           key: ValueKey(_editingTransaction?.id ?? 'add_expense'),
           vaultState: widget.vaultState,
-          onClose: _closeNavbarMorph,
+          onClose: _onFormSavedOrClose,
           isEmbedded: true,
           transaction: _editingTransaction,
         );
@@ -1094,7 +1333,7 @@ class _MainShellState extends State<MainShell>
         return LogIncomeSheet(
           key: ValueKey(_editingTransaction?.id ?? 'add_income'),
           vaultState: widget.vaultState,
-          onClose: _closeNavbarMorph,
+          onClose: _onFormSavedOrClose,
           isEmbedded: true,
           transaction: _editingTransaction,
         );
@@ -1102,7 +1341,7 @@ class _MainShellState extends State<MainShell>
         return LogTransferSheet(
           key: ValueKey(_editingTransaction?.id ?? 'add_transfer'),
           vaultState: widget.vaultState,
-          onClose: _closeNavbarMorph,
+          onClose: _onFormSavedOrClose,
           isEmbedded: true,
           transaction: _editingTransaction,
         );

@@ -7,12 +7,21 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 /// smoothly into a rounded-24 liquid glass card (matching Overview's FAB & morph card).
 class FloatingPlusMorphController {
   _FloatingPlusMorphState? _state;
+  final ValueNotifier<bool> isOpenNotifier = ValueNotifier<bool>(false);
 
-  void _attach(_FloatingPlusMorphState state) => _state = state;
-  void _detach(_FloatingPlusMorphState state) {
-    if (_state == state) _state = null;
+  void _attach(_FloatingPlusMorphState state) {
+    _state = state;
+    isOpenNotifier.value = state._isOpen;
   }
 
+  void _detach(_FloatingPlusMorphState state) {
+    if (_state == state) {
+      _state = null;
+      isOpenNotifier.value = false;
+    }
+  }
+
+  bool get isOpen => isOpenNotifier.value;
   void open() => _state?.open();
   void close() => _state?.close();
 }
@@ -74,6 +83,7 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
           _isOpen = false;
           _isDragging = false;
         });
+        widget.controller?.isOpenNotifier.value = false;
       }
     });
   }
@@ -104,6 +114,7 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
     _isDragging = false;
     _dragHeight = _clampedTargetHeight;
     setState(() => _isOpen = true);
+    widget.controller?.isOpenNotifier.value = true;
     _controller.animateTo(1.0, curve: Curves.easeOutCubic);
   }
 
@@ -116,6 +127,7 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
         setState(() {
           _isOpen = false;
         });
+        widget.controller?.isOpenNotifier.value = false;
       }
     }).catchError((_) {});
   }
@@ -183,7 +195,6 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
           final showCard = _isOpen || t > 0.001 || _isDragging;
           final targetH = _clampedTargetHeight;
           final screenW = MediaQuery.of(context).size.width;
-          final currentWidth = lerpDouble(64.0, screenW - 32.0, t)!;
           final currentHeight =
               _isDragging ? _dragHeight : lerpDouble(64.0, targetH, t)!;
           final currentRadius = lerpDouble(32.0, 24.0, t)!;
@@ -266,9 +277,9 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
                   ),
                 ),
                 Positioned(
+                  left: lerpDouble(screenW - 80.0, 16.0, t)!,
                   right: 16.0,
                   bottom: bottomOffset,
-                  width: currentWidth,
                   height: currentHeight,
                   child: Container(
                     decoration: BoxDecoration(

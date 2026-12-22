@@ -168,7 +168,20 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ValueListenableBuilder<bool>(
+      valueListenable: _morphController.isOpenNotifier,
+      builder: (context, isCardOpen, child) {
+        return PopScope(
+          canPop: !isCardOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && isCardOpen) {
+              _morphController.close();
+            }
+          },
+          child: child!,
+        );
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
@@ -197,15 +210,16 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                 return Stack(
                   children: [
                     // Whole-page scrollable content (Summary Card + List)
-                    SingleChildScrollView(
+                    Positioned.fill(
+                      child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(0, 64, 0, 108),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Summary Card (Assets Donut + Legend + Owed line)
+                          // Summary Card (Assets Donut + Legend + Credit line)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: GlassCard(
                               padding:
                                   const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -277,65 +291,12 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                             ),
                                             curve: Curves.easeOutCubic,
                                             builder: (context, animAssets, _) {
-                                              return Stack(
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  CustomPaint(
-                                                    size: const Size(108, 108),
-                                                    painter:
-                                                        _ConcentricRingsPainter(
-                                                      slices: slices,
-                                                      selectedTypes:
-                                                          _selectedTypes,
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: 48,
-                                                    child: Column(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        FittedBox(
-                                                          fit: BoxFit.scaleDown,
-                                                          child: Text(
-                                                            CurrencyFormatter
-                                                                .formatCents(
-                                                              animAssets
-                                                                  .round(),
-                                                            ),
-                                                            style:
-                                                                const TextStyle(
-                                                              color:
-                                                                  Colors.white,
-                                                              fontSize: 12,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w800,
-                                                              height: 1.05,
-                                                              fontFamily:
-                                                                  'PlusJakartaSans',
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        const SizedBox(
-                                                            height: 2),
-                                                        Text(
-                                                          'ASSETS',
-                                                          style: TextStyle(
-                                                            color: Colors.white
-                                                                .withValues(
-                                                              alpha: 0.50,
-                                                            ),
-                                                            fontSize: 7.5,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            letterSpacing: 0.7,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
+                                              return CustomPaint(
+                                                size: const Size(108, 108),
+                                                painter: _ConcentricRingsPainter(
+                                                  slices: slices,
+                                                  selectedTypes: _selectedTypes,
+                                                ),
                                               );
                                             },
                                           ),
@@ -662,7 +623,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
 
                           // Connected GlassCard List (Grows with content; scrolls with page)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: accounts.isEmpty
                                 ? GlassCard(
                                     borderRadius: 24,
@@ -1054,6 +1015,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                         ],
                       ),
                     ),
+                    ),
 
                     // Top App Bar
                     Positioned(
@@ -1102,26 +1064,28 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.22),
-                                  width: 0.9,
+                            AdaptiveLiquidGlassLayer(
+                              settings: _glassSettings,
+                              quality: GlassQuality.premium,
+                              child: AdaptiveGlass.grouped(
+                                shape: const LiquidRoundedRectangle(
+                                  borderRadius: 16,
                                 ),
-                              ),
-                              child: Text(
-                                '${accounts.length} of 20 accounts',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: 'PlusJakartaSans',
+                                quality: GlassQuality.premium,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  child: Text(
+                                    '${accounts.length} of 20 accounts',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      fontFamily: 'PlusJakartaSans',
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1138,7 +1102,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                       onAtLimitTap: _showLimitReachedMessage,
                       onFabTap: () => _openAccountForm(),
                       cardHeight:
-                          _morphMode == _AccountsMorphMode.delete ? 194.0 : 396.0,
+                          _morphMode == _AccountsMorphMode.delete ? 168.0 : 396.0,
                       cardBuilder: (close) {
                         if (_morphMode == _AccountsMorphMode.delete &&
                             _deletingAccount != null) {
@@ -1173,6 +1137,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -1190,8 +1155,8 @@ class _ConcentricRingsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final count = slices.length.clamp(1, 5);
-    final strokeWidth = count <= 3 ? 6.5 : (count == 4 ? 5.0 : 4.2);
-    const ringGap = 2.6;
+    final strokeWidth = count <= 3 ? 9.5 : (count == 4 ? 7.8 : 6.4);
+    const ringGap = 3.2;
     final outerRadius = (size.width / 2) - strokeWidth / 2 - 2;
     final hasFilter = selectedTypes.isNotEmpty;
 
