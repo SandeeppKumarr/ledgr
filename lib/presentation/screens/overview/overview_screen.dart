@@ -44,35 +44,6 @@ class OverviewScreen extends StatefulWidget {
 }
 
 class _OverviewScreenState extends State<OverviewScreen> {
-  late final ScrollController _scrollController;
-  double _scrollProgress = 0.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-    _scrollController.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    final offset = _scrollController.hasClients ? _scrollController.offset : 0.0;
-    // Fluid non-linear scroll response: smoothly ramps over 75px of scroll travel via cubic easing
-    final rawProgress = (offset / 75.0).clamp(0.0, 1.0);
-    final progress = Curves.easeInOutCubic.transform(rawProgress);
-    if ((progress - _scrollProgress).abs() > 0.002) {
-      setState(() {
-        _scrollProgress = progress;
-      });
-    }
-  }
-
   void _showExportModal(BuildContext context) {
     HapticFeedback.mediumImpact();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -156,7 +127,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Fixed Top Section (Header + Net Worth Card)
+              // 1. Fixed Top Section (Header + Net Worth Card + 4 Circular Glass Buttons)
               AppHeader(
                 onMenuPressed: widget.onMenuPressed,
                 onAvatarPressed: widget.onAvatarPressed,
@@ -171,77 +142,65 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 todayExpensesCents: todayExpenses,
                 isPrivacyMode: widget.vaultState.isPrivacyMode,
               ),
-              // Uniform 16px vertical rhythm: space above buttons
+              // Uniform 16px vertical rhythm: space above & below the 4 fixed circles
               const SizedBox(height: 16),
+              QuickActionsRow(
+                vaultState: widget.vaultState,
+                onScanner: () {
+                  HapticFeedback.lightImpact();
+                  // Receipt scanner / camera button: no-op for now as requested
+                },
+                onSearch: () {
+                  HapticFeedback.lightImpact();
+                  widget.onNavigateTab(1); // Jump to transactions search
+                },
+                onPrivacy: () {
+                  HapticFeedback.mediumImpact();
+                  widget.vaultState.togglePrivacyMode();
+                },
+                onExport: () {
+                  _showExportModal(context);
+                },
+              ),
+              const SizedBox(height: 14),
+              // Clean subtle divider line where the scrolling content tucks cleanly underneath
+              Container(
+                height: 1.0,
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+                color: Colors.white.withOpacity(0.07),
+              ),
 
-              // 2. Liquid Glass Scroll-Under Viewport with ZERO ClipRect:
-              // - Accounts & Recent Activity scroll UP and pass DIRECTLY UNDER the 4 glass droplets!
-              // - Tapping & dragging the droplets upward stretches them freely over the Net Worth Card without ANY clipping!
+              // 2. Clipped Scrollable Viewport — Accounts & Activity NEVER pass behind the 4 buttons!
               Expanded(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Layer 1 (Underneath): Scrollable Accounts & Activity
-                    Positioned.fill(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: const BouncingScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Arrow 1: Exactly 16px below the 68px buttons (68 + 16 = 84) to ACCOUNTS header
-                            const SizedBox(height: 84),
-                            AccountsCarousel(
-                              accounts: accounts,
-                              vaultState: widget.vaultState,
-                              onAddAccount: widget.onAddAccountPressed,
-                              onEditAccount: widget.onEditAccountPressed,
-                              onDeleteAccount: widget.onDeleteAccountPressed,
-                            ),
-                            // Arrow 3: Exactly 16px between Accounts Card and RECENT ACTIVITY header (12 + 4 margin = 16)
-                            const SizedBox(height: 12),
-                            RecentActivitySection(
-                              transactions: transactions,
-                              accounts: allAccounts,
-                              onViewAll: () => widget.onNavigateTab(1),
-                              onTapTransaction: widget.onTapTransactionPressed,
-                              onEditTransaction: widget.onEditTransactionPressed,
-                              onDeleteTransaction: widget.onDeleteTransactionPressed,
-                            ),
-                            // Exactly 16px clearance above floating navbar (100 - 84 navbar footprint = 16)
-                            const SizedBox(height: 100),
-                          ],
+                child: ClipRect(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 14),
+                        AccountsCarousel(
+                          accounts: accounts,
+                          vaultState: widget.vaultState,
+                          onAddAccount: widget.onAddAccountPressed,
+                          onEditAccount: widget.onEditAccountPressed,
+                          onDeleteAccount: widget.onDeleteAccountPressed,
                         ),
-                      ),
+                        // Exactly 16px between Accounts Card and RECENT ACTIVITY header (12 + 4 margin = 16)
+                        const SizedBox(height: 12),
+                        RecentActivitySection(
+                          transactions: transactions,
+                          accounts: allAccounts,
+                          onViewAll: () => widget.onNavigateTab(1),
+                          onTapTransaction: widget.onTapTransactionPressed,
+                          onEditTransaction: widget.onEditTransactionPressed,
+                          onDeleteTransaction: widget.onDeleteTransactionPressed,
+                        ),
+                        // Exactly 16px clearance above floating navbar (100 - 84 navbar footprint = 16)
+                        const SizedBox(height: 100),
+                      ],
                     ),
-
-                    // Layer 2 (Floating Foreground Layer):
-                    // 4 Circular Droplets that dynamically scale and dissolve labels on scroll (Option 2)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: QuickActionsRow(
-                        vaultState: widget.vaultState,
-                        scrollProgress: _scrollProgress,
-                        onScanner: () {
-                          HapticFeedback.lightImpact();
-                          // Receipt scanner / camera button: no-op for now as requested
-                        },
-                        onSearch: () {
-                          HapticFeedback.lightImpact();
-                          widget.onNavigateTab(1); // Jump to transactions search
-                        },
-                        onPrivacy: () {
-                          HapticFeedback.mediumImpact();
-                          widget.vaultState.togglePrivacyMode();
-                        },
-                        onExport: () {
-                          _showExportModal(context);
-                        },
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
