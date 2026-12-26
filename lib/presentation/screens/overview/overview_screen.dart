@@ -111,26 +111,12 @@ class _OverviewScreenState extends State<OverviewScreen> {
     final income = summary?.monthlyIncomeCents ?? 0;
     final expenses = summary?.monthlyExpensesCents ?? 0;
     final savingsPct = summary?.savingsRatePct ?? 0;
-    final accounts = summary?.accounts ?? [];
-    final allAccounts = summary?.allAccounts ?? [];
-    final transactions = summary?.recentTransactions ?? [];
-
-    // Single-pass today cashflow calculation (breaks early; transactions are newest-first)
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
-    final todayEnd = todayStart + 86399999;
-    int todayIncome = 0;
-    int todayExpenses = 0;
-    for (final t in transactions) {
-      final ts = t.timestampMs;
-      if (ts < todayStart) break;
-      if (ts > todayEnd) continue;
-      if (t.txType == 'INCOME') {
-        todayIncome += t.amountCents;
-      } else if (t.txType == 'EXPENSE') {
-        todayExpenses += t.amountCents;
-      }
-    }
+    final accounts = summary?.accounts ?? const [];
+    final allAccounts = summary?.allAccounts ?? const [];
+    final accountsById = summary?.accountsById;
+    final transactions = summary?.recentTransactions ?? const [];
+    final todayIncome = summary?.todayIncomeCents ?? 0;
+    final todayExpenses = summary?.todayExpensesCents ?? 0;
 
     return Stack(
       children: [
@@ -203,6 +189,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                         RecentActivitySection(
                           transactions: transactions,
                           accounts: allAccounts,
+                          accountsById: accountsById,
                           onViewAll: () => widget.onNavigateTab(1),
                           onTapTransaction: widget.onTapTransactionPressed,
                           onEditTransaction: widget.onEditTransactionPressed,

@@ -217,11 +217,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
   @override
   Widget build(BuildContext context) {
     final summary = widget.vaultState.summary;
-    final allTransactions = summary?.recentTransactions ?? [];
-    final allAccounts = summary?.allAccounts ?? [];
-    final accountById = <String, Account>{
-      for (final a in allAccounts) a.id: a,
-    };
+    final allTransactions = summary?.recentTransactions ?? const [];
+    final accountById = summary?.accountsById ?? const <String, Account>{};
     final selectedFilter = widget.vaultState.selectedFilter;
     final queryLower = widget.vaultState.searchQuery.toLowerCase();
     final hasQuery = queryLower.isNotEmpty;

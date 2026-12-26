@@ -14,6 +14,28 @@ class VaultRepository {
   File? _dataFile;
   bool _initialized = false;
 
+  // Revision-tracked caches so repeated reads and tab switches do zero redundant work.
+  int _dataRevision = 0;
+  Future<void> _persistChain = Future<void>.value();
+  FinancialSummary? _cachedSummary;
+  int _cachedSummaryRevision = -1;
+  String? _cachedSummaryPeriod;
+  int _cachedSummaryDayKey = -1;
+  final Map<String, AnalyticsSummary> _analyticsCache = {};
+  int _analyticsCacheRevision = -1;
+  int _analyticsCacheDayKey = -1;
+
+  void _invalidateCaches() {
+    _dataRevision++;
+    _cachedSummary = null;
+    _cachedSummaryRevision = -1;
+    _cachedSummaryPeriod = null;
+    _analyticsCache.clear();
+    _analyticsCacheRevision = -1;
+  }
+
+  static int _dayKey(DateTime dt) => dt.year * 10000 + dt.month * 100 + dt.day;
+
   final List<Account> _accounts = [];
   final List<Transaction> _transactions = [];
   final List<Budget> _budgets = [];
@@ -31,7 +53,7 @@ class VaultRepository {
     return _categoryColors[category.trim()] ?? defaultCategoryColor;
   }
 
-  static String _stripEmoji(String text) {
+  static String stripLeadingEmoji(String text) {
     final trimmed = text.trimLeft();
     if (trimmed.isEmpty) return '';
     final cp = trimmed.runes.first;
@@ -574,22 +596,32 @@ class VaultRepository {
   }
 
   Future<void> _persist() async {
-    try {
-      if (_dataFile != null) {
-        final data = {
-          'coreV2': true,
-          'accounts': _accounts.map((a) => a.toJson()).toList(),
-          'transactions': _transactions.map((t) => t.toJson()).toList(),
-          'budgets': _budgets.map((b) => b.toJson()).toList(),
-          'expenseCategories': _expenseCategories,
-          'incomeCategories': _incomeCategories,
-          'categoryColors': _categoryColors,
-        };
-        await _dataFile!.writeAsString(jsonEncode(data), flush: true);
+    _invalidateCaches();
+    final file = _dataFile;
+    if (file == null) return;
+
+    // Snapshot payload immediately so subsequent mutations never race with encoding.
+    final payload = jsonEncode({
+      'coreV2': true,
+      'accounts': _accounts.map((a) => a.toJson()).toList(),
+      'transactions': _transactions.map((t) => t.toJson()).toList(),
+      'budgets': _budgets.map((b) => b.toJson()).toList(),
+      'expenseCategories': _expenseCategories,
+      'incomeCategories': _incomeCategories,
+      'categoryColors': _categoryColors,
+    });
+
+    // Serialize atomic write (.tmp -> rename) so rapid edits never corrupt the vault file.
+    _persistChain = _persistChain.then((_) async {
+      try {
+        final tmpFile = File('${file.path}.tmp');
+        await tmpFile.writeAsString(payload, flush: true);
+        await tmpFile.rename(file.path);
+      } catch (e) {
+        debugPrint('VaultRepository persist error: $e');
       }
-    } catch (e) {
-      debugPrint('VaultRepository persist error: $e');
-    }
+    });
+    await _persistChain;
   }
 
   /// Single-pass derived balances: openingBalanceCents + sum of transaction effects.
@@ -727,11 +759,114 @@ class VaultRepository {
     if (!_initialized) await init();
 
     final now = nowOverride ?? DateTime.now();
-    final balances = computeAccountBalances();
+    final currentDayKey = _dayKey(now);
+    final useCache = nowOverride == null;
 
-    // Active accounts sorted by user-defined sortOrder
-    final activeAccounts = _accounts.where((a) => !a.isArchived).toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    if (useCache &&
+        _cachedSummary != null &&
+        _cachedSummaryRevision == _dataRevision &&
+        _cachedSummaryPeriod == analyticsPeriod &&
+        _cachedSummaryDayKey == currentDayKey) {
+      return _cachedSummary;
+    }
+
+    // 1. Build accountsById (O(1) single source of truth), active list, and opening balances
+    final accountsById = <String, Account>{};
+    final balances = <String, int>{};
+    final activeAccounts = <Account>[];
+    for (final acc in _accounts) {
+      accountsById[acc.id] = acc;
+      balances[acc.id] = acc.openingBalanceCents;
+      if (!acc.isArchived) {
+        activeAccounts.add(acc);
+      }
+    }
+    activeAccounts.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+    // 2. Precompute period boundaries once as int timestamps (no DateTime allocations per row)
+    final todayStartMs = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    final todayEndMs = todayStartMs + 86399999;
+    final monthStartMs = DateTime(now.year, now.month, 1).millisecondsSinceEpoch;
+    final nextMonthStartMs = DateTime(now.year, now.month + 1, 1).millisecondsSinceEpoch;
+    final yearStartMs = DateTime(now.year, 1, 1).millisecondsSinceEpoch;
+    final nextYearStartMs = DateTime(now.year + 1, 1, 1).millisecondsSinceEpoch;
+    final weekStartMs = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1))
+        .millisecondsSinceEpoch;
+    final weekEndMs = weekStartMs + 7 * 86400000;
+
+    // 3. Index budgets by normalized category once (O(1) lookup instead of O(B * N) nested loop)
+    final budgetCount = _budgets.length;
+    final budgetSpent = List<int>.filled(budgetCount, 0);
+    final budgetIndicesByCat = <String, List<int>>{};
+    final catNormCache = <String, String>{};
+    String normCat(String raw) =>
+        catNormCache.putIfAbsent(raw, () => stripLeadingEmoji(raw).toLowerCase());
+
+    for (int i = 0; i < budgetCount; i++) {
+      final key = normCat(_budgets[i].category);
+      (budgetIndicesByCat[key] ??= <int>[]).add(i);
+    }
+
+    // 4. Single-pass over transactions: balances + cashflow totals + budget spent
+    int monthlyIncome = 0;
+    int monthlyExpenses = 0;
+    int todayIncome = 0;
+    int todayExpenses = 0;
+    int allTimeIncome = 0;
+    int allTimeExpenses = 0;
+
+    for (final tx in _transactions) {
+      final ts = tx.timestampMs;
+      final amt = tx.amountCents;
+      final type = tx.txType;
+
+      if (type == 'EXPENSE') {
+        if (balances.containsKey(tx.accountId)) {
+          balances[tx.accountId] = balances[tx.accountId]! - amt;
+        }
+        allTimeExpenses += amt;
+        if (ts >= monthStartMs && ts < nextMonthStartMs) {
+          monthlyExpenses += amt;
+        }
+        if (ts >= todayStartMs && ts <= todayEndMs) {
+          todayExpenses += amt;
+        }
+        final indices = budgetIndicesByCat[normCat(tx.category)];
+        if (indices != null) {
+          for (final bi in indices) {
+            final period = _budgets[bi].period.toUpperCase();
+            final inPeriod = period == 'WEEKLY'
+                ? (ts >= weekStartMs && ts < weekEndMs)
+                : (period == 'YEARLY'
+                    ? (ts >= yearStartMs && ts < nextYearStartMs)
+                    : (ts >= monthStartMs && ts < nextMonthStartMs));
+            if (inPeriod) {
+              budgetSpent[bi] += amt;
+            }
+          }
+        }
+      } else if (type == 'INCOME') {
+        if (balances.containsKey(tx.accountId)) {
+          balances[tx.accountId] = balances[tx.accountId]! + amt;
+        }
+        allTimeIncome += amt;
+        if (ts >= monthStartMs && ts < nextMonthStartMs) {
+          monthlyIncome += amt;
+        }
+        if (ts >= todayStartMs && ts <= todayEndMs) {
+          todayIncome += amt;
+        }
+      } else if (type == 'TRANSFER') {
+        if (balances.containsKey(tx.accountId)) {
+          balances[tx.accountId] = balances[tx.accountId]! - amt;
+        }
+        final toId = tx.toAccountId;
+        if (toId != null && balances.containsKey(toId)) {
+          balances[toId] = balances[toId]! + amt;
+        }
+      }
+    }
 
     int totalNet = 0;
     int totalAssets = 0;
@@ -740,40 +875,9 @@ class VaultRepository {
       final bal = balances[acc.id] ?? acc.openingBalanceCents;
       totalNet += bal;
       if (acc.accountType.toUpperCase() == 'CREDIT') {
-        if (bal < 0) {
-          totalLiabilities += bal.abs();
-        }
-      } else {
-        if (bal > 0) {
-          totalAssets += bal;
-        }
-      }
-    }
-
-    // Sort transactions newest first
-    final sortedTx = List<Transaction>.from(_transactions)
-      ..sort((a, b) => b.timestampMs.compareTo(a.timestampMs));
-
-    int monthlyIncome = 0;
-    int monthlyExpenses = 0;
-    int todayIncome = 0;
-    int todayExpenses = 0;
-    int allTimeIncome = 0;
-    int allTimeExpenses = 0;
-
-    for (final tx in sortedTx) {
-      final txDate = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs);
-      final isCurrentMonth = txDate.year == now.year && txDate.month == now.month;
-      final isToday = isCurrentMonth && txDate.day == now.day;
-
-      if (tx.txType == 'INCOME') {
-        allTimeIncome += tx.amountCents;
-        if (isCurrentMonth) monthlyIncome += tx.amountCents;
-        if (isToday) todayIncome += tx.amountCents;
-      } else if (tx.txType == 'EXPENSE') {
-        allTimeExpenses += tx.amountCents;
-        if (isCurrentMonth) monthlyExpenses += tx.amountCents;
-        if (isToday) todayExpenses += tx.amountCents;
+        if (bal < 0) totalLiabilities += bal.abs();
+      } else if (bal > 0) {
+        totalAssets += bal;
       }
     }
 
@@ -784,40 +888,35 @@ class VaultRepository {
           .clamp(0, 100);
     }
 
-    // Budgets count only EXPENSE transactions in their own period & category
-    final updatedBudgets = _budgets.map((b) {
-      final targetCat = _stripEmoji(b.category).toLowerCase();
-      int spent = 0;
-      for (final tx in sortedTx) {
-        if (tx.txType != 'EXPENSE') continue;
-        final txCat = _stripEmoji(tx.category).toLowerCase();
-        if (txCat != targetCat) continue;
+    // Reuse sorted transaction list across analytics period switches at the same revision
+    final List<Transaction> sortedTx;
+    if (useCache &&
+        _cachedSummary != null &&
+        _cachedSummaryRevision == _dataRevision) {
+      sortedTx = _cachedSummary!.recentTransactions;
+    } else {
+      sortedTx = List<Transaction>.from(_transactions)
+        ..sort((a, b) => b.timestampMs.compareTo(a.timestampMs));
+    }
 
-        final txDate = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs);
-        bool inPeriod = false;
-        switch (b.period.toUpperCase()) {
-          case 'WEEKLY':
-            final weekStart = DateTime(now.year, now.month, now.day)
-                .subtract(Duration(days: now.weekday - 1));
-            final weekEnd = weekStart.add(const Duration(days: 7));
-            inPeriod = !txDate.isBefore(weekStart) && txDate.isBefore(weekEnd);
-            break;
-          case 'YEARLY':
-            inPeriod = txDate.year == now.year;
-            break;
-          case 'MONTHLY':
-          default:
-            inPeriod = txDate.year == now.year && txDate.month == now.month;
-            break;
-        }
-        if (inPeriod) spent += tx.amountCents;
-      }
-      return b.copyWith(spentCents: spent);
-    }).toList();
+    final updatedBudgets = List<Budget>.generate(
+      budgetCount,
+      (i) => _budgets[i].copyWith(spentCents: budgetSpent[i]),
+      growable: false,
+    );
 
-    final analytics = computeAnalytics(analyticsPeriod, nowOverride: now);
+    if (_analyticsCacheRevision != _dataRevision ||
+        _analyticsCacheDayKey != currentDayKey) {
+      _analyticsCache.clear();
+      _analyticsCacheRevision = _dataRevision;
+      _analyticsCacheDayKey = currentDayKey;
+    }
+    final analytics = useCache
+        ? (_analyticsCache[analyticsPeriod] ??=
+            computeAnalytics(analyticsPeriod, nowOverride: now))
+        : computeAnalytics(analyticsPeriod, nowOverride: now);
 
-    return FinancialSummary(
+    final summary = FinancialSummary(
       totalAssetsCents: totalAssets,
       totalLiabilitiesCents: totalLiabilities,
       totalNetBalanceCents: totalNet,
@@ -828,13 +927,23 @@ class VaultRepository {
       allTimeIncomeCents: allTimeIncome,
       allTimeExpensesCents: allTimeExpenses,
       savingsRatePct: savingsRate,
-      accounts: activeAccounts,
+      accounts: List<Account>.unmodifiable(activeAccounts),
       allAccounts: List<Account>.unmodifiable(_accounts),
-      accountBalances: balances,
-      recentTransactions: sortedTx,
-      budgets: updatedBudgets,
+      accountsById: Map<String, Account>.unmodifiable(accountsById),
+      accountBalances: Map<String, int>.unmodifiable(balances),
+      recentTransactions: List<Transaction>.unmodifiable(sortedTx),
+      budgets: List<Budget>.unmodifiable(updatedBudgets),
       analytics: analytics,
     );
+
+    if (useCache) {
+      _cachedSummary = summary;
+      _cachedSummaryRevision = _dataRevision;
+      _cachedSummaryPeriod = analyticsPeriod;
+      _cachedSummaryDayKey = currentDayKey;
+    }
+
+    return summary;
   }
 
   Future<bool> insertTransaction({
@@ -1007,9 +1116,13 @@ class VaultRepository {
   }
 
   int countTransactionsForAccount(String accountId) {
-    return _transactions
-        .where((t) => t.accountId == accountId || t.toAccountId == accountId)
-        .length;
+    int count = 0;
+    for (final t in _transactions) {
+      if (t.accountId == accountId || t.toAccountId == accountId) {
+        count++;
+      }
+    }
+    return count;
   }
 
   /// Archives the account instead of mutating historical transactions.

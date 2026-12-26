@@ -63,8 +63,6 @@ class MorphingPrivacyAmount extends StatelessWidget {
   final int dotCount;
   final bool? isPrivate;
 
-  static final RegExp _commaRegex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-
   const MorphingPrivacyAmount({
     super.key,
     required this.cents,
@@ -82,22 +80,14 @@ class MorphingPrivacyAmount extends StatelessWidget {
     final private = isPrivate ?? CurrencyFormatter.overviewPrivacyMode;
 
     if (!private) {
-      final dollars = cents / 100.0;
-      final numStr = dollars.abs().toStringAsFixed(2).replaceAllMapped(
-            _commaRegex,
-            (m) => '${m[1]},',
-          );
-      String text;
+      final String text;
       if (prefix != null) {
-        if (prefix!.contains(r'$')) {
-          text = '$prefix$numStr';
-        } else {
-          text = '$prefix\$$numStr';
-        }
-      } else if (showSign) {
-        text = cents > 0 ? '+\$$numStr' : (cents < 0 ? '-\$$numStr' : '\$$numStr');
+        final formattedAbs = CurrencyFormatter.formatCents(cents.abs());
+        text = prefix!.contains(r'$')
+            ? '$prefix${formattedAbs.substring(1)}'
+            : '$prefix$formattedAbs';
       } else {
-        text = cents < 0 ? '-\$$numStr' : '\$$numStr';
+        text = CurrencyFormatter.formatCents(cents, showSign: showSign);
       }
       return Text(text, style: style);
     }

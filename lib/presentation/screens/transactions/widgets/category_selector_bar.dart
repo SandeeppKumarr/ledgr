@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../data/repositories/vault_repository.dart';
 import '../../../../state/vault_state.dart';
 
 class CategorySelectorBar extends StatefulWidget {
@@ -54,14 +55,9 @@ class CategorySelectorBar extends StatefulWidget {
     return String.fromCharCodes(runes.sublist(0, end));
   }
 
-  /// Returns the category name without any leading emoji.
-  static String stripLeadingEmoji(String text) {
-    final trimmed = text.trimLeft();
-    final emoji = extractLeadingEmoji(trimmed);
-    if (emoji.isEmpty) return trimmed.trim();
-    final rest = trimmed.substring(emoji.length).trim();
-    return rest.isNotEmpty ? rest : trimmed;
-  }
+  /// Returns the category name without any leading emoji (single source of truth).
+  static String stripLeadingEmoji(String text) =>
+      VaultRepository.stripLeadingEmoji(text);
 
   static IconData getCategoryIcon(String cat) {
     final lower = cat.toLowerCase();

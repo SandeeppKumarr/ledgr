@@ -10,6 +10,7 @@ import '../../../widgets/morphing_privacy_amount.dart';
 class RecentActivitySection extends StatefulWidget {
   final List<Transaction> transactions;
   final List<Account> accounts;
+  final Map<String, Account>? accountsById;
   final VoidCallback onViewAll;
   final Function(Transaction)? onTapTransaction;
   final Function(Transaction)? onEditTransaction;
@@ -19,6 +20,7 @@ class RecentActivitySection extends StatefulWidget {
     super.key,
     required this.transactions,
     this.accounts = const [],
+    this.accountsById,
     required this.onViewAll,
     this.onTapTransaction,
     this.onEditTransaction,
@@ -41,9 +43,10 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
 
   @override
   Widget build(BuildContext context) {
-    final accountById = <String, Account>{
-      for (final a in widget.accounts) a.id: a,
-    };
+    final accountById = widget.accountsById ??
+        <String, Account>{
+          for (final a in widget.accounts) a.id: a,
+        };
     final displayCount =
         widget.transactions.length < 5 ? widget.transactions.length : 5;
 

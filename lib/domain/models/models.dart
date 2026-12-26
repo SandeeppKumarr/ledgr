@@ -319,6 +319,7 @@ class FinancialSummary {
   final int savingsRatePct;
   final List<Account> accounts; // Active (non-archived) accounts in sortOrder
   final List<Account> allAccounts; // Including archived for historical lookups
+  final Map<String, Account> accountsById; // O(1) account lookup source of truth
   final Map<String, int> accountBalances; // accountId -> derived balanceCents
   final List<Transaction> recentTransactions;
   final List<Budget> budgets;
@@ -337,9 +338,50 @@ class FinancialSummary {
     required this.savingsRatePct,
     required this.accounts,
     required this.allAccounts,
+    required this.accountsById,
     required this.accountBalances,
     required this.recentTransactions,
     required this.budgets,
     required this.analytics,
   });
+
+  FinancialSummary copyWith({
+    int? totalAssetsCents,
+    int? totalLiabilitiesCents,
+    int? totalNetBalanceCents,
+    int? monthlyIncomeCents,
+    int? monthlyExpensesCents,
+    int? todayIncomeCents,
+    int? todayExpensesCents,
+    int? allTimeIncomeCents,
+    int? allTimeExpensesCents,
+    int? savingsRatePct,
+    List<Account>? accounts,
+    List<Account>? allAccounts,
+    Map<String, Account>? accountsById,
+    Map<String, int>? accountBalances,
+    List<Transaction>? recentTransactions,
+    List<Budget>? budgets,
+    AnalyticsSummary? analytics,
+  }) {
+    return FinancialSummary(
+      totalAssetsCents: totalAssetsCents ?? this.totalAssetsCents,
+      totalLiabilitiesCents: totalLiabilitiesCents ?? this.totalLiabilitiesCents,
+      totalNetBalanceCents: totalNetBalanceCents ?? this.totalNetBalanceCents,
+      monthlyIncomeCents: monthlyIncomeCents ?? this.monthlyIncomeCents,
+      monthlyExpensesCents: monthlyExpensesCents ?? this.monthlyExpensesCents,
+      todayIncomeCents: todayIncomeCents ?? this.todayIncomeCents,
+      todayExpensesCents: todayExpensesCents ?? this.todayExpensesCents,
+      allTimeIncomeCents: allTimeIncomeCents ?? this.allTimeIncomeCents,
+      allTimeExpensesCents: allTimeExpensesCents ?? this.allTimeExpensesCents,
+      savingsRatePct: savingsRatePct ?? this.savingsRatePct,
+      accounts: accounts ?? this.accounts,
+      allAccounts: allAccounts ?? this.allAccounts,
+      accountsById: accountsById ?? this.accountsById,
+      accountBalances: accountBalances ?? this.accountBalances,
+      recentTransactions: recentTransactions ?? this.recentTransactions,
+      budgets: budgets ?? this.budgets,
+      analytics: analytics ?? this.analytics,
+    );
+  }
 }

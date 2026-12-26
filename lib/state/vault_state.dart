@@ -63,11 +63,13 @@ class VaultState extends ChangeNotifier {
   }
 
   void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
     _searchQuery = query;
     notifyListeners();
   }
 
   void setFilter(String filter) {
+    if (_selectedFilter == filter) return;
     _selectedFilter = filter;
     notifyListeners();
   }
@@ -84,10 +86,7 @@ class VaultState extends ChangeNotifier {
 
   Account? findAccountById(String? accountId) {
     if (accountId == null || accountId.isEmpty) return null;
-    for (final acc in allAccounts) {
-      if (acc.id == accountId) return acc;
-    }
-    return null;
+    return _summary?.accountsById[accountId];
   }
 
   int countTransactionsForAccount(String accountId) {
@@ -280,23 +279,8 @@ class VaultState extends ChangeNotifier {
         if (targetIndex >= 0 && targetIndex < list.length) {
           final item = list.removeAt(oldIndex);
           list.insert(targetIndex, item);
-          _summary = FinancialSummary(
-            totalAssetsCents: _summary!.totalAssetsCents,
-            totalLiabilitiesCents: _summary!.totalLiabilitiesCents,
-            totalNetBalanceCents: _summary!.totalNetBalanceCents,
-            monthlyIncomeCents: _summary!.monthlyIncomeCents,
-            monthlyExpensesCents: _summary!.monthlyExpensesCents,
-            todayIncomeCents: _summary!.todayIncomeCents,
-            todayExpensesCents: _summary!.todayExpensesCents,
-            allTimeIncomeCents: _summary!.allTimeIncomeCents,
-            allTimeExpensesCents: _summary!.allTimeExpensesCents,
-            savingsRatePct: _summary!.savingsRatePct,
-            accounts: list,
-            allAccounts: _summary!.allAccounts,
-            accountBalances: _summary!.accountBalances,
-            recentTransactions: _summary!.recentTransactions,
-            budgets: _summary!.budgets,
-            analytics: _summary!.analytics,
+          _summary = _summary!.copyWith(
+            accounts: List<Account>.unmodifiable(list),
           );
         }
       }
