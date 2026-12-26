@@ -144,8 +144,8 @@ class _OverviewScreenState extends State<OverviewScreen> {
               ),
               // 2. Stepped Alpha-Fade Scroll Viewport behind 4 fixed Liquid Glass circles:
               // - Above buttons (0..16px): fades to 0% opacity (nothing touches Net Worth card)
-              // - Behind buttons (16..84px): very low opacity (~8%->22%) so scrolled content barely ghosts through glass
-              // - Below buttons (84..104px -> bottom): smooth ramp to 100% full opacity!
+              // - Behind buttons (16..92px): very low opacity (~8%->22%) so scrolled content barely ghosts through glass
+              // - Below buttons (92..104px -> bottom): short tight 12px ramp to 100% full opacity
               Expanded(
                 child: Stack(
                   children: [
@@ -160,15 +160,15 @@ class _OverviewScreenState extends State<OverviewScreen> {
                               Color(0x00FFFFFF), // 0px: fully gone before Net Worth
                               Color(0x14FFFFFF), // 16px: ~8% barely entering top of circles
                               Color(0x26FFFFFF), // 50px: ~15% subtle ghost behind circles
-                              Color(0x38FFFFFF), // 80px: ~22% gently exiting bottom of circles
-                              Color(0xFFFFFFFF), // 104px: 100% crisp below circles
+                              Color(0x38FFFFFF), // 92px: ~22% stays faint past bottom of circles (84px)
+                              Color(0xFFFFFFFF), // 104px: 100% crisp after short 12px ramp
                               Color(0xFFFFFFFF),
                             ],
                             stops: [
                               0.0,
                               (16.0 / h).clamp(0.0, 1.0),
                               (50.0 / h).clamp(0.0, 1.0),
-                              (80.0 / h).clamp(0.0, 1.0),
+                              (92.0 / h).clamp(0.0, 1.0),
                               (104.0 / h).clamp(0.0, 1.0),
                               1.0,
                             ],
