@@ -40,14 +40,29 @@ class AppColors {
       ? const Color(0xFFFAF7F1).withValues(alpha: 0.84)
       : const Color(0xFF161A26).withValues(alpha: 0.38);
   static Color get glassCard => isLight
-      ? const Color(0xFFFFFFFF).withValues(alpha: 0.68)
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.48)
       : const Color(0xFF151924).withValues(alpha: 0.22);
   static Color get glassBorder => isLight
-      ? const Color(0xFF1D1B18).withValues(alpha: 0.10)
+      ? const Color(0xFF1D1B18).withValues(alpha: 0.11)
       : Colors.white.withValues(alpha: 0.12);
   static Color get glassBorderLight => isLight
       ? const Color(0xFF1D1B18).withValues(alpha: 0.18)
       : Colors.white.withValues(alpha: 0.22);
+
+  /// Adapts bright neon category/account accent colors into rich, high-contrast
+  /// ink-grade tones in Light Mode while returning the exact original in Dark Mode.
+  static Color adaptAccent(Color color) {
+    if (!isLight) return color;
+    final hsl = HSLColor.fromColor(color);
+    if (hsl.lightness <= 0.38 && hsl.saturation >= 0.35) return color;
+    final targetLightness = hsl.hue >= 42 && hsl.hue <= 195
+        ? hsl.lightness.clamp(0.24, 0.34)
+        : hsl.lightness.clamp(0.26, 0.38);
+    return hsl
+        .withLightness(targetLightness)
+        .withSaturation((hsl.saturation * 0.92).clamp(0.42, 0.85))
+        .toColor();
+  }
 
   // Typography
   static Color get textPrimary =>

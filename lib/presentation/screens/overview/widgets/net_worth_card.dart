@@ -339,11 +339,13 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
       width: 98,
       height: 30,
       decoration: BoxDecoration(
-        color: const Color(0x0DFFFFFF),
+        color: AppColors.isLight
+            ? AppColors.ink(0.055)
+            : const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: AppColors.ink(0.10),
-          width: 0.8,
+          color: AppColors.ink(0.11),
+          width: 0.85,
         ),
       ),
       child: RepaintBoundary(
@@ -369,27 +371,34 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
         barBorderRadius: 15,
         indicatorBorderRadius: 14,
         indicatorExpansion: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
-        settings: const LiquidGlassSettings(
-          glassColor: Color(0x0AFFFFFF),
+        settings: LiquidGlassSettings(
+          glassColor: AppColors.isLight
+              ? const Color(0x181D1B18)
+              : const Color(0x0AFFFFFF),
           thickness: 24,
           blur: 1.5,
-          chromaticAberration: 0.015,
-          saturation: 1.6,
-          lightIntensity: 0.15,
-          ambientStrength: 0.2,
+          chromaticAberration: AppColors.isLight ? 0.005 : 0.015,
+          saturation: AppColors.isLight ? 1.1 : 1.6,
+          lightIntensity: AppColors.isLight ? 0.35 : 0.15,
+          ambientStrength: AppColors.isLight ? 0.35 : 0.2,
         ),
-        indicatorColor: const Color(0x38FFFFFF),
-        indicatorSettings: const LiquidGlassSettings(
-          glassColor: Color(0x40FFFFFF),
+        indicatorColor: AppColors.isLight
+            ? const Color(0xFFFFFFFF)
+            : const Color(0x38FFFFFF),
+        indicatorSettings: LiquidGlassSettings(
+          glassColor: AppColors.isLight
+              ? const Color(0xE8FFFFFF)
+              : const Color(0x40FFFFFF),
           thickness: 24,
           blur: 2.0,
-          chromaticAberration: 0.015,
-          lightIntensity: 0.40,
-          ambientStrength: 0.35,
+          chromaticAberration: AppColors.isLight ? 0.005 : 0.015,
+          lightIntensity: AppColors.isLight ? 0.55 : 0.40,
+          ambientStrength: AppColors.isLight ? 0.45 : 0.35,
         ),
         quality: GlassQuality.premium,
         backgroundQuality: GlassQuality.premium,
-        selectedLabelColor: Colors.white,
+        selectedLabelColor:
+            AppColors.isLight ? AppColors.textPrimary : Colors.white,
         unselectedLabelColor: AppColors.textSecondary,
         labelFontSize: 9.5,
         selectedLabelStyle: const TextStyle(
@@ -532,7 +541,9 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.40),
+                      color: AppColors.isLight
+                          ? const Color(0x1E2B241A)
+                          : Colors.black.withOpacity(0.40),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -582,7 +593,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                                   fontFamily: 'PlusJakartaSans',
                                                   fontSize: 10.5,
                                                   fontWeight: FontWeight.w800,
-                                                  color: const Color(0xFF022C1E).withOpacity(textOpacity),
+                                                  color: Colors.white.withValues(alpha: textOpacity),
                                                   letterSpacing: -0.2,
                                                 ),
                                               ),
@@ -627,7 +638,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                                   fontFamily: 'PlusJakartaSans',
                                                   fontSize: 10.5,
                                                   fontWeight: FontWeight.w800,
-                                                  color: AppColors.ink(textOpacity),
+                                                  color: Colors.white.withValues(alpha: textOpacity),
                                                   letterSpacing: -0.2,
                                                 ),
                                               ),

@@ -4,18 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Neutral Anodized Titanium + Overhead Studio Falloff background.
-/// Exact 1:1 port of the HTML preview using direct Canvas coordinates:
-/// - True neutral graphite/carbon base (`#12151C -> #0F1218 -> #0B0E14`)
-/// - Exact two-point radial studio spotlight in clean neutral silver-white
-/// - Subtle diagonal anodized bevel sheen (`0..w, 0..0.7*h`)
-/// - Very subtle lower ambient titanium bounce wash for low-brightness AMOLED depth
-/// - Cached 256×256 neutral mid-gray `softLight` micro-grain (zero color cast,
-///   zero brightness shift, kills OLED banding, zero GPU churn)
-///
-/// Legacy [primaryColor] and [secondaryColor] parameters are kept optional for
-/// call-site compatibility and intentionally ignored so every screen shares
-/// the same cohesive obsidian hardware backdrop.
+/// Shared adaptive backdrop:
+/// - Dark Mode: neutral-cool Anodized Titanium + Overhead Studio Falloff + neutral grain
+/// - Light Mode: warm off-white archival cotton paper with subtle light crumbles,
+///   gentle fold creases, organic fibers, and delicate tactile paper grain.
 class AmbientGlowOrbs extends StatefulWidget {
   final Color? primaryColor;
   final Color? secondaryColor;
@@ -32,41 +24,51 @@ class AmbientGlowOrbs extends StatefulWidget {
 
 class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
   static ui.Image? _cachedGrain;
-  static bool _isGenerating = false;
+  static ui.Image? _cachedPaperTile;
+  static bool _isGeneratingDark = false;
+  static bool _isGeneratingPaper = false;
   static final List<VoidCallback> _listeners = [];
 
   @override
   void initState() {
     super.initState();
-    if (_cachedGrain == null) {
-      _listeners.add(_onGrainReady);
-      _ensureGrainGenerated();
+    final needDark = !AppColors.isLight && _cachedGrain == null;
+    final needPaper = AppColors.isLight && _cachedPaperTile == null;
+    if (needDark || needPaper) {
+      _listeners.add(_onTextureReady);
+      if (needDark) _ensureGrainGenerated();
+      if (needPaper) _ensurePaperTileGenerated();
     }
   }
 
   @override
   void dispose() {
-    _listeners.remove(_onGrainReady);
+    _listeners.remove(_onTextureReady);
     super.dispose();
   }
 
-  void _onGrainReady() {
+  void _onTextureReady() {
     if (mounted) {
       setState(() {});
     }
   }
 
+  static void _notifyListeners() {
+    final pending = List<VoidCallback>.from(_listeners);
+    _listeners.clear();
+    for (final cb in pending) {
+      cb();
+    }
+  }
+
   static void _ensureGrainGenerated() {
-    if (_isGenerating || _cachedGrain != null) return;
-    _isGenerating = true;
+    if (_isGeneratingDark || _cachedGrain != null) return;
+    _isGeneratingDark = true;
 
     const size = 256;
     final pixels = Uint8List(size * size * 4);
     final rng = math.Random(11);
     for (int i = 0; i < size * size; i++) {
-      // Opaque neutral mid-gray noise (100..156, centered at exact 128).
-      // Valid premultiplied alpha (A = 255) and color-neutral under softLight —
-      // crisp anodized micro-grain visible both naked and through translucent glass.
       final v = 128 + (rng.nextInt(57) - 28);
       final idx = i * 4;
       pixels[idx] = v;
@@ -82,12 +84,150 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
       ui.PixelFormat.rgba8888,
       (ui.Image image) {
         _cachedGrain = image;
-        _isGenerating = false;
-        final pending = List<VoidCallback>.from(_listeners);
-        _listeners.clear();
-        for (final cb in pending) {
-          cb();
+        _isGeneratingDark = false;
+        _notifyListeners();
+      },
+    );
+  }
+
+  /// Generates a seamless 512×512 tactile crumpled archival paper texture
+  /// using tileable multi-octave value noise, soft folded ridge creases,
+  /// gentle directional lighting, fine cotton fibers, and micro tooth grain.
+  static void _ensurePaperTileGenerated() {
+    if (_isGeneratingPaper || _cachedPaperTile != null) return;
+    _isGeneratingPaper = true;
+
+    const size = 512;
+    const gridMax = 64;
+    final rng = math.Random(42);
+
+    // Tileable random lattice for smooth periodic value noise
+    double hash(int x, int y, int period, int seed) {
+      final wx = ((x % period) + period) % period;
+      final wy = ((y % period) + period) % period;
+      int h = wx * 374761393 + wy * 668265263 + seed * 1442695041;
+      h = (h ^ (h >> 13)) * 1274126177;
+      h = h ^ (h >> 16);
+      return (h & 0x7FFFFFFF) / 2147483647.0;
+    }
+
+    double smoothstep(double t) => t * t * (3.0 - 2.0 * t);
+
+    double tileNoise(double px, double py, int period, int seed) {
+      final gx = px * period;
+      final gy = py * period;
+      final ix = gx.floor();
+      final iy = gy.floor();
+      final fx = smoothstep(gx - ix);
+      final fy = smoothstep(gy - iy);
+
+      final v00 = hash(ix, iy, period, seed);
+      final v10 = hash(ix + 1, iy, period, seed);
+      final v01 = hash(ix, iy + 1, period, seed);
+      final v11 = hash(ix + 1, iy + 1, period, seed);
+
+      final top = v00 + (v10 - v00) * fx;
+      final bot = v01 + (v11 - v01) * fx;
+      return top + (bot - top) * fy;
+    }
+
+    // Build heightfield with soft paper crumbles (ridge creases + broad folds)
+    final heights = Float32List(size * size);
+    for (int y = 0; y < size; y++) {
+      final ny = y / size;
+      for (int x = 0; x < size; x++) {
+        final nx = x / size;
+
+        // Broad gentle paper undulation
+        final broad = tileNoise(nx, ny, 4, 1);
+
+        // Soft crumpled ridge creases (folded triangular ridges)
+        final r1 = 1.0 - (tileNoise(nx, ny, 5, 17) * 2.0 - 1.0).abs();
+        final r2 = 1.0 - (tileNoise(nx, ny, 9, 31) * 2.0 - 1.0).abs();
+        final r3 = 1.0 - (tileNoise(nx, ny, 16, 53) * 2.0 - 1.0).abs();
+
+        // Subtle sharper crease highlights
+        final crease = math.pow(r1, 2.6) * 0.48 +
+            math.pow(r2, 2.9) * 0.34 +
+            math.pow(r3, 2.4) * 0.18;
+
+        // Fine paper pulp unevenness
+        final pulp = tileNoise(nx, ny, 32, 89) * 0.18 +
+            tileNoise(nx, ny, gridMax, 131) * 0.10;
+
+        heights[y * size + x] = broad * 0.32 + crease * 0.56 + pulp;
+      }
+    }
+
+    // Shade heightfield with oblique upper-left warm daylight so crumbles pop softly
+    final pixels = Uint8List(size * size * 4);
+    for (int y = 0; y < size; y++) {
+      final yUp = (y - 1 + size) % size;
+      final yDn = (y + 1) % size;
+      for (int x = 0; x < size; x++) {
+        final xLt = (x - 1 + size) % size;
+        final xRt = (x + 1) % size;
+
+        final hC = heights[y * size + x];
+        final dx = heights[y * size + xRt] - heights[y * size + xLt];
+        final dy = heights[yDn * size + x] - heights[yUp * size + x];
+
+        // Gentle oblique bevel lighting from top-left (-0.7, -0.7)
+        final shade = (dx * -110.0) + (dy * -110.0) + (hC - 0.52) * 28.0;
+
+        // Fine cotton paper tooth speckle
+        final tooth = (rng.nextDouble() - 0.5) * 14.0;
+
+        final delta = shade + tooth;
+        // Neutral-warm slightly cream paper base around #F3EFE7 (243, 239, 231)
+        final r = (242.0 + delta).clamp(212.0, 255.0).toInt();
+        final g = (238.0 + delta * 0.99).clamp(207.0, 253.0).toInt();
+        final b = (229.0 + delta * 0.96).clamp(198.0, 248.0).toInt();
+
+        final idx = (y * size + x) * 4;
+        pixels[idx] = r;
+        pixels[idx + 1] = g;
+        pixels[idx + 2] = b;
+        pixels[idx + 3] = 255;
+      }
+    }
+
+    // Draw ~180 delicate short cotton fiber flecks directly into the pixel buffer
+    for (int i = 0; i < 180; i++) {
+      double fx = rng.nextDouble() * size;
+      double fy = rng.nextDouble() * size;
+      final angle = rng.nextDouble() * math.pi * 2.0;
+      final len = 6 + rng.nextInt(14);
+      final isLight = rng.nextBool();
+      final dfx = math.cos(angle);
+      final dfy = math.sin(angle);
+      for (int s = 0; s < len; s++) {
+        final px = ((fx.round() % size) + size) % size;
+        final py = ((fy.round() % size) + size) % size;
+        final idx = (py * size + px) * 4;
+        if (isLight) {
+          pixels[idx] = math.min(255, pixels[idx] + 7);
+          pixels[idx + 1] = math.min(255, pixels[idx + 1] + 6);
+          pixels[idx + 2] = math.min(255, pixels[idx + 2] + 5);
+        } else {
+          pixels[idx] = math.max(0, pixels[idx] - 9);
+          pixels[idx + 1] = math.max(0, pixels[idx + 1] - 9);
+          pixels[idx + 2] = math.max(0, pixels[idx + 2] - 10);
         }
+        fx += dfx;
+        fy += dfy;
+      }
+    }
+
+    ui.decodeImageFromPixels(
+      pixels,
+      size,
+      size,
+      ui.PixelFormat.rgba8888,
+      (ui.Image image) {
+        _cachedPaperTile = image;
+        _isGeneratingPaper = false;
+        _notifyListeners();
       },
     );
   }
@@ -100,6 +240,7 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
           child: CustomPaint(
             painter: _TitaniumBackdropPainter(
               grainTile: _cachedGrain,
+              paperTile: _cachedPaperTile,
               isLight: AppColors.isLight,
             ),
           ),
@@ -111,9 +252,9 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
 
 class _TitaniumBackdropPainter extends CustomPainter {
   final ui.Image? grainTile;
+  final ui.Image? paperTile;
   final bool isLight;
 
-  // Cached shaders keyed by Size + mode + grainTile so paint() allocates zero GPU objects per frame.
   static Size? _cachedSize;
   static bool? _cachedIsLight;
   static ui.Shader? _baseShader;
@@ -122,17 +263,27 @@ class _TitaniumBackdropPainter extends CustomPainter {
   static ui.Shader? _lowerBounceShader;
   static ui.Image? _cachedGrainTile;
   static ui.Shader? _grainShader;
+  static ui.Image? _cachedPaperRef;
+  static ui.Shader? _paperShader;
+
   static final Paint _rectPaint = Paint();
+  static final Paint _paperPaint = Paint()..filterQuality = FilterQuality.low;
   static final Paint _grainPaint = Paint()
     ..blendMode = BlendMode.softLight
     ..filterQuality = FilterQuality.none;
 
   const _TitaniumBackdropPainter({
     this.grainTile,
+    this.paperTile,
     required this.isLight,
   });
 
-  static void _ensureShaders(Size size, bool isLight, ui.Image? tile) {
+  static void _ensureShaders(
+    Size size,
+    bool isLight,
+    ui.Image? grain,
+    ui.Image? paper,
+  ) {
     if (_cachedSize != size || _cachedIsLight != isLight) {
       _cachedSize = size;
       _cachedIsLight = isLight;
@@ -140,27 +291,27 @@ class _TitaniumBackdropPainter extends CustomPainter {
       final h = size.height;
 
       if (isLight) {
-        // Warm archival off-white paper backdrop (#F7F4EE -> #F3EFE7 -> #EAE4D8)
+        // Gentle daylight falloff & soft warm paper edge vignette
         _baseShader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, h),
           const [
-            Color(0xFFF7F4EE),
-            Color(0xFFF3EFE7),
-            Color(0xFFEBE5DA),
+            Color(0xFFF6F2EA),
+            Color(0xFFF2EDE4),
+            Color(0xFFE8E1D4),
           ],
-          const [0.0, 0.52, 1.0],
+          const [0.0, 0.55, 1.0],
         );
 
         _spotShader = ui.Gradient.radial(
-          Offset(w * 0.5, h * 0.06),
+          Offset(w * 0.5, h * 0.04),
           w * 1.15,
           const [
-            Color.fromRGBO(255, 253, 248, 0.72),
-            Color.fromRGBO(252, 248, 240, 0.28),
-            Color.fromRGBO(243, 239, 231, 0.0),
+            Color.fromRGBO(255, 253, 249, 0.38),
+            Color.fromRGBO(250, 246, 238, 0.14),
+            Color.fromRGBO(242, 237, 228, 0.0),
           ],
-          const [0.0, 0.42, 1.0],
+          const [0.0, 0.45, 1.0],
           TileMode.clamp,
           null,
           Offset(w * 0.5, -h * 0.06),
@@ -172,19 +323,19 @@ class _TitaniumBackdropPainter extends CustomPainter {
           Offset(w, h * 0.72),
           const [
             Color.fromRGBO(255, 252, 245, 0.0),
-            Color.fromRGBO(255, 252, 245, 0.24),
+            Color.fromRGBO(255, 252, 245, 0.12),
             Color.fromRGBO(255, 252, 245, 0.0),
           ],
           const [0.0, 0.46, 0.54],
         );
 
         _lowerBounceShader = ui.Gradient.radial(
-          Offset(w * 0.5, h * 0.96),
-          w * 1.05,
+          Offset(w * 0.5, h * 0.98),
+          w * 1.1,
           const [
-            Color.fromRGBO(218, 208, 190, 0.26),
-            Color.fromRGBO(226, 218, 202, 0.08),
-            Color.fromRGBO(235, 229, 218, 0.0),
+            Color.fromRGBO(195, 184, 166, 0.22),
+            Color.fromRGBO(210, 200, 184, 0.06),
+            Color.fromRGBO(232, 225, 212, 0.0),
           ],
           const [0.0, 0.48, 1.0],
         );
@@ -239,10 +390,20 @@ class _TitaniumBackdropPainter extends CustomPainter {
       }
     }
 
-    if (tile != null && _cachedGrainTile != tile) {
-      _cachedGrainTile = tile;
+    if (grain != null && _cachedGrainTile != grain) {
+      _cachedGrainTile = grain;
       _grainShader = ui.ImageShader(
-        tile,
+        grain,
+        TileMode.repeated,
+        TileMode.repeated,
+        Matrix4.identity().storage,
+      );
+    }
+
+    if (paper != null && _cachedPaperRef != paper) {
+      _cachedPaperRef = paper;
+      _paperShader = ui.ImageShader(
+        paper,
         TileMode.repeated,
         TileMode.repeated,
         Matrix4.identity().storage,
@@ -252,8 +413,21 @@ class _TitaniumBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _ensureShaders(size, isLight, grainTile);
+    _ensureShaders(size, isLight, grainTile, paperTile);
     final rect = Offset.zero & size;
+
+    if (isLight && _paperShader != null) {
+      // Draw real crumpled archival paper tile as base, then soft daylight vignette
+      _paperPaint.shader = _paperShader;
+      canvas.drawRect(rect, _paperPaint);
+
+      _rectPaint.shader = _spotShader;
+      canvas.drawRect(rect, _rectPaint);
+
+      _rectPaint.shader = _lowerBounceShader;
+      canvas.drawRect(rect, _rectPaint);
+      return;
+    }
 
     _rectPaint.shader = _baseShader;
     canvas.drawRect(rect, _rectPaint);
@@ -267,17 +441,16 @@ class _TitaniumBackdropPainter extends CustomPainter {
     _rectPaint.shader = _lowerBounceShader;
     canvas.drawRect(rect, _rectPaint);
 
-    if (_grainShader != null) {
+    if (!isLight && _grainShader != null) {
       _grainPaint.shader = _grainShader;
-      _grainPaint.color = isLight
-          ? const Color.fromRGBO(255, 255, 255, 0.34)
-          : const Color(0xFFFFFFFF);
       canvas.drawRect(rect, _grainPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _TitaniumBackdropPainter oldDelegate) {
-    return oldDelegate.grainTile != grainTile || oldDelegate.isLight != isLight;
+    return oldDelegate.grainTile != grainTile ||
+        oldDelegate.paperTile != paperTile ||
+        oldDelegate.isLight != isLight;
   }
 }

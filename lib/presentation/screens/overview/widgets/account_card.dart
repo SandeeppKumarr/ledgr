@@ -82,7 +82,8 @@ class AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(account.colorValue);
+    final rawColor = Color(account.colorValue);
+    final color = AppColors.adaptAccent(rawColor);
     final icon = getIconForType(account.accountType);
     final label = formatTypeLabel(account.accountType);
     final balanceCents = vaultState.getAccountBalanceCents(account.id);
@@ -94,7 +95,7 @@ class AccountCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         borderRadius: 20,
         backgroundColor: AppColors.glassCard,
-        borderGradient: AppGradients.specularBorder,
+        borderGradient: AppColors.specularBorder,
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,14 +156,16 @@ class AccountCard extends StatelessWidget {
                   menuBorderRadius: 13,
                   itemBorderRadius: 9,
                   menuAlignment: GlassMenuAlignment.topRight,
-                  settings: const LiquidGlassSettings(
-                    glassColor: Color(0x0AFFFFFF),
+                  settings: LiquidGlassSettings(
+                    glassColor: AppColors.isLight
+                        ? const Color(0xECFAF6EE)
+                        : const Color(0x0AFFFFFF),
                     thickness: 22,
-                    blur: 1.2,
-                    chromaticAberration: 0.015,
-                    saturation: 1.4,
-                    lightIntensity: 0.15,
-                    ambientStrength: 0.2,
+                    blur: AppColors.isLight ? 4.0 : 1.2,
+                    chromaticAberration: AppColors.isLight ? 0.006 : 0.015,
+                    saturation: AppColors.isLight ? 1.1 : 1.4,
+                    lightIntensity: AppColors.isLight ? 0.45 : 0.15,
+                    ambientStrength: AppColors.isLight ? 0.40 : 0.2,
                   ),
                   quality: GlassQuality.premium,
                   triggerBuilder: (menuCtx, toggleMenu) {
@@ -195,12 +198,12 @@ class AccountCard extends StatelessWidget {
                   items: [
                     GlassMenuItem(
                       title: 'Edit',
-                      trailing: const Icon(Icons.edit_rounded, size: 14, color: Colors.white),
+                      trailing: Icon(Icons.edit_rounded, size: 14, color: AppColors.textPrimary),
                       height: 32,
-                      titleStyle: const TextStyle(
+                      titleStyle: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                       onTap: () {
                         if (onEdit != null) {

@@ -281,8 +281,9 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
   }
 
   Widget _buildCategoryIcon(String category, String txType) {
-    final color = Color(VaultRepository.instance.getCategoryColorValue(category));
-    final bgColor = color.withValues(alpha: 0.16);
+    final rawColor = Color(VaultRepository.instance.getCategoryColorValue(category));
+    final color = AppColors.adaptAccent(rawColor);
+    final bgColor = color.withValues(alpha: AppColors.isLight ? 0.12 : 0.16);
     final hasEmoji = CategorySelectorBar.startsWithEmoji(category);
 
     final Widget normalIcon;
