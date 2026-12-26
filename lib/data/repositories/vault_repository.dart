@@ -17,6 +17,7 @@ class VaultRepository {
   // Revision-tracked caches so repeated reads and tab switches do zero redundant work.
   int _dataRevision = 0;
   Future<void> _persistChain = Future<void>.value();
+  final ValueNotifier<bool> saveFailed = ValueNotifier<bool>(false);
   FinancialSummary? _cachedSummary;
   int _cachedSummaryRevision = -1;
   String? _cachedSummaryPeriod;
@@ -199,6 +200,11 @@ class VaultRepository {
       _initialized = true;
     } catch (e) {
       debugPrint('VaultRepository init error: $e');
+      // Never silently overwrite an unreadable vault file with demo data.
+      // Let VaultState display a safe error/retry screen instead.
+      if (_dataFile != null && await _dataFile!.exists()) {
+        rethrow;
+      }
       if (_accounts.isEmpty) {
         _seedStarterData();
       }
@@ -631,6 +637,8 @@ class VaultRepository {
     await _persist();
   }
 
+  Future<void> retrySave() => _persist();
+
   Future<void> _persist() async {
     _invalidateCaches();
     final file = _dataFile;
@@ -661,7 +669,9 @@ class VaultRepository {
         final tmpFile = File('${file.path}.tmp');
         await tmpFile.writeAsString(payload, flush: true);
         await tmpFile.rename(file.path);
+        saveFailed.value = false;
       } catch (e) {
+        saveFailed.value = true;
         debugPrint('VaultRepository persist error: $e');
       }
     });
@@ -1150,6 +1160,22 @@ class VaultRepository {
     _transactions.removeAt(idx);
     await _persist();
     return true;
+  }
+
+  Future<int> restoreTransactions(List<Transaction> items) async {
+    if (items.isEmpty) return 0;
+    final existingIds = _transactions.map((t) => t.id).toSet();
+    int restored = 0;
+    for (final tx in items) {
+      if (existingIds.add(tx.id)) {
+        _transactions.add(tx);
+        restored++;
+      }
+    }
+    if (restored > 0) {
+      await _persist();
+    }
+    return restored;
   }
 
   Future<int> removeTransactions(List<String> ids) async {

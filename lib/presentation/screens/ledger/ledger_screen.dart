@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/vault_haptics.dart';
 import '../../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
@@ -8,6 +9,7 @@ import '../../widgets/ambient_glow_orbs.dart';
 import '../../widgets/glass_card.dart';
 import '../overview/widgets/app_header.dart';
 import '../overview/widgets/recent_activity_section.dart';
+import 'ledger_index.dart';
 import 'widgets/filter_chips_row.dart';
 import 'widgets/search_filter_bar.dart';
 
@@ -46,6 +48,9 @@ class _LedgerScreenState extends State<LedgerScreen> {
   final GlobalKey _viewportKey = GlobalKey();
   final ValueNotifier<String?> _openTileIdNotifier = ValueNotifier<String?>(null);
   final Set<String> _selectedIds = {};
+  List<Transaction>? _indexedTransactions;
+  Map<String, Account>? _indexedAccounts;
+  LedgerIndex? _ledgerIndex;
 
   bool get _isSelectionMode => _selectedIds.isNotEmpty;
 
@@ -220,29 +225,20 @@ class _LedgerScreenState extends State<LedgerScreen> {
     final summary = widget.vaultState.summary;
     final allTransactions = summary?.recentTransactions ?? const [];
     final accountById = summary?.accountsById ?? const <String, Account>{};
-    final selectedFilter = widget.vaultState.selectedFilter;
-    final queryLower = widget.vaultState.searchQuery.toLowerCase();
-    final hasQuery = queryLower.isNotEmpty;
-
-    final filtered = <Transaction>[];
-    for (final tx in allTransactions) {
-      if (selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') continue;
-      if (selectedFilter == 'Income' && tx.txType != 'INCOME') continue;
-      if (selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') continue;
-      if (hasQuery) {
-        final fromAccName = accountById[tx.accountId]?.name.toLowerCase() ?? '';
-        final toAccName = tx.toAccountId == null
-            ? ''
-            : (accountById[tx.toAccountId!]?.name.toLowerCase() ?? '');
-        final matches = tx.payee.toLowerCase().contains(queryLower) ||
-            tx.category.toLowerCase().contains(queryLower) ||
-            tx.notes.toLowerCase().contains(queryLower) ||
-            fromAccName.contains(queryLower) ||
-            toAccName.contains(queryLower);
-        if (!matches) continue;
-      }
-      filtered.add(tx);
+    if (!identical(_indexedTransactions, allTransactions) ||
+        !identical(_indexedAccounts, accountById) ||
+        _ledgerIndex == null) {
+      _indexedTransactions = allTransactions;
+      _indexedAccounts = accountById;
+      _ledgerIndex = LedgerIndex(allTransactions, accountById);
     }
+    final results = _ledgerIndex!.filter(
+      widget.vaultState.selectedFilter,
+      widget.vaultState.searchQuery,
+      null, // No custom date range filter per user preference
+    );
+    final filtered = results.transactions;
+    final filteredTotalCents = results.totalCents;
 
     return Stack(
       children: [
@@ -275,6 +271,42 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 selectedFilter: widget.vaultState.selectedFilter,
                 onFilterSelected: widget.vaultState.setFilter,
               ),
+
+              if (filtered.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${filtered.length} ${filtered.length == 1 ? 'entry' : 'entries'}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMuted,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        CurrencyFormatter.formatCents(
+                          filteredTotalCents,
+                          showSign: widget.vaultState.selectedFilter != 'Transfers' &&
+                              filteredTotalCents != 0,
+                        ),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: widget.vaultState.selectedFilter == 'Transfers'
+                              ? AppColors.textSecondary
+                              : (filteredTotalCents >= 0
+                                  ? AppColors.emerald
+                                  : AppColors.coralText),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               // 2. Clipped Scrollable Viewport — GlassCard keeps its curved top corners
               // and 1px specular border intact underneath the pinned top chrome.

@@ -416,15 +416,62 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 ),
                 const SizedBox(height: 10),
 
-                // 3. To Account
-                Text(
-                  'TO ACCOUNT',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
-                  ),
+                // 3. To Account (with 1-tap Swap From ↔ To button)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'TO ACCOUNT',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: Colors.white.withOpacity(0.85),
+                      ),
+                    ),
+                    if (accounts.length >= 2)
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            final tmp = _fromAccountId;
+                            _fromAccountId = _toAccountId;
+                            _toAccountId = tmp;
+                          });
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(100),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.16),
+                              width: 0.85,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.swap_vert_rounded,
+                                size: 12.5,
+                                color: Colors.white.withOpacity(0.85),
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Swap',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withOpacity(0.85),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 AccountSelectorBar(

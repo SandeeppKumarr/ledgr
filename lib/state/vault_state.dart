@@ -12,6 +12,9 @@ class VaultState extends ChangeNotifier {
       : _repository = repository ?? VaultRepository.instance;
 
   bool _isLoading = true;
+  bool loadFailed = false;
+  ValueNotifier<bool> get saveFailed => _repository.saveFailed;
+  Future<void> retrySave() => _repository.retrySave();
   FinancialSummary? _summary;
   int _currentTabIndex = 0;
   String _searchQuery = '';
@@ -86,10 +89,18 @@ class VaultState extends ChangeNotifier {
   String get selectedFilter => _selectedFilter;
 
   Future<void> initialize() async {
+    loadFailed = false;
     _isLoading = true;
     notifyListeners();
 
-    await _repository.init();
+    try {
+      await _repository.init();
+    } catch (_) {
+      loadFailed = true;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
     _isPrivacyMode = _repository.defaultHiddenMode;
     CurrencyFormatter.overviewPrivacyMode = _isPrivacyMode;
     _syncGlobalsFromRepository();
@@ -281,6 +292,12 @@ class VaultState extends ChangeNotifier {
     final success = await _repository.removeTransaction(id);
     if (success) await refresh();
     return success;
+  }
+
+  Future<int> restoreTransactions(List<Transaction> items) async {
+    final count = await _repository.restoreTransactions(items);
+    if (count > 0) await refresh();
+    return count;
   }
 
   Future<int> deleteTransactions(List<String> ids) async {

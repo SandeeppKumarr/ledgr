@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/utils/vault_files.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
 import '../../widgets/glass_card.dart';
@@ -126,29 +127,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _exportJson() async {
     _hapticLight();
     final jsonText = widget.vaultState.exportJsonBackup();
-    await Clipboard.setData(ClipboardData(text: jsonText));
     final kb = (jsonText.length / 1024.0).toStringAsFixed(1);
-    if (!mounted) return;
-    _showToast(
-      icon: Icons.check_circle_outline_rounded,
-      iconColor: AppColors.emerald,
-      title: 'JSON Backup Copied',
-      subtitle: 'Full vault snapshot ($kb KB) placed on your clipboard.',
-    );
+    try {
+      final saved = await VaultFiles.saveBackup(text: jsonText, csv: false);
+      if (!mounted || !saved) return;
+      _showToast(
+        icon: Icons.check_circle_outline_rounded,
+        iconColor: AppColors.emerald,
+        title: 'JSON Backup Saved',
+        subtitle: 'Full vault snapshot ($kb KB) saved via file picker.',
+      );
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: jsonText));
+      if (!mounted) return;
+      _showToast(
+        icon: Icons.copy_rounded,
+        iconColor: AppColors.emerald,
+        title: 'JSON Backup Copied',
+        subtitle: 'File picker unavailable — copied ($kb KB) to clipboard.',
+      );
+    }
   }
 
   Future<void> _exportCsv() async {
     _hapticLight();
     final csvText = widget.vaultState.exportCsvTransactions();
-    await Clipboard.setData(ClipboardData(text: csvText));
     final count = widget.vaultState.summary?.recentTransactions.length ?? 0;
-    if (!mounted) return;
-    _showToast(
-      icon: Icons.check_circle_outline_rounded,
-      iconColor: AppColors.emerald,
-      title: 'CSV Transactions Copied',
-      subtitle: '$count entries ready to paste into any spreadsheet.',
-    );
+    try {
+      final saved = await VaultFiles.saveBackup(text: csvText, csv: true);
+      if (!mounted || !saved) return;
+      _showToast(
+        icon: Icons.check_circle_outline_rounded,
+        iconColor: AppColors.emerald,
+        title: 'CSV Transactions Saved',
+        subtitle: '$count entries saved via file picker.',
+      );
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: csvText));
+      if (!mounted) return;
+      _showToast(
+        icon: Icons.copy_rounded,
+        iconColor: AppColors.emerald,
+        title: 'CSV Transactions Copied',
+        subtitle: 'File picker unavailable — $count entries copied.',
+      );
+    }
   }
 
   void _showResetConfirmSheet() {

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_files.dart';
 import '../../../../core/utils/vault_haptics.dart';
 import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
@@ -160,7 +161,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Copy an offline snapshot directly to your clipboard.',
+                'Save directly to your device via Android’s file picker.',
                 style: TextStyle(
                   fontSize: 12.5,
                   color: Colors.white.withValues(alpha: 0.60),
@@ -174,16 +175,30 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 onTap: () async {
                   VaultHaptics.light();
                   final payload = widget.vaultState.exportJsonBackup();
-                  await Clipboard.setData(ClipboardData(text: payload));
                   final kb = (payload.length / 1024.0).toStringAsFixed(1);
                   if (ctx.mounted) Navigator.of(ctx).pop();
-                  if (context.mounted) {
+                  try {
+                    final saved = await VaultFiles.saveBackup(
+                      text: payload,
+                      csv: false,
+                    );
+                    if (!context.mounted || !saved) return;
                     _showToast(
                       context,
                       icon: Icons.check_circle_outline_rounded,
                       iconColor: AppColors.emerald,
+                      title: 'JSON Backup Saved',
+                      subtitle: 'Full vault snapshot ($kb KB) saved to device.',
+                    );
+                  } catch (_) {
+                    await Clipboard.setData(ClipboardData(text: payload));
+                    if (!context.mounted) return;
+                    _showToast(
+                      context,
+                      icon: Icons.copy_rounded,
+                      iconColor: AppColors.emerald,
                       title: 'JSON Backup Copied',
-                      subtitle: 'Full vault snapshot ($kb KB) on your clipboard.',
+                      subtitle: 'File picker unavailable — copied ($kb KB) to clipboard.',
                     );
                   }
                 },
@@ -196,17 +211,31 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 onTap: () async {
                   VaultHaptics.light();
                   final csv = widget.vaultState.exportCsvTransactions();
-                  await Clipboard.setData(ClipboardData(text: csv));
                   final count =
                       widget.vaultState.summary?.recentTransactions.length ?? 0;
                   if (ctx.mounted) Navigator.of(ctx).pop();
-                  if (context.mounted) {
+                  try {
+                    final saved = await VaultFiles.saveBackup(
+                      text: csv,
+                      csv: true,
+                    );
+                    if (!context.mounted || !saved) return;
                     _showToast(
                       context,
                       icon: Icons.check_circle_outline_rounded,
                       iconColor: AppColors.emerald,
+                      title: 'CSV Backup Saved',
+                      subtitle: '$count entries saved to device storage.',
+                    );
+                  } catch (_) {
+                    await Clipboard.setData(ClipboardData(text: csv));
+                    if (!context.mounted) return;
+                    _showToast(
+                      context,
+                      icon: Icons.copy_rounded,
+                      iconColor: AppColors.emerald,
                       title: 'CSV Copied to Clipboard',
-                      subtitle: '$count entries ready to paste into any sheet.',
+                      subtitle: 'File picker unavailable — $count entries copied.',
                     );
                   }
                 },

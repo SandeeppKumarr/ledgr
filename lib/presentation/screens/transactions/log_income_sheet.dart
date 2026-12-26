@@ -41,6 +41,7 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
   DateTime _selectedDateTime = DateTime.now();
   bool _isSubmitting = false;
   bool _showCalculator = false;
+  bool _showRecent = false;
 
   @override
   void initState() {
@@ -171,6 +172,195 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
         setState(() {});
       }
     });
+  }
+
+  List<Transaction> _recentIncome() {
+    final seen = <String>{};
+    final out = <Transaction>[];
+    final txs = widget.vaultState.summary?.recentTransactions ?? const <Transaction>[];
+    for (final tx in txs) {
+      if (tx.txType != 'INCOME') continue;
+      final key = '${tx.payee.toLowerCase()}|${tx.category.toLowerCase()}|${tx.amountCents}';
+      if (!seen.add(key)) continue;
+      out.add(tx);
+      if (out.length >= 6) break;
+    }
+    return out;
+  }
+
+  void _applyRecent(Transaction tx) {
+    HapticFeedback.selectionClick();
+    final accounts = widget.vaultState.accounts;
+    setState(() {
+      _payeeController.text = tx.payee;
+      _notesController.text = tx.notes;
+      _amount = tx.amountCents / 100.0;
+      _formula = _amount > 0 ? _amount.toStringAsFixed(2) : '';
+      _amountController.text = _amount > 0 ? _amount.toStringAsFixed(2) : '';
+      final cats = widget.vaultState.incomeCategories;
+      final clean = CategorySelectorBar.stripLeadingEmoji(tx.category).toLowerCase();
+      for (final c in cats) {
+        if (CategorySelectorBar.stripLeadingEmoji(c).toLowerCase() == clean) {
+          _selectedCategory = c;
+          break;
+        }
+      }
+      if (accounts.any((a) => a.id == tx.accountId)) {
+        _selectedAccountId = tx.accountId;
+      }
+      _showRecent = false;
+    });
+  }
+
+  Widget _buildRecentView() {
+    final recent = _recentIncome();
+    final accountsById = widget.vaultState.summary?.accountsById ?? const <String, Account>{};
+    return SizedBox(
+      height: 512.0 - 18.0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 4.5,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.60),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Repeat Income',
+                style: TextStyle(
+                  fontSize: 18.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: Colors.white,
+                  fontFamily: 'PlusJakartaSans',
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _showRecent = false);
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.18),
+                      width: 0.9,
+                    ),
+                  ),
+                  child: const Text(
+                    'Back',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: recent.isEmpty
+                ? Center(
+                    child: Text(
+                      'No recent income entries to repeat yet.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white.withOpacity(0.55),
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: recent.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) {
+                      final tx = recent[i];
+                      final title = tx.payee.trim().isNotEmpty
+                          ? tx.payee.trim()
+                          : CategorySelectorBar.stripLeadingEmoji(tx.category);
+                      final accName = accountsById[tx.accountId]?.name ?? 'Account';
+                      return Material(
+                        color: Colors.white.withOpacity(0.06),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(
+                            color: Colors.white.withOpacity(0.12),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: InkWell(
+                          onTap: () => _applyRecent(tx),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${CategorySelectorBar.stripLeadingEmoji(tx.category)} · $accName',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: Colors.white.withOpacity(0.58),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  CurrencyFormatter.formatCents(tx.amountCents, showSign: true),
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF34D399),
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildCalculatorView() {
@@ -359,8 +549,13 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
               key: const ValueKey('calc'),
               child: _buildCalculatorView(),
             )
-          : KeyedSubtree(
-              key: const ValueKey('form'),
+          : _showRecent
+              ? KeyedSubtree(
+                  key: const ValueKey('recent'),
+                  child: _buildRecentView(),
+                )
+              : KeyedSubtree(
+                  key: const ValueKey('form'),
               child: SizedBox(
             height: 512.0 - 18.0,
             child: Column(
@@ -381,15 +576,59 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                   ),
                 ),
 
-                Text(
-                  isEditing ? 'Edit Income' : 'Log Income',
-                  style: const TextStyle(
-                    fontSize: 18.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                    color: Colors.white,
-                    fontFamily: 'PlusJakartaSans',
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isEditing ? 'Edit Income' : 'Log Income',
+                      style: const TextStyle(
+                        fontSize: 18.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: Colors.white,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                    if (!isEditing && _recentIncome().isNotEmpty)
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          FocusScope.of(context).unfocus();
+                          setState(() => _showRecent = true);
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(100),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.16),
+                              width: 0.9,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.history_rounded,
+                                size: 13,
+                                color: Colors.white.withOpacity(0.85),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Recent',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withOpacity(0.88),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 10),
 

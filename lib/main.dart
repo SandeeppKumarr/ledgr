@@ -127,6 +127,7 @@ class _MainShellState extends State<MainShell>
   Transaction? _returnToReceiptTx;
   double _fromTransitionHeight = 386.0;
   bool _isLedgerSelectionMode = false;
+  final Set<int> _visitedTabs = {0};
   final ValueNotifier<int> _clearLedgerSelectionSignal = ValueNotifier<int>(0);
   bool _isDragging = false;
   double _dragHeight = 396.0;
@@ -317,8 +318,45 @@ class _MainShellState extends State<MainShell>
       cardHeight: 176.0,
       onConfirm: () async {
         HapticFeedback.heavyImpact();
+        final idSet = ids.toSet();
+        final removedItems = (widget.vaultState.summary?.recentTransactions ?? const <Transaction>[])
+            .where((tx) => idSet.contains(tx.id))
+            .toList();
         await widget.vaultState.deleteTransactions(ids);
         onCleared();
+        if (!mounted || removedItems.isEmpty) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: const Color(0xFF11141B),
+              margin: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: Colors.white.withOpacity(0.14),
+                  width: 0.9,
+                ),
+              ),
+              duration: const Duration(seconds: 4),
+              content: Text(
+                'Deleted ${removedItems.length} ${removedItems.length == 1 ? 'entry' : 'entries'}',
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              action: SnackBarAction(
+                label: 'UNDO',
+                textColor: AppColors.emerald,
+                onPressed: () {
+                  widget.vaultState.restoreTransactions(removedItems);
+                },
+              ),
+            ),
+          );
       },
     );
   }
@@ -843,8 +881,55 @@ class _MainShellState extends State<MainShell>
           ),
           body: Stack(
             children: [
-              // 1. Screens IndexedStack (TickerMode + RepaintBoundary = 0 visual change, huge battery win!)
-              IndexedStack(
+              // 1. Screens IndexedStack (lazy on-demand tab loading + TickerMode + RepaintBoundary)
+              Builder(
+                builder: (context) {
+                  _visitedTabs.add(currentTab);
+                  if (widget.vaultState.loadFailed) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.coralText,
+                              size: 36,
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Could not read your vault',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Your existing file was kept safe and was not overwritten.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            ElevatedButton(
+                              onPressed: () => widget.vaultState.initialize(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white.withOpacity(0.12),
+                                foregroundColor: AppColors.textPrimary,
+                              ),
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                  return IndexedStack(
                 index: currentTab,
                 children: [
                   RepaintBoundary(
@@ -868,45 +953,95 @@ class _MainShellState extends State<MainShell>
                   RepaintBoundary(
                     child: TickerMode(
                       enabled: currentTab == 1,
-                      child: LedgerScreen(
-                        vaultState: widget.vaultState,
-                        onLogEntryPressed: () => _openLogExpenseSheet(),
-                        onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
-                        onEditTransactionPressed: (tx) => _onEditTransaction(tx),
-                        onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
-                        onDeleteMultiplePressed: _openDeleteMultipleTransactionsConfirmation,
-                        onSelectionModeChanged: (active) {
-                          if (_isLedgerSelectionMode != active) {
-                            setState(() => _isLedgerSelectionMode = active);
-                          }
-                        },
-                        clearSelectionSignal: _clearLedgerSelectionSignal,
-                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                      ),
+                      child: _visitedTabs.contains(1)
+                          ? LedgerScreen(
+                              vaultState: widget.vaultState,
+                              onLogEntryPressed: () => _openLogExpenseSheet(),
+                              onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
+                              onEditTransactionPressed: (tx) => _onEditTransaction(tx),
+                              onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
+                              onDeleteMultiplePressed: _openDeleteMultipleTransactionsConfirmation,
+                              onSelectionModeChanged: (active) {
+                                if (_isLedgerSelectionMode != active) {
+                                  setState(() => _isLedgerSelectionMode = active);
+                                }
+                              },
+                              clearSelectionSignal: _clearLedgerSelectionSignal,
+                              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                              onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
                   RepaintBoundary(
                     child: TickerMode(
                       enabled: currentTab == 2,
-                      child: AnalyticsScreen(
-                        vaultState: widget.vaultState,
-                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                      ),
+                      child: _visitedTabs.contains(2)
+                          ? AnalyticsScreen(
+                              vaultState: widget.vaultState,
+                              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                              onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
                   RepaintBoundary(
                     child: TickerMode(
                       enabled: currentTab == 3,
-                      child: BudgetsScreen(
-                        vaultState: widget.vaultState,
-                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                      ),
+                      child: _visitedTabs.contains(3)
+                          ? BudgetsScreen(
+                              vaultState: widget.vaultState,
+                              onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                              onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
                 ],
+              );
+                },
+              ),
+
+              // 1b. Non-intrusive save-failure retry warning banner
+              ValueListenableBuilder<bool>(
+                valueListenable: widget.vaultState.saveFailed,
+                builder: (context, failed, _) {
+                  if (!failed) return const SizedBox.shrink();
+                  return Positioned(
+                    top: MediaQuery.of(context).padding.top + 8,
+                    left: 16,
+                    right: 16,
+                    child: Material(
+                      color: const Color(0xEE1A1216),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(
+                          color: AppColors.coralText.withOpacity(0.45),
+                          width: 1,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.warning_amber_rounded, color: AppColors.coralText, size: 18),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Changes could not be saved to disk.',
+                                style: TextStyle(color: AppColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => widget.vaultState.retrySave(),
+                              child: const Text('Retry', style: TextStyle(color: AppColors.coralText, fontWeight: FontWeight.w700)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
 
               // 2. Full-Screen Tap-to-Dismiss Scrim (Crystal clear, NO blur)
