@@ -147,11 +147,11 @@ class AccountCard extends StatelessWidget {
                   ],
                 ),
 
-                // Compact Fluid Glass Menu (tight, sleek proportions)
+                // Compact iOS-style Liquid Glass Menu (text left, icon right — zero wasted gap, full "Delete")
                 GlassMenu(
-                  menuWidth: 108,
-                  menuBorderRadius: 12,
-                  itemBorderRadius: 8,
+                  menuWidth: 112,
+                  menuBorderRadius: 13,
+                  itemBorderRadius: 9,
                   menuAlignment: GlassMenuAlignment.topRight,
                   settings: const LiquidGlassSettings(
                     glassColor: Color(0x0AFFFFFF),
@@ -193,10 +193,10 @@ class AccountCard extends StatelessWidget {
                   items: [
                     GlassMenuItem(
                       title: 'Edit',
-                      icon: const Icon(Icons.edit_rounded, size: 13.5, color: Colors.white),
-                      height: 30,
+                      trailing: const Icon(Icons.edit_rounded, size: 14, color: Colors.white),
+                      height: 32,
                       titleStyle: const TextStyle(
-                        fontSize: 12.0,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
                       ),
@@ -212,12 +212,13 @@ class AccountCard extends StatelessWidget {
                     const GlassMenuDivider(height: 2),
                     GlassMenuItem(
                       title: 'Delete',
-                      icon: const Icon(Icons.delete_rounded, size: 13.5, color: Color(0xFFEF4444)),
-                      height: 30,
+                      trailing: const Icon(Icons.delete_rounded, size: 14, color: Color(0xFFF87171)),
+                      height: 32,
                       isDestructive: true,
                       titleStyle: const TextStyle(
-                        fontSize: 12.0,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w500,
+                        color: Color(0xFFF87171),
                       ),
                       onTap: () {
                         Future.delayed(
