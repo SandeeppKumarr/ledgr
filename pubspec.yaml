@@ -1,5 +1,5 @@
 name: expense_app
-description: "A new Flutter project with Rust backend."
+description: "Ledgr — Offline-first personal finance vault with an Anodized Titanium & Obsidian Liquid Glass UI."
 publish_to: 'none'
 
 version: 1.0.0+5
