@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
@@ -41,7 +42,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   }
 
   void _openBudgetSheet({Budget? initialBudget, String? initialCategory}) {
-    HapticFeedback.lightImpact();
+    VaultHaptics.light();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -65,7 +66,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   }
 
   Future<void> _handleDeleteBudget(Budget budget) async {
-    HapticFeedback.mediumImpact();
+    VaultHaptics.medium();
     final removed = await widget.vaultState.removeBudget(budget.id);
     if (!removed || !mounted) return;
 
@@ -76,7 +77,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xF0151924),
+          backgroundColor: const Color(0xFF11141B),
           elevation: 0,
           margin: const EdgeInsets.fromLTRB(20, 0, 20, 96),
           shape: RoundedRectangleBorder(
@@ -128,9 +129,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final filteredBudgets = <Budget>[];
 
     for (final b in budgets) {
-      totalLimit += b.limitCents;
-      totalSpent += b.spentCents;
-      if (b.period.toUpperCase() != 'MONTHLY') {
+      if (b.period.toUpperCase() == 'MONTHLY') {
+        totalLimit += b.limitCents;
+        totalSpent += b.spentCents;
+      } else {
         nonMonthlyCount++;
       }
 

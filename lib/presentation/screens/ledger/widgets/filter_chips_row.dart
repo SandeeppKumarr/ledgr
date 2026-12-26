@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 
 class FilterChipsRow extends StatelessWidget {
   final String selectedFilter;
@@ -31,7 +32,7 @@ class FilterChipsRow extends StatelessWidget {
             final isSelected = selectedFilter == filter;
             return GestureDetector(
               onTap: () {
-                HapticFeedback.selectionClick();
+                VaultHaptics.selection();
                 onFilterSelected(filter);
               },
               behavior: HitTestBehavior.opaque,

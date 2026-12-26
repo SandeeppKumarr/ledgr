@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
 import '../../widgets/obsidian_calculator_keypad.dart';
@@ -160,7 +161,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
   }
 
   Widget _buildCalculatorView() {
-    final resultText = '\$${_amount.toStringAsFixed(2)}';
+    final resultText = '${CurrencyFormatter.currencySymbol}${_amount.toStringAsFixed(2)}';
     final exprText = _formula.isNotEmpty ? _formula : '0';
 
     return SizedBox(
@@ -227,7 +228,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 Row(
                   children: [
                     Text(
-                      '\$',
+                      CurrencyFormatter.currencySymbol,
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
@@ -460,7 +461,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        '\$',
+                        CurrencyFormatter.currencySymbol,
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.w800,

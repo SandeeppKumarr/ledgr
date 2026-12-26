@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../transactions/widgets/category_selector_bar.dart';
@@ -290,7 +291,7 @@ class _AlertCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        VaultHaptics.selection();
         onTap();
       },
       behavior: HitTestBehavior.opaque,
@@ -315,7 +316,7 @@ class _UnbudgetedPill extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        VaultHaptics.selection();
         onTap();
       },
       behavior: HitTestBehavior.opaque,

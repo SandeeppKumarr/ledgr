@@ -398,7 +398,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
                           const SizedBox(height: 14),
 
-                          // Nano Banana 3 drop-in note
+                          // Subtle avatar guidance note
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
@@ -424,7 +424,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Custom Nano Banana 3 avatars drop into assets/images/avatar_01..10.png.',
+                                    'Choose an emblem for your offline vault profile.',
                                     style: TextStyle(
                                       fontFamily: 'PlusJakartaSans',
                                       fontSize: 11,

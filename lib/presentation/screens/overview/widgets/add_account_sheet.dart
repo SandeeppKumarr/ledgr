@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../state/vault_state.dart';
 
 class AddAccountSheet extends StatefulWidget {
@@ -306,7 +307,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      _selectedType == 'CREDIT' ? '-\$' : '\$',
+                      _selectedType == 'CREDIT'
+                          ? '-${CurrencyFormatter.currencySymbol}'
+                          : CurrencyFormatter.currencySymbol,
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,

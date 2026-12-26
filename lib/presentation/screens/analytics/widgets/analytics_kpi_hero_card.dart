@@ -167,7 +167,13 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              'Net surplus across $periodLabel window',
+              !hasActivity
+                  ? 'No cash flow recorded across $periodLabel window'
+                  : (netCents > 0
+                      ? 'Net surplus across $periodLabel window'
+                      : (netCents < 0
+                          ? 'Net deficit across $periodLabel window'
+                          : 'Break even across $periodLabel window')),
               style: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
@@ -246,9 +252,13 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _buildMetricCell(
-                            label: 'AVG / MONTH',
+                            label: periodLabel == '1M'
+                                ? 'DAILY AVG'
+                                : 'AVG / MONTH',
                             value: CurrencyFormatter.formatCents(
-                              avgMonthlyCents,
+                              periodLabel == '1M'
+                                  ? (summary?.avgDailySpendCents ?? 0)
+                                  : avgMonthlyCents,
                             ),
                             valueColor: AppColors.textPrimary,
                           ),
@@ -259,7 +269,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                         ),
                         Expanded(
                           child: _buildMetricCell(
-                            label: 'TRANSACTIONS',
+                            label: 'ENTRIES',
                             value: '$txCount',
                             valueColor: AppColors.textPrimary,
                           ),

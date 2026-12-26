@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
@@ -54,34 +55,39 @@ class _OverviewScreenState extends State<OverviewScreen> {
     super.dispose();
   }
 
-  void _showExportModal(BuildContext context) {
-    HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
+  void _showToast(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.shield_rounded,
-                color: AppColors.emerald, size: 20),
+            Icon(icon, color: iconColor, size: 19),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Ledger Export Ready',
-                    style: TextStyle(
-                      color: Colors.white,
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    'Encrypted CSV & JSON snapshot saved to device storage.',
+                    subtitle,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: 0.65),
+                      fontSize: 11.5,
                     ),
                   ),
                 ],
@@ -89,17 +95,196 @@ class _OverviewScreenState extends State<OverviewScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF131A26),
+        backgroundColor: const Color(0xFF11141B),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.white.withOpacity(0.14),
+            color: Colors.white.withValues(alpha: 0.14),
             width: 1,
           ),
         ),
         duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  void _showExportModal(BuildContext context) {
+    VaultHaptics.light();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (ctx) {
+        final bottomSafe = MediaQuery.of(ctx).viewPadding.bottom;
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            12,
+            20,
+            (bottomSafe > 16 ? bottomSafe : 16) + 8,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xEB0E1117),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(
+              top: BorderSide(
+                color: Colors.white.withValues(alpha: 0.14),
+                width: 1.0,
+              ),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Export Vault Backup',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Copy an offline snapshot directly to your clipboard.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: Colors.white.withValues(alpha: 0.60),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildExportOptionTile(
+                icon: Icons.data_object_rounded,
+                title: 'JSON Backup',
+                subtitle: 'Full accounts, transactions, budgets & preferences',
+                onTap: () async {
+                  VaultHaptics.light();
+                  final payload = widget.vaultState.exportJsonBackup();
+                  await Clipboard.setData(ClipboardData(text: payload));
+                  final kb = (payload.length / 1024.0).toStringAsFixed(1);
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                  if (context.mounted) {
+                    _showToast(
+                      context,
+                      icon: Icons.check_circle_outline_rounded,
+                      iconColor: AppColors.emerald,
+                      title: 'JSON Backup Copied',
+                      subtitle: 'Full vault snapshot ($kb KB) on your clipboard.',
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
+              _buildExportOptionTile(
+                icon: Icons.table_chart_outlined,
+                title: 'CSV Transactions',
+                subtitle: 'Spreadsheet-ready ledger of all entries',
+                onTap: () async {
+                  VaultHaptics.light();
+                  final csv = widget.vaultState.exportCsvTransactions();
+                  await Clipboard.setData(ClipboardData(text: csv));
+                  final count =
+                      widget.vaultState.summary?.recentTransactions.length ?? 0;
+                  if (ctx.mounted) Navigator.of(ctx).pop();
+                  if (context.mounted) {
+                    _showToast(
+                      context,
+                      icon: Icons.check_circle_outline_rounded,
+                      iconColor: AppColors.emerald,
+                      title: 'CSV Copied to Clipboard',
+                      subtitle: '$count entries ready to paste into any sheet.',
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildExportOptionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.05),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.11),
+          width: 1.0,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    width: 0.8,
+                  ),
+                ),
+                child: Icon(icon, size: 19, color: AppColors.textPrimary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Colors.white.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.copy_rounded,
+                size: 16,
+                color: Colors.white.withValues(alpha: 0.45),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -146,15 +331,21 @@ class _OverviewScreenState extends State<OverviewScreen> {
               QuickActionsRow(
                 vaultState: widget.vaultState,
                 onScanner: () {
-                  HapticFeedback.lightImpact();
-                  // Receipt scanner / camera button: no-op for now as requested
+                  VaultHaptics.light();
+                  _showToast(
+                    context,
+                    icon: Icons.qr_code_scanner_rounded,
+                    iconColor: AppColors.textPrimary,
+                    title: 'Receipt Scanner',
+                    subtitle: 'Offline OCR scanning is coming soon.',
+                  );
                 },
                 onSearch: () {
-                  HapticFeedback.lightImpact();
+                  VaultHaptics.light();
                   widget.onNavigateTab(1); // Jump to transactions search
                 },
                 onPrivacy: () {
-                  HapticFeedback.mediumImpact();
+                  VaultHaptics.medium();
                   widget.vaultState.togglePrivacyMode();
                 },
                 onExport: () {

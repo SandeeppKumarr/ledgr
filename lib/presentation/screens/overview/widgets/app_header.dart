@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../widgets/ledgr_avatar.dart';
 
 /// Clean top title bar matching the Obsidian Liquid Glass design language:
@@ -43,7 +44,7 @@ class AppHeader extends StatelessWidget {
             ),
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                VaultHaptics.light();
                 onMenuPressed?.call();
               },
               customBorder: const CircleBorder(),
@@ -81,7 +82,7 @@ class AppHeader extends StatelessWidget {
             shape: const CircleBorder(),
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                VaultHaptics.light();
                 onAvatarPressed?.call();
               },
               customBorder: const CircleBorder(),

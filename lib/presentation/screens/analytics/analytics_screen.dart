@@ -95,6 +95,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             periodLabel: selectedPeriod,
                           ),
                           const SizedBox(height: 16),
+                          SpendingInsightsCard(
+                            summary: analytics,
+                            periodLabel: selectedPeriod,
+                            onTapLargestExpense: (tx) {
+                              final query = tx.payee.trim().isNotEmpty
+                                  ? tx.payee.trim()
+                                  : CategorySelectorBar.stripLeadingEmoji(
+                                      tx.category,
+                                    );
+                              widget.vaultState.openLedgerWithSearch(query);
+                            },
+                          ),
+                          const SizedBox(height: 16),
                           CashflowTrendCard(
                             cashflow: cashflow,
                           ),
@@ -112,19 +125,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             onTapMerchant: (merchantName) {
                               widget.vaultState
                                   .openLedgerWithSearch(merchantName);
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          SpendingInsightsCard(
-                            summary: analytics,
-                            periodLabel: selectedPeriod,
-                            onTapLargestExpense: (tx) {
-                              final query = tx.payee.trim().isNotEmpty
-                                  ? tx.payee.trim()
-                                  : CategorySelectorBar.stripLeadingEmoji(
-                                      tx.category,
-                                    );
-                              widget.vaultState.openLedgerWithSearch(query);
                             },
                           ),
                           // Clearance above floating navbar (matching Overview's 100px rhythm)

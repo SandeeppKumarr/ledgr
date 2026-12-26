@@ -142,8 +142,8 @@ class _GlassCardState extends State<GlassCard> {
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          splashColor: AppColors.cyan.withOpacity(0.12),
-          highlightColor: AppColors.cyan.withOpacity(0.06),
+          splashColor: Colors.white.withOpacity(0.08),
+          highlightColor: Colors.white.withOpacity(0.04),
           child: innerContent,
         ),
       );

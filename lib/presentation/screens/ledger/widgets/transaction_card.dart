@@ -129,7 +129,7 @@ class TransactionCard extends StatelessWidget {
         break;
       case 'groceries':
         icon = Icons.shopping_basket_rounded;
-        color = AppColors.cyan;
+        color = const Color(0xFF93C5FD);
         break;
       case 'housing':
       case 'rent':

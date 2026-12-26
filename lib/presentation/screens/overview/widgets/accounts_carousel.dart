@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
@@ -33,7 +34,7 @@ class AccountsCarousel extends StatelessWidget {
         backgroundColor: AppColors.glassCard,
         borderGradient: AppGradients.specularBorder,
         onTap: () {
-          HapticFeedback.lightImpact();
+          VaultHaptics.light();
           onAddAccount();
         },
         child: Column(
@@ -42,14 +43,14 @@ class AccountsCarousel extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.cyan.withOpacity(0.14),
+                color: Colors.white.withOpacity(0.08),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.cyan.withOpacity(0.30),
-                  width: 0.8,
+                  color: Colors.white.withOpacity(0.18),
+                  width: 0.9,
                 ),
               ),
-              child: const Icon(Icons.add_rounded, color: AppColors.cyan, size: 22),
+              child: const Icon(Icons.add_rounded, color: AppColors.textPrimary, size: 22),
             ),
             const SizedBox(height: 8),
             Text(
@@ -90,7 +91,7 @@ class AccountsCarousel extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  VaultHaptics.selection();
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => ManageAccountsScreen(vaultState: vaultState),

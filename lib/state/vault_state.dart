@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/utils/currency_formatter.dart';
+import '../core/utils/vault_haptics.dart';
 import '../data/repositories/vault_repository.dart';
 import '../domain/models/models.dart';
 import '../presentation/screens/overview/widgets/app_header.dart';
@@ -32,6 +33,7 @@ class VaultState extends ChangeNotifier {
   void _syncGlobalsFromRepository() {
     CurrencyFormatter.showCents = _repository.showCents;
     CurrencyFormatter.currencyCode = _repository.currencyCode;
+    VaultHaptics.enabled = _repository.hapticsEnabled;
     AppHeader.globalAvatarIndex.value = _repository.avatarIndex;
   }
 

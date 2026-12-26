@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../../widgets/glass_card.dart';
@@ -57,7 +58,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
 
   void _toggleSelection(int index) {
     if (index < 0 || index >= widget.breakdown.length) return;
-    HapticFeedback.selectionClick();
+    VaultHaptics.selection();
     setState(() {
       _selectedIndex = (_selectedIndex == index) ? null : index;
     });
@@ -222,7 +223,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                       behavior: HitTestBehavior.opaque,
                       onTap: hasSelection
                           ? () {
-                              HapticFeedback.selectionClick();
+                              VaultHaptics.selection();
                               setState(() => _selectedIndex = null);
                             }
                           : null,
@@ -254,11 +255,11 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                                     ),
                                     const SizedBox(height: 2),
                                     const Text(
-                                      'Total Spent',
+                                      'Tap slice to focus',
                                       style: TextStyle(
-                                        fontSize: 10.5,
+                                        fontSize: 9.5,
                                         fontWeight: FontWeight.w500,
-                                        color: AppColors.textSecondary,
+                                        color: AppColors.textMuted,
                                       ),
                                     ),
                                   ],
@@ -364,7 +365,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                           key: ValueKey('cta_$_selectedIndex'),
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            HapticFeedback.lightImpact();
+                            VaultHaptics.light();
                             widget.onSelectCategory!(
                               _cleanCategory(selectedItem.category),
                             );

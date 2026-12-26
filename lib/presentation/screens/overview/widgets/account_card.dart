@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../domain/models/models.dart';
 import '../../../../state/vault_state.dart';
@@ -167,7 +168,7 @@ class AccountCard extends StatelessWidget {
                   triggerBuilder: (menuCtx, toggleMenu) {
                     return GestureDetector(
                       onTap: () {
-                        HapticFeedback.lightImpact();
+                        VaultHaptics.light();
                         toggleMenu();
                       },
                       behavior: HitTestBehavior.opaque,

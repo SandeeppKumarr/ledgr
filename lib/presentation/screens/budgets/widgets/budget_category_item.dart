@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/repositories/vault_repository.dart';
 import '../../../../domain/models/models.dart';
@@ -480,7 +481,7 @@ class BudgetCategoryItem extends StatelessWidget {
             onTap: onTap == null
                 ? null
                 : () {
-                    HapticFeedback.selectionClick();
+                    VaultHaptics.selection();
                     onTap!();
                   },
             child: Column(

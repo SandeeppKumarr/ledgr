@@ -80,12 +80,14 @@ class MorphingPrivacyAmount extends StatelessWidget {
     final private = isPrivate ?? CurrencyFormatter.overviewPrivacyMode;
 
     if (!private) {
+      final sym = CurrencyFormatter.currencySymbol;
       final String text;
       if (prefix != null) {
+        final localizedPrefix = prefix!.replaceAll(r'$', sym);
         final formattedAbs = CurrencyFormatter.formatCents(cents.abs());
-        text = prefix!.contains(r'$')
-            ? '$prefix${formattedAbs.substring(1)}'
-            : '$prefix$formattedAbs';
+        text = localizedPrefix.contains(sym)
+            ? '$localizedPrefix${formattedAbs.substring(sym.length)}'
+            : '$localizedPrefix$formattedAbs';
       } else {
         text = CurrencyFormatter.formatCents(cents, showSign: showSign);
       }
@@ -97,14 +99,15 @@ class MorphingPrivacyAmount extends StatelessWidget {
     final effectiveSpacing = dotSpacing ?? (effectiveDotSize * 0.38).clamp(2.5, 6.0);
     final effectiveColor = style.color ?? Colors.white;
 
-    // Resolve leading sign symbol
-    String leadingSymbol = '\$';
+    // Resolve leading sign symbol honoring active currency
+    final sym = CurrencyFormatter.currencySymbol;
+    String leadingSymbol = sym;
     if (prefix != null) {
-      leadingSymbol = prefix!;
+      leadingSymbol = prefix!.replaceAll(r'$', sym);
     } else if (showSign) {
-      leadingSymbol = cents > 0 ? '+\$' : (cents < 0 ? '-\$' : '\$');
+      leadingSymbol = cents > 0 ? '+$sym' : (cents < 0 ? '-$sym' : sym);
     } else if (cents < 0) {
-      leadingSymbol = '-\$';
+      leadingSymbol = '-$sym';
     }
 
     return Row(

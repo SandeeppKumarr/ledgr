@@ -326,8 +326,8 @@ class LedgrDrawer extends StatelessWidget {
                                     : Icons.visibility_outlined,
                                 label: 'Hidden Mode',
                                 subtitle: isPrivate
-                                    ? 'Balances masked'
-                                    : 'Balances visible',
+                                    ? 'Overview balances masked'
+                                    : 'Overview balances visible',
                                 trailing: Switch.adaptive(
                                   value: isPrivate,
                                   activeTrackColor:

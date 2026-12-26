@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 
 class TimeframeSelector extends StatelessWidget {
   final int selectedIndex;
@@ -35,7 +36,7 @@ class TimeframeSelector extends StatelessWidget {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  VaultHaptics.selection();
                   onSelected(index);
                 },
                 child: AnimatedContainer(

@@ -74,7 +74,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.cyan,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),

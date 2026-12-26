@@ -54,7 +54,7 @@ class TransactionReceiptSheet extends StatelessWidget {
     final String typeLabel =
         isTransfer ? 'Transfer' : (isIncome ? 'Income' : 'Expense');
     final Color typeColor = isTransfer
-        ? AppColors.cyan
+        ? const Color(0xFF93C5FD)
         : (isIncome ? AppColors.emerald : AppColors.coralText);
 
     final String amountText = isTransfer

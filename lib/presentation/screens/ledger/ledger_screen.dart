@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
@@ -79,7 +80,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   }
 
   void _toggleSelection(String id) {
-    HapticFeedback.selectionClick();
+    VaultHaptics.selection();
     setState(() {
       if (_selectedIds.contains(id)) {
         _selectedIds.remove(id);
@@ -91,7 +92,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   }
 
   void _toggleSelectAll(List<Transaction> filtered) {
-    HapticFeedback.selectionClick();
+    VaultHaptics.selection();
     setState(() {
       final allFilteredIds = filtered.map((t) => t.id).toSet();
       if (_selectedIds.length == allFilteredIds.length &&
@@ -106,7 +107,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   }
 
   void _clearSelection() {
-    HapticFeedback.lightImpact();
+    VaultHaptics.light();
     setState(() => _selectedIds.clear());
     widget.onSelectionModeChanged?.call(false);
   }
@@ -175,7 +176,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
             const SizedBox(width: 6),
             GestureDetector(
               onTap: () {
-                HapticFeedback.mediumImpact();
+                VaultHaptics.medium();
                 widget.onDeleteMultiplePressed?.call(
                   _selectedIds.toList(),
                   () {
@@ -265,7 +266,10 @@ class _LedgerScreenState extends State<LedgerScreen> {
                     ),
               const SizedBox(height: 4),
 
-              SearchFilterBar(onChanged: widget.vaultState.setSearchQuery),
+              SearchFilterBar(
+                query: widget.vaultState.searchQuery,
+                onChanged: widget.vaultState.setSearchQuery,
+              ),
 
               FilterChipsRow(
                 selectedFilter: widget.vaultState.selectedFilter,

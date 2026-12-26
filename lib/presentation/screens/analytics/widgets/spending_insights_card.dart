@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/vault_haptics.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../domain/models/models.dart';
 import '../../../widgets/glass_card.dart';
@@ -81,7 +82,7 @@ class SpendingInsightsCard extends StatelessWidget {
           valueColor: AppColors.coralText,
           onTap: onTapLargestExpense != null
               ? () {
-                  HapticFeedback.lightImpact();
+                  VaultHaptics.light();
                   onTapLargestExpense!(largest);
                 }
               : null,
