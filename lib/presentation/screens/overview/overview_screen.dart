@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../../widgets/glass_card.dart';
 import 'widgets/accounts_carousel.dart';
 import 'widgets/app_header.dart';
 import 'widgets/net_worth_card.dart';
@@ -44,6 +45,15 @@ class OverviewScreen extends StatefulWidget {
 }
 
 class _OverviewScreenState extends State<OverviewScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _showExportModal(BuildContext context) {
     HapticFeedback.mediumImpact();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -164,12 +174,18 @@ class _OverviewScreenState extends State<OverviewScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 2. Clipped Scrollable Viewport — Accounts & Activity tuck cleanly below buttons (no visible line!)
+              // 2. Clipped Scrollable Viewport — Account & Recent Activity cards keep their
+              // rounded top corners and glass border intact as they scroll underneath.
               Expanded(
                 child: ClipRect(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
+                  key: _viewportKey,
+                  child: ScrollViewportBoundary(
+                    controller: _scrollController,
+                    viewportKey: _viewportKey,
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AccountsCarousel(
@@ -195,6 +211,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     ),
                   ),
                 ),
+              ),
               ),
             ],
           ),
