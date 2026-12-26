@@ -31,7 +31,7 @@ class AmbientGlowOrbs extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Deep matte carbon vertical base
+              // 1. Deep cool obsidian / gunmetal vertical base
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -39,38 +39,38 @@ class AmbientGlowOrbs extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     stops: [0.0, 0.45, 1.0],
                     colors: [
-                      Color(0xFF12151B),
-                      Color(0xFF0B0C0F),
-                      Color(0xFF060709),
+                      Color(0xFF0F141D),
+                      Color(0xFF080B11),
+                      Color(0xFF04060A),
                     ],
                   ),
                 ),
               ),
-              // 2. Single neutral cool-silver overhead studio spotlight falloff
+              // 2. Single crisp cool ice-silver overhead studio spotlight falloff
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
-                    center: Alignment(0.0, -1.16),
-                    radius: 1.45,
-                    stops: [0.0, 0.36, 1.0],
+                    center: Alignment(0.0, -0.88),
+                    radius: 1.35,
+                    stops: [0.0, 0.40, 1.0],
                     colors: [
-                      Color(0x33DAE2F0), // ~20% cool silver overhead light
-                      Color(0x14AAB6C8), // ~8% steel falloff
+                      Color(0x3AC8DAFA), // ~23% cool ice-silver studio light
+                      Color(0x169BB4D8), // ~9% cool steel falloff
                       Color(0x00000000),
                     ],
                   ),
                 ),
               ),
-              // 3. Subtle diagonal anodized bevel sheen
+              // 3. Subtle cool diagonal anodized bevel sheen
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
-                    end: Alignment(1.0, 0.4),
+                    end: Alignment(1.0, 0.45),
                     stops: [0.0, 0.46, 0.54, 1.0],
                     colors: [
                       Color(0x00FFFFFF),
-                      Color(0x0CDCE4F0), // ~4.7% crisp metallic bevel
+                      Color(0x0FC8D8F5), // ~6% cool metallic bevel
                       Color(0x00FFFFFF),
                       Color(0x00FFFFFF),
                     ],
@@ -128,15 +128,17 @@ class _TitaniumGrainLayerState extends State<_TitaniumGrainLayer> {
     final pixels = Uint8List(size * size * 4);
     final rng = math.Random(11);
     for (int i = 0; i < size * size; i++) {
-      // Premultiplied RGBA8888 subtle matte micro-grain (0..~3.5% max, ~1.8% avg).
-      // IMPORTANT: decodeImageFromPixels expects PREMULTIPLIED RGB (R,G,B <= A)!
+      // Premultiplied RGBA8888 cool-tinted matte micro-grain (R < G < B <= A).
+      // Keeps dark AMOLED pixels cool slate instead of shifting warm/brownish.
       final isLight = rng.nextBool();
       final alpha = rng.nextInt(10); // 0..9
-      final rgb = isLight ? alpha : 0;
+      final r = isLight ? (alpha * 0.72).round() : 0;
+      final g = isLight ? (alpha * 0.86).round() : 0;
+      final b = isLight ? alpha : 0;
       final idx = i * 4;
-      pixels[idx] = rgb;
-      pixels[idx + 1] = rgb;
-      pixels[idx + 2] = rgb;
+      pixels[idx] = r;
+      pixels[idx + 1] = g;
+      pixels[idx + 2] = b;
       pixels[idx + 3] = alpha;
     }
 
