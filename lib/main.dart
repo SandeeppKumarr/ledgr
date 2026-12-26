@@ -1265,12 +1265,12 @@ class _MainShellState extends State<MainShell>
                             ? ClipRect(
                                 child: BackdropFilter(
                                   filter: ImageFilter.blur(
-                                    sigmaX: 7.0 * progress,
-                                    sigmaY: 7.0 * progress,
+                                    sigmaX: 1.8 * progress,
+                                    sigmaY: 1.8 * progress,
                                   ),
                                   child: Container(
                                     color: const Color(0xFFF3F2EE).withValues(
-                                      alpha: progress * 0.48,
+                                      alpha: progress * 0.28,
                                     ),
                                   ),
                                 ),
