@@ -70,6 +70,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 
   final FloatingPlusMorphController _morphController =
       FloatingPlusMorphController();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
   final _emojiController = TextEditingController();
   final _nameController = TextEditingController();
   int _selectedColorValue = _categoryColors.first.toARGB32();
@@ -79,6 +81,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _emojiController.dispose();
     _nameController.dispose();
     super.dispose();
@@ -138,9 +141,16 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     if (_categories.length <= 1) {
       HapticFeedback.vibrate();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('At least 1 category is required'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: const Text('At least 1 category is required'),
+          backgroundColor: const Color(0xFF11141B),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -158,7 +168,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Category limit reached (20 max)'),
-        backgroundColor: const Color(0xFF131A26),
+        backgroundColor: const Color(0xFF11141B),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
@@ -226,9 +236,16 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     if (_categories.length <= 1) {
       HapticFeedback.vibrate();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('At least 1 category is required'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: const Text('At least 1 category is required'),
+          backgroundColor: const Color(0xFF11141B),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -284,12 +301,94 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
 
                 return Stack(
                   children: [
-                    // Whole-page scrollable category list
-                    Positioned.fill(
-                      child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(0, 64, 0, 108),
-                      child: Column(
+                    Column(
+                      children: [
+                        // Pinned Top App Bar
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                          child: Row(
+                            children: [
+                              AdaptiveLiquidGlassLayer(
+                                settings: _glassSettings,
+                                quality: GlassQuality.premium,
+                                child: GlassButton.custom(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.of(context).pop();
+                                  },
+                                  width: 40,
+                                  height: 40,
+                                  shape: const LiquidOval(),
+                                  settings: _glassSettings,
+                                  quality: GlassQuality.premium,
+                                  ambientBaseLight: 0.0,
+                                  glowRadius: 0.0,
+                                  glowOpacity: 0.0,
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  widget.isIncome
+                                      ? 'Income Categories'
+                                      : 'Expense Categories',
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: Colors.white,
+                                    fontFamily: 'PlusJakartaSans',
+                                  ),
+                                ),
+                              ),
+                              AdaptiveLiquidGlassLayer(
+                                settings: _glassSettings,
+                                quality: GlassQuality.premium,
+                                child: AdaptiveGlass.grouped(
+                                  shape: const LiquidRoundedRectangle(
+                                    borderRadius: 16,
+                                  ),
+                                  quality: GlassQuality.premium,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    child: Text(
+                                      '${categories.length} of 20',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'PlusJakartaSans',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Clipped Scrollable Viewport (keeps GlassCard curved top corners & rims intact)
+                        Expanded(
+                          child: ClipRect(
+                            key: _viewportKey,
+                            child: ScrollViewportBoundary(
+                              controller: _scrollController,
+                              viewportKey: _viewportKey,
+                              child: SingleChildScrollView(
+                                controller: _scrollController,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(0, 6, 0, 108),
+                                child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Padding(
@@ -483,84 +582,9 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                       ),
                     ),
                     ),
-
-                    // Top App Bar
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                        child: Row(
-                          children: [
-                            AdaptiveLiquidGlassLayer(
-                              settings: _glassSettings,
-                              quality: GlassQuality.premium,
-                              child: GlassButton.custom(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  Navigator.of(context).pop();
-                                },
-                                width: 40,
-                                height: 40,
-                                shape: const LiquidOval(),
-                                settings: _glassSettings,
-                                quality: GlassQuality.premium,
-                                ambientBaseLight: 0.0,
-                                glowRadius: 0.0,
-                                glowOpacity: 0.0,
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                widget.isIncome
-                                    ? 'Income Categories'
-                                    : 'Expense Categories',
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
-                                  color: Colors.white,
-                                  fontFamily: 'PlusJakartaSans',
-                                ),
-                              ),
-                            ),
-                            AdaptiveLiquidGlassLayer(
-                              settings: _glassSettings,
-                              quality: GlassQuality.premium,
-                              child: AdaptiveGlass.grouped(
-                                shape: const LiquidRoundedRectangle(
-                                  borderRadius: 16,
-                                ),
-                                quality: GlassQuality.premium,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  child: Text(
-                                    '${categories.length} of 20',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: 'PlusJakartaSans',
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ),
+                    ),
+                    ],
                     ),
 
                     // Floating Bottom-Right '+' Droplet + Add/Edit Category Morph Card
@@ -647,10 +671,10 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.22),
+                    color: Colors.white.withValues(alpha: 0.16),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -677,10 +701,10 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.22),
+                      color: Colors.white.withValues(alpha: 0.16),
                     ),
                   ),
                   alignment: Alignment.centerLeft,
@@ -733,17 +757,17 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
               height: 44,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.22),
+                color: accentColor.withValues(alpha: 0.20),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.85),
-                  width: 1.4,
+                  color: accentColor.withValues(alpha: 0.65),
+                  width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(alpha: 0.30),
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
+                    color: accentColor.withValues(alpha: 0.20),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),

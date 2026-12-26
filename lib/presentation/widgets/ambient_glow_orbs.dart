@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 
 /// Neutral Anodized Titanium + Overhead Studio Falloff background.
 /// Exact 1:1 port of the HTML preview using direct Canvas coordinates:
-/// - True neutral graphite/carbon base (`#121418 -> #0A0B0E -> #060709`)
+/// - True neutral graphite/carbon base (`#12151C -> #0F1218 -> #0B0E14`)
 /// - Exact two-point radial studio spotlight in clean neutral silver-white
 /// - Subtle diagonal anodized bevel sheen (`0..w, 0..0.7*h`)
+/// - Very subtle lower ambient titanium bounce wash for low-brightness AMOLED depth
 /// - Cached 256×256 neutral mid-gray `softLight` micro-grain (zero color cast,
 ///   zero brightness shift, kills OLED banding, zero GPU churn)
 ///
@@ -115,17 +116,18 @@ class _TitaniumBackdropPainter extends CustomPainter {
     final h = size.height;
     final rect = Offset.zero & size;
 
-    // 1. Neutral-cool matte carbon vertical base (tiny nudge cooler than dead neutral)
+    // 1. Neutral-cool anodized titanium vertical base (gently lifted mid/bottom
+    // so low-brightness AMOLED screens never crush the lower half to flat black)
     final basePaint = Paint()
       ..shader = ui.Gradient.linear(
         Offset.zero,
         Offset(0, h),
         const [
           Color(0xFF12151C),
-          Color(0xFF0A0C11),
-          Color(0xFF06070A),
+          Color(0xFF0F1218),
+          Color(0xFF0B0E14),
         ],
-        const [0.0, 0.45, 1.0],
+        const [0.0, 0.48, 1.0],
       );
     canvas.drawRect(rect, basePaint);
 
@@ -161,6 +163,21 @@ class _TitaniumBackdropPainter extends CustomPainter {
         const [0.0, 0.46, 0.54],
       );
     canvas.drawRect(rect, sheenPaint);
+
+    // 3b. Subtle lower ambient titanium bounce wash so the bottom half and
+    // floating nav bar always have gentle titanium depth to refract
+    final lowerBouncePaint = Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(w * 0.5, h * 0.94),
+        w * 1.05,
+        const [
+          Color.fromRGBO(196, 206, 224, 0.065),
+          Color.fromRGBO(150, 162, 184, 0.025),
+          Color.fromRGBO(0, 0, 0, 0.0),
+        ],
+        const [0.0, 0.45, 1.0],
+      );
+    canvas.drawRect(rect, lowerBouncePaint);
 
     // 4. Neutral mid-gray micro-grain via softLight (zero color shift, zero TV static)
     final tile = grainTile;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../widgets/glass_card.dart';
 
@@ -16,14 +15,73 @@ class MonthlyHealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progressPct = (totalSpent / (totalLimit == 0 ? 1 : totalLimit)).clamp(0.0, 1.0);
+    final progressPct =
+        (totalSpent / (totalLimit == 0 ? 1 : totalLimit)).clamp(0.0, 1.0);
     final remaining = (totalLimit - totalSpent).clamp(0, totalLimit);
     final isOverBudget = totalSpent > totalLimit;
+    final isNearLimit = !isOverBudget && progressPct > 0.85;
+
+    final Color statusColor;
+    final Color statusBgColor;
+    final Color statusBorderColor;
+    final String statusLabel;
+    final Widget progressFill;
+
+    if (isOverBudget) {
+      statusColor = AppColors.coralText;
+      statusBgColor = AppColors.coral.withOpacity(0.16);
+      statusBorderColor = AppColors.coral.withOpacity(0.36);
+      statusLabel = 'OVER LIMIT';
+      progressFill = Container(
+        height: 10,
+        color: AppColors.coral,
+      );
+    } else if (isNearLimit) {
+      statusColor = AppColors.amber;
+      statusBgColor = AppColors.amber.withOpacity(0.14);
+      statusBorderColor = AppColors.amber.withOpacity(0.34);
+      statusLabel = 'NEAR LIMIT';
+      progressFill = Container(
+        height: 10,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFCD34D),
+              AppColors.amber,
+              Color(0xFFD97706),
+            ],
+            stops: [0.0, 0.45, 1.0],
+          ),
+        ),
+      );
+    } else {
+      statusColor = AppColors.emerald;
+      statusBgColor = AppColors.emerald.withOpacity(0.14);
+      statusBorderColor = AppColors.emerald.withOpacity(0.34);
+      statusLabel = 'ON TRACK';
+      progressFill = Container(
+        height: 10,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF34D399),
+              AppColors.emerald,
+              AppColors.emeraldDark,
+            ],
+            stops: [0.0, 0.40, 1.0],
+          ),
+        ),
+      );
+    }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
       child: GlassCard(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         borderRadius: 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,43 +92,47 @@ class MonthlyHealthCard extends StatelessWidget {
                 const Text(
                   'MONTHLY BUDGET',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12.0,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
+                    letterSpacing: 1.2,
                     color: AppColors.textSecondary,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.5,
+                    vertical: 3.5,
+                  ),
                   decoration: BoxDecoration(
-                    color: (isOverBudget ? AppColors.coral : AppColors.emerald).withOpacity(0.12),
+                    color: statusBgColor,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isOverBudget ? AppColors.coral : AppColors.emerald).withOpacity(0.3),
+                      color: statusBorderColor,
                       width: 0.8,
                     ),
                   ),
                   child: Text(
-                    isOverBudget ? 'OVER LIMIT' : 'ON TRACK',
+                    statusLabel,
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: isOverBudget ? AppColors.coral : AppColors.emerald,
+                      letterSpacing: 0.3,
+                      color: statusColor,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   CurrencyFormatter.formatCents(totalSpent),
                   style: const TextStyle(
-                    fontSize: 32,
+                    fontSize: 30,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -1,
+                    letterSpacing: -1.0,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -80,7 +142,7 @@ class MonthlyHealthCard extends StatelessWidget {
                   child: Text(
                     'of ${CurrencyFormatter.formatCents(totalLimit)}',
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textMuted,
                     ),
@@ -88,56 +150,88 @@ class MonthlyHealthCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Stack(
+            const SizedBox(height: 14),
+            // Inner frosted obsidian progress capsule (matches NetWorthCard's cash-flow panel)
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.04),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.08),
+                  width: 1.0,
+                ),
+              ),
+              child: Column(
                 children: [
                   Container(
-                    height: 8,
-                    color: Colors.white.withOpacity(0.08),
-                  ),
-                  FractionallySizedBox(
-                    widthFactor: progressPct,
-                    child: Container(
-                      height: 8,
-                      decoration: BoxDecoration(
-                        gradient: progressPct > 0.85
-                            ? AppGradients.coralGlow
-                            : AppGradients.cyanGlow,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.cyan.withOpacity(0.5),
-                            blurRadius: 8,
+                    height: 10,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B0D13),
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.12),
+                        width: 0.9,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+                      child: Stack(
+                        children: [
+                          if (progressPct > 0)
+                            FractionallySizedBox(
+                              widthFactor: progressPct,
+                              child: progressFill,
+                            ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 4,
+                            child: IgnorePointer(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withOpacity(0.18),
+                                      Colors.white.withOpacity(0.0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
+                  const SizedBox(height: 9),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${(progressPct * 100).toInt()}% spent',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
+                      ),
+                      Text(
+                        '${CurrencyFormatter.formatCents(remaining)} left',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${(progressPct * 100).toInt()}% spent',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.cyan,
-                  ),
-                ),
-                Text(
-                  '${CurrencyFormatter.formatCents(remaining)} left',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ],
             ),
           ],
         ),

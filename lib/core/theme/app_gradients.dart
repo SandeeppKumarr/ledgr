@@ -27,9 +27,9 @@ class AppGradients {
 
   static const LinearGradient specularBorder = LinearGradient(
     colors: [
-      Color(0x50FFFFFF),
-      Color(0x0CFFFFFF),
-      Color(0x3500F2FE),
+      Color(0x42FFFFFF),
+      Color(0x0AFFFFFF),
+      Color(0x22CBD5E1),
     ],
     stops: [0.0, 0.5, 1.0],
     begin: Alignment.topLeft,

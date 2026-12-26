@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class TimeframeSelector extends StatelessWidget {
@@ -20,10 +21,10 @@ class TimeframeSelector extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: Colors.white.withOpacity(0.08),
+            color: Colors.white.withValues(alpha: 0.10),
             width: 1,
           ),
         ),
@@ -33,24 +34,38 @@ class TimeframeSelector extends StatelessWidget {
             final isSelected = selectedIndex == index;
             return Expanded(
               child: GestureDetector(
-                onTap: () => onSelected(index),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onSelected(index);
+                },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.cyan.withOpacity(0.18) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: isSelected
-                        ? Border.all(color: AppColors.cyan.withOpacity(0.5), width: 1)
-                        : null,
+                    color: isSelected
+                        ? Colors.white.withValues(alpha: 0.16)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isSelected
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : Colors.transparent,
+                      width: 1,
+                    ),
                   ),
                   child: Center(
                     child: Text(
                       periods[index],
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? AppColors.cyan : AppColors.textSecondary,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        letterSpacing: 0.1,
+                        color: isSelected
+                            ? AppColors.textPrimary
+                            : const Color(0xFF8E93A2),
                       ),
                     ),
                   ),

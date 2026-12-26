@@ -881,6 +881,8 @@ class _MainShellState extends State<MainShell>
                           }
                         },
                         clearSelectionSignal: _clearLedgerSelectionSignal,
+                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
                       ),
                     ),
                   ),
@@ -889,6 +891,8 @@ class _MainShellState extends State<MainShell>
                       enabled: currentTab == 2,
                       child: AnalyticsScreen(
                         vaultState: widget.vaultState,
+                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
                       ),
                     ),
                   ),
@@ -897,6 +901,8 @@ class _MainShellState extends State<MainShell>
                       enabled: currentTab == 3,
                       child: BudgetsScreen(
                         vaultState: widget.vaultState,
+                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
                       ),
                     ),
                   ),

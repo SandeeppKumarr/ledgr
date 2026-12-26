@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/morphing_privacy_amount.dart';
@@ -198,6 +199,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
       child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         borderRadius: 24,
+        backgroundColor: AppColors.glassCard,
+        borderGradient: AppGradients.specularBorder,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -209,7 +212,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                     Icon(
                       Icons.auto_awesome,
                       size: 13,
-                      color: AppColors.cyan.withOpacity(0.8),
+                      color: Colors.white.withOpacity(0.65),
                     ),
                     const SizedBox(width: 5),
                     const Text(
@@ -236,7 +239,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: _effectivePrivacyMode
-                          ? AppColors.cyan.withOpacity(0.32)
+                          ? Colors.white.withOpacity(0.18)
                           : (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
                       width: 0.8,
                     ),
@@ -266,7 +269,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                 Icon(
                                   Icons.shield_outlined,
                                   size: 11,
-                                  color: AppColors.cyan.withOpacity(0.95),
+                                  color: AppColors.textPrimary.withOpacity(0.92),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -275,7 +278,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                     fontFamily: 'PlusJakartaSans',
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.cyan.withOpacity(0.95),
+                                    color: AppColors.textPrimary.withOpacity(0.92),
                                     letterSpacing: -0.2,
                                   ),
                                 ),
@@ -338,6 +341,10 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
       decoration: BoxDecoration(
         color: const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.10),
+          width: 0.8,
+        ),
       ),
       child: GlassTabBar.bottom(
         selectedIndex: _isToday ? 0 : 1,
@@ -382,7 +389,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
         quality: GlassQuality.premium,
         backgroundQuality: GlassQuality.premium,
         selectedLabelColor: Colors.white,
-        unselectedLabelColor: const Color(0xFF8E93A2),
+        unselectedLabelColor: AppColors.textSecondary,
         labelFontSize: 9.5,
         selectedLabelStyle: const TextStyle(
           fontSize: 9.5,
@@ -413,11 +420,11 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: Colors.white.withOpacity(0.045),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.08),
-          width: 1,
+          color: Colors.white.withOpacity(0.12),
+          width: 0.85,
         ),
       ),
       child: Column(
@@ -515,11 +522,11 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                 height: 20.0,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B0D13),
+                  color: const Color(0xFF0B0E14),
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
                     color: Colors.white.withOpacity(0.14),
-                    width: 1.0,
+                    width: 0.9,
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -590,7 +597,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                     width: dividerWidth,
                                     height: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF090B10),
+                                      color: const Color(0xFF0B0E14),
                                       border: Border(
                                         left: BorderSide(
                                           color: Colors.white.withOpacity(0.35),

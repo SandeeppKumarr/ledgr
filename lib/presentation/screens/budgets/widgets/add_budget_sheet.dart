@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../state/vault_state.dart';
 import '../../transactions/manage_categories_screen.dart';
 import '../../transactions/widgets/category_selector_bar.dart';
@@ -106,11 +107,11 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           // Top Drag Indicator
           Center(
             child: Container(
-              width: 40,
-              height: 4.5,
-              margin: const EdgeInsets.only(top: 4, bottom: 6),
+              width: 38,
+              height: 4,
+              margin: const EdgeInsets.only(top: 4, bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.60),
+                color: Colors.white.withValues(alpha: 0.28),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -119,23 +120,23 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           const Text(
             'Set Category Budget',
             style: TextStyle(
-              fontSize: 18.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: AppColors.textPrimary,
               fontFamily: 'PlusJakartaSans',
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
-          // 1. Budget Name (Glass Input Well)
+          // 1. Budget Name (Frosted Obsidian Input Well)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.white.withValues(alpha: 0.12),
                 width: 1.0,
               ),
             ),
@@ -152,40 +153,40 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
-                    cursorColor: accentColor,
+                    cursorColor: AppColors.textPrimary,
                     decoration: InputDecoration(
                       hintText: 'Budget Name (e.g. Monthly Dining)',
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: Colors.white.withValues(alpha: 0.42),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
                       ),
                       border: InputBorder.none,
                       isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // 2. Category Selector Header (with Manage Categories icon) + Bar
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              const Text(
                 'CATEGORY',
                 style: TextStyle(
-                  fontSize: 9.5,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: Colors.white.withValues(alpha: 0.90),
+                  letterSpacing: 1.0,
+                  color: AppColors.textSecondary,
                 ),
               ),
               GestureDetector(
@@ -195,8 +196,8 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Icon(
                     Icons.edit_rounded,
-                    size: 14,
-                    color: Colors.white.withValues(alpha: 0.75),
+                    size: 15,
+                    color: Colors.white.withValues(alpha: 0.72),
                   ),
                 ),
               ),
@@ -212,26 +213,26 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
               setState(() => _selectedCategory = cat);
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
-          // 3. Monthly Limit Header + Hero Glass Well
-          Text(
+          // 3. Monthly Limit Header + Frosted Obsidian Input Well
+          const Text(
             'MONTHLY LIMIT',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 10.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color: Colors.white.withValues(alpha: 0.90),
+              letterSpacing: 1.0,
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.white.withValues(alpha: 0.12),
                 width: 1.0,
               ),
             ),
@@ -254,17 +255,17 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                       decimal: true,
                     ),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.8,
                       fontFamily: 'PlusJakartaSans',
                     ),
-                    cursorColor: accentColor,
+                    cursorColor: AppColors.textPrimary,
                     decoration: InputDecoration(
                       hintText: '0.00',
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: Colors.white.withValues(alpha: 0.36),
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                       ),
@@ -277,25 +278,25 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          // 4. Action Button
+          // 4. Action Button (Crisp frosted obsidian with calm emerald save cue)
           GestureDetector(
             onTap: _isSubmitting ? () {} : _submit,
             child: Container(
-              height: 44,
+              height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.22),
+                color: AppColors.emerald.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.85),
-                  width: 1.4,
+                  color: AppColors.emerald.withValues(alpha: 0.42),
+                  width: 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(alpha: 0.30),
-                    blurRadius: 12,
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
                 ],
@@ -307,7 +308,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.0,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       )
                     : const Row(
@@ -315,14 +316,14 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                         children: [
                           Icon(
                             Icons.add_rounded,
-                            color: Colors.white,
+                            color: AppColors.emerald,
                             size: 18,
                           ),
                           SizedBox(width: 6),
                           Text(
                             'Save Budget',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'PlusJakartaSans',
@@ -347,16 +348,16 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xF5131622),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        color: const Color(0xEB0E1117),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.18), width: 1.2),
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.14), width: 1.0),
         ),
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: _buildContent(context),
         ),
       ),

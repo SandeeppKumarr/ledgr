@@ -13,19 +13,35 @@ class SearchFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         borderRadius: 18,
         child: TextField(
           onChanged: onChanged,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+          textAlignVertical: TextAlignVertical.center,
+          cursorColor: AppColors.textPrimary.withOpacity(0.85),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            letterSpacing: -0.1,
+          ),
           decoration: const InputDecoration(
-            icon: Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+            icon: Icon(
+              Icons.search_rounded,
+              color: AppColors.textSecondary,
+              size: 19,
+            ),
             hintText: 'Search transactions, payees, tags...',
-            hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 14),
+            hintStyle: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+            ),
             border: InputBorder.none,
             isDense: true,
+            contentPadding: EdgeInsets.symmetric(vertical: 11),
           ),
         ),
       ),

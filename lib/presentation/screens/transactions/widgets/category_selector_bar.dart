@@ -263,20 +263,20 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.20)
-                      : Colors.white.withOpacity(0.07),
+                      ? Colors.white.withOpacity(0.16)
+                      : Colors.white.withOpacity(0.06),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
-                        ? Colors.white.withOpacity(0.70)
+                        ? Colors.white.withOpacity(0.42)
                         : Colors.white.withOpacity(0.12),
-                    width: isSelected ? 1.2 : 0.8,
+                    width: isSelected ? 1.0 : 0.8,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Colors.white.withOpacity(0.22),
-                            blurRadius: 10,
+                            color: Colors.white.withOpacity(0.12),
+                            blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
                         ]

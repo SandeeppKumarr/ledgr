@@ -57,11 +57,19 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
 
   final FloatingPlusMorphController _morphController =
       FloatingPlusMorphController();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
   final Set<String> _selectedTypes = {};
 
   _AccountsMorphMode _morphMode = _AccountsMorphMode.form;
   Account? _editingAccount;
   Account? _deletingAccount;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _openAccountForm({Account? account}) {
     HapticFeedback.lightImpact();
@@ -88,7 +96,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Account limit reached (20 max)'),
-        backgroundColor: const Color(0xFF131A26),
+        backgroundColor: const Color(0xFF11141B),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
@@ -209,12 +217,92 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
 
                 return Stack(
                   children: [
-                    // Whole-page scrollable content (Summary Card + List)
-                    Positioned.fill(
-                      child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(0, 64, 0, 108),
-                      child: Column(
+                    Column(
+                      children: [
+                        // Pinned Top App Bar
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                          child: Row(
+                            children: [
+                              AdaptiveLiquidGlassLayer(
+                                settings: _glassSettings,
+                                quality: GlassQuality.premium,
+                                child: GlassButton.custom(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.of(context).pop();
+                                  },
+                                  width: 40,
+                                  height: 40,
+                                  shape: const LiquidOval(),
+                                  settings: _glassSettings,
+                                  quality: GlassQuality.premium,
+                                  ambientBaseLight: 0.0,
+                                  glowRadius: 0.0,
+                                  glowOpacity: 0.0,
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Text(
+                                  'Accounts',
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: Colors.white,
+                                    fontFamily: 'PlusJakartaSans',
+                                  ),
+                                ),
+                              ),
+                              AdaptiveLiquidGlassLayer(
+                                settings: _glassSettings,
+                                quality: GlassQuality.premium,
+                                child: AdaptiveGlass.grouped(
+                                  shape: const LiquidRoundedRectangle(
+                                    borderRadius: 16,
+                                  ),
+                                  quality: GlassQuality.premium,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    child: Text(
+                                      '${accounts.length} of 20 accounts',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'PlusJakartaSans',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Clipped Scrollable Viewport (keeps GlassCard curved top corners & rims intact)
+                        Expanded(
+                          child: ClipRect(
+                            key: _viewportKey,
+                            child: ScrollViewportBoundary(
+                              controller: _scrollController,
+                              viewportKey: _viewportKey,
+                              child: SingleChildScrollView(
+                                controller: _scrollController,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(0, 6, 0, 108),
+                                child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Summary Card (Assets Donut + Legend + Credit line)
@@ -597,19 +685,19 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.cyan
-                                            .withValues(alpha: 0.14),
+                                        color: Colors.white
+                                            .withValues(alpha: 0.08),
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
-                                          color: AppColors.cyan
-                                              .withValues(alpha: 0.45),
+                                          color: Colors.white
+                                              .withValues(alpha: 0.16),
                                           width: 0.8,
                                         ),
                                       ),
                                       child: const Text(
                                         'Clear filter',
                                         style: TextStyle(
-                                          color: AppColors.cyan,
+                                          color: AppColors.textPrimary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -662,19 +750,19 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                 vertical: 9,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.cyan
-                                                    .withValues(alpha: 0.18),
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.14),
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
-                                                  color: AppColors.cyan
-                                                      .withValues(alpha: 0.65),
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.28),
                                                 ),
                                               ),
                                               child: const Text(
                                                 '+ Add your first account',
                                                 style: TextStyle(
-                                                  color: AppColors.cyan,
+                                                  color: Colors.white,
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -713,25 +801,26 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                     vertical: 8,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: AppColors.cyan
+                                                    color: Colors.white
                                                         .withValues(
-                                                      alpha: 0.14,
+                                                      alpha: 0.08,
                                                     ),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                       10,
                                                     ),
                                                     border: Border.all(
-                                                      color: AppColors.cyan
+                                                      color: Colors.white
                                                           .withValues(
-                                                        alpha: 0.45,
+                                                        alpha: 0.16,
                                                       ),
                                                     ),
                                                   ),
                                                   child: const Text(
                                                     'Clear filter',
                                                     style: TextStyle(
-                                                      color: AppColors.cyan,
+                                                      color: AppColors
+                                                          .textPrimary,
                                                       fontSize: 12.5,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -1016,82 +1105,9 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                       ),
                     ),
                     ),
-
-                    // Top App Bar
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                        child: Row(
-                          children: [
-                            AdaptiveLiquidGlassLayer(
-                              settings: _glassSettings,
-                              quality: GlassQuality.premium,
-                              child: GlassButton.custom(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  Navigator.of(context).pop();
-                                },
-                                width: 40,
-                                height: 40,
-                                shape: const LiquidOval(),
-                                settings: _glassSettings,
-                                quality: GlassQuality.premium,
-                                ambientBaseLight: 0.0,
-                                glowRadius: 0.0,
-                                glowOpacity: 0.0,
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Text(
-                                'Accounts',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
-                                  color: Colors.white,
-                                  fontFamily: 'PlusJakartaSans',
-                                ),
-                              ),
-                            ),
-                            AdaptiveLiquidGlassLayer(
-                              settings: _glassSettings,
-                              quality: GlassQuality.premium,
-                              child: AdaptiveGlass.grouped(
-                                shape: const LiquidRoundedRectangle(
-                                  borderRadius: 16,
-                                ),
-                                quality: GlassQuality.premium,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  child: Text(
-                                    '${accounts.length} of 20 accounts',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: 'PlusJakartaSans',
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ),
+                    ),
+                    ],
                     ),
 
                     // Floating Bottom-Right '+' Droplet + Morph Card

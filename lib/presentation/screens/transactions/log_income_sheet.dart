@@ -211,9 +211,9 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.10),
+              color: Colors.white.withOpacity(0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.20), width: 1.0),
+              border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -292,17 +292,17 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
               height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.22),
+                color: Colors.white.withOpacity(0.16),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.82),
-                  width: 1.4,
+                  color: Colors.white.withOpacity(0.38),
+                  width: 1.1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.26),
-                    blurRadius: 14,
-                    offset: const Offset(0, 3),
+                    color: Colors.white.withOpacity(0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
@@ -396,10 +396,10 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: Colors.white.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.20),
+                      color: Colors.white.withOpacity(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -525,10 +525,10 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: Colors.white.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.20),
+                      color: Colors.white.withOpacity(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -581,16 +581,16 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.16),
+                            color: Colors.white.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.55),
-                              width: 1.0,
+                              color: Colors.white.withOpacity(0.30),
+                              width: 0.9,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.white.withOpacity(0.22),
-                                blurRadius: 10,
+                                color: Colors.white.withOpacity(0.10),
+                                blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
                             ],
@@ -611,10 +611,10 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: Colors.white.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.20),
+                      color: Colors.white.withOpacity(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -662,17 +662,17 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
                     height: 46,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.22),
+                      color: Colors.white.withOpacity(0.16),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.82),
-                        width: 1.4,
+                        color: Colors.white.withOpacity(0.38),
+                        width: 1.1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.26),
-                          blurRadius: 14,
-                          offset: const Offset(0, 3),
+                          color: Colors.white.withOpacity(0.12),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
@@ -736,19 +736,19 @@ class _LogIncomeSheetState extends State<LogIncomeSheet> {
           gradient: AppGradients.specularBorder,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.60),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
+              color: Colors.black.withOpacity(0.55),
+              blurRadius: 36,
+              offset: const Offset(0, 14),
             ),
           ],
         ),
-        padding: const EdgeInsets.all(1.2),
+        padding: const EdgeInsets.all(1.0),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(29),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
             child: Container(
-              color: const Color(0x650D111E),
+              color: const Color(0xCC0E1117),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: content,
             ),

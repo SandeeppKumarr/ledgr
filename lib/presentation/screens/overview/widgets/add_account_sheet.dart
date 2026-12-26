@@ -295,10 +295,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.white.withValues(alpha: 0.16),
                 width: 1.0,
               ),
             ),
@@ -348,10 +348,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withOpacity(0.08),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: Colors.white.withOpacity(0.22),
+                color: Colors.white.withOpacity(0.16),
                 width: 1.0,
               ),
             ),
@@ -465,17 +465,17 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               height: 44,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.22),
+                color: accentColor.withOpacity(0.20),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: accentColor.withOpacity(0.85),
-                  width: 1.4,
+                  color: accentColor.withOpacity(0.65),
+                  width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withOpacity(0.30),
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
+                    color: accentColor.withOpacity(0.20),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),

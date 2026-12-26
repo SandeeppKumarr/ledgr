@@ -19,6 +19,8 @@ class LedgerScreen extends StatefulWidget {
   final Function(List<String> ids, VoidCallback onCleared)? onDeleteMultiplePressed;
   final ValueChanged<bool>? onSelectionModeChanged;
   final ValueNotifier<int>? clearSelectionSignal;
+  final VoidCallback? onMenuPressed;
+  final VoidCallback? onAvatarPressed;
 
   const LedgerScreen({
     super.key,
@@ -30,6 +32,8 @@ class LedgerScreen extends StatefulWidget {
     this.onDeleteMultiplePressed,
     this.onSelectionModeChanged,
     this.clearSelectionSignal,
+    this.onMenuPressed,
+    this.onAvatarPressed,
   });
 
   @override
@@ -37,6 +41,8 @@ class LedgerScreen extends StatefulWidget {
 }
 
 class _LedgerScreenState extends State<LedgerScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _viewportKey = GlobalKey();
   final ValueNotifier<String?> _openTileIdNotifier = ValueNotifier<String?>(null);
   final Set<String> _selectedIds = {};
 
@@ -67,6 +73,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   void dispose() {
     widget.vaultState.removeListener(_onVaultChanged);
     widget.clearSelectionSignal?.removeListener(_onClearSignal);
+    _scrollController.dispose();
     _openTileIdNotifier.dispose();
     super.dispose();
   }
@@ -119,98 +126,99 @@ class _LedgerScreenState extends State<LedgerScreen> {
         _selectedIds.containsAll(filtered.map((t) => t.id));
 
     return SizedBox(
-      height: 67,
+      height: 60,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
         child: Row(
-        children: [
-          Text(
-            '${_selectedIds.length} selected',
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              color: Colors.white,
-              fontFamily: 'PlusJakartaSans',
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => _toggleSelectAll(filtered),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Text(
-                allSelected ? 'Deselect' : 'Select all',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.cyan,
-                ),
+          children: [
+            Text(
+              '${_selectedIds.length} selected',
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+                color: AppColors.textPrimary,
+                fontFamily: 'PlusJakartaSans',
               ),
             ),
-          ),
-          const SizedBox(width: 4),
-          GestureDetector(
-            onTap: _clearSelection,
-            behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              widget.onDeleteMultiplePressed?.call(
-                _selectedIds.toList(),
-                () {
-                  if (mounted) {
-                    setState(() => _selectedIds.clear());
-                    widget.onSelectionModeChanged?.call(false);
-                  }
-                },
-              );
-            },
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0x33EF4444),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0x80EF4444),
-                  width: 1.0,
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x35EF4444),
-                    blurRadius: 12,
-                    offset: Offset(0, 3),
+            const Spacer(),
+            GestureDetector(
+              onTap: () => _toggleSelectAll(filtered),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.06),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.12),
+                    width: 1.0,
                   ),
-                ],
-              ),
-              child: const Text(
-                'Delete',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFFF6B6B),
-                  fontFamily: 'PlusJakartaSans',
+                ),
+                child: Text(
+                  allSelected ? 'Deselect' : 'Select all',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: _clearSelection,
+              behavior: HitTestBehavior.opaque,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: () {
+                HapticFeedback.mediumImpact();
+                widget.onDeleteMultiplePressed?.call(
+                  _selectedIds.toList(),
+                  () {
+                    if (mounted) {
+                      setState(() => _selectedIds.clear());
+                      widget.onSelectionModeChanged?.call(false);
+                    }
+                  },
+                );
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0x22EF4444),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0x55EF4444),
+                    width: 1.0,
+                  ),
+                ),
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF87171),
+                    fontFamily: 'PlusJakartaSans',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -240,17 +248,24 @@ class _LedgerScreenState extends State<LedgerScreen> {
 
     return Stack(
       children: [
-        const AmbientGlowOrbs(
-          primaryColor: AppColors.cyan,
-          secondaryColor: AppColors.purpleDeep,
-        ),
+        const AmbientGlowOrbs(),
         SafeArea(
+          bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // 1. Fixed Top Section (Header + Search + Filter Chips)
               _isSelectionMode
                   ? _buildSelectionHeader(filtered)
-                  : const SizedBox(height: 67, child: AppHeader()),
+                  : SizedBox(
+                      height: 60,
+                      child: AppHeader(
+                        onMenuPressed: widget.onMenuPressed ??
+                            () => Scaffold.maybeOf(context)?.openDrawer(),
+                        onAvatarPressed: widget.onAvatarPressed ??
+                            () => Scaffold.maybeOf(context)?.openDrawer(),
+                      ),
+                    ),
               const SizedBox(height: 4),
 
               SearchFilterBar(onChanged: widget.vaultState.setSearchQuery),
@@ -260,57 +275,77 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 onFilterSelected: widget.vaultState.setFilter,
               ),
 
+              // 2. Clipped Scrollable Viewport — GlassCard keeps its curved top corners
+              // and 1px specular border intact underneath the pinned top chrome.
               Expanded(
                 child: filtered.isEmpty
                     ? const Center(
                         child: Text(
                           'No transactions found',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 14,
+                          ),
                         ),
                       )
-                    : SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                        child: GlassCard(
-                          borderRadius: 24,
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(filtered.length, (index) {
-                              final tx = filtered[index];
-                              final acc = _findAccount(allAccounts, tx.accountId);
-                              final toAcc = _findAccount(allAccounts, tx.toAccountId);
-                              return Column(
+                    : ClipRect(
+                        key: _viewportKey,
+                        child: ScrollViewportBoundary(
+                          controller: _scrollController,
+                          viewportKey: _viewportKey,
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
+                            child: GlassCard(
+                              borderRadius: 24,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              child: Column(
                                 mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SwipeableTransactionTile(
-                                    key: ValueKey(tx.id),
-                                    transaction: tx,
-                                    account: acc,
-                                    toAccount: toAcc,
-                                    openTileIdNotifier: _openTileIdNotifier,
-                                    isSelectionMode: _isSelectionMode,
-                                    respectPrivacyMode: false,
-                                    isSelected: _selectedIds.contains(tx.id),
-                                    isPrevSelected: index > 0 && _selectedIds.contains(filtered[index - 1].id),
-                                    isNextSelected: index < filtered.length - 1 && _selectedIds.contains(filtered[index + 1].id),
-                                    onIconTap: () => _toggleSelection(tx.id),
-                                    onTap: widget.onTapTransactionPressed != null
-                                        ? () => widget.onTapTransactionPressed!(tx)
-                                        : null,
-                                    onEdit: () => widget.onEditTransactionPressed?.call(tx),
-                                    onDelete: () => widget.onDeleteTransactionPressed?.call(tx),
-                                  ),
-                                  if (index < filtered.length - 1)
-                                    Divider(
-                                      height: 1,
-                                      thickness: 0.6,
-                                      color: Colors.white.withValues(alpha: 0.06),
-                                      indent: 58,
-                                    ),
-                                ],
-                              );
-                            }),
+                                children: List.generate(filtered.length, (index) {
+                                  final tx = filtered[index];
+                                  final acc = _findAccount(allAccounts, tx.accountId);
+                                  final toAcc = _findAccount(allAccounts, tx.toAccountId);
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SwipeableTransactionTile(
+                                        key: ValueKey(tx.id),
+                                        transaction: tx,
+                                        account: acc,
+                                        toAccount: toAcc,
+                                        openTileIdNotifier: _openTileIdNotifier,
+                                        isSelectionMode: _isSelectionMode,
+                                        respectPrivacyMode: false,
+                                        isSelected: _selectedIds.contains(tx.id),
+                                        isPrevSelected: index > 0 &&
+                                            _selectedIds.contains(filtered[index - 1].id),
+                                        isNextSelected: index < filtered.length - 1 &&
+                                            _selectedIds.contains(filtered[index + 1].id),
+                                        onIconTap: () => _toggleSelection(tx.id),
+                                        onTap: widget.onTapTransactionPressed != null
+                                            ? () => widget.onTapTransactionPressed!(tx)
+                                            : null,
+                                        onEdit: () =>
+                                            widget.onEditTransactionPressed?.call(tx),
+                                        onDelete: () =>
+                                            widget.onDeleteTransactionPressed?.call(tx),
+                                      ),
+                                      if (index < filtered.length - 1)
+                                        Divider(
+                                          height: 1,
+                                          thickness: 0.6,
+                                          color: Colors.white.withValues(alpha: 0.06),
+                                          indent: 58,
+                                        ),
+                                    ],
+                                  );
+                                }),
+                              ),
+                            ),
                           ),
                         ),
                       ),

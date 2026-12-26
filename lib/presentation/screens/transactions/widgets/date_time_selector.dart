@@ -34,10 +34,10 @@ class DateTimeSelectorBar extends StatelessWidget {
             colorScheme: const ColorScheme.dark(
               primary: Colors.white,
               onPrimary: Colors.black,
-              surface: Color(0xFF141927),
+              surface: Color(0xFF11141B),
               onSurface: Colors.white,
             ),
-            dialogBackgroundColor: const Color(0xFF141927),
+            dialogBackgroundColor: const Color(0xFF11141B),
           ),
           child: child!,
         );
@@ -68,10 +68,10 @@ class DateTimeSelectorBar extends StatelessWidget {
             colorScheme: const ColorScheme.dark(
               primary: Colors.white,
               onPrimary: Colors.black,
-              surface: Color(0xFF141927),
+              surface: Color(0xFF11141B),
               onSurface: Colors.white,
             ),
-            dialogBackgroundColor: const Color(0xFF141927),
+            dialogBackgroundColor: const Color(0xFF11141B),
           ),
           child: child!,
         );
@@ -139,10 +139,10 @@ class DateTimeSelectorBar extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
+              color: Colors.white.withOpacity(0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.white.withOpacity(0.18),
+                color: Colors.white.withOpacity(0.12),
                 width: 0.8,
               ),
             ),
@@ -190,20 +190,20 @@ class DateTimeSelectorBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.white.withOpacity(0.20)
-              : Colors.white.withOpacity(0.07),
+              ? Colors.white.withOpacity(0.16)
+              : Colors.white.withOpacity(0.06),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? Colors.white.withOpacity(0.70)
+                ? Colors.white.withOpacity(0.42)
                 : Colors.white.withOpacity(0.12),
-            width: isSelected ? 1.2 : 0.8,
+            width: isSelected ? 1.0 : 0.8,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.22),
-                    blurRadius: 10,
+                    color: Colors.white.withOpacity(0.12),
+                    blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ]

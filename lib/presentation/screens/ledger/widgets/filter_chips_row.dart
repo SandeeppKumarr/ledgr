@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class FilterChipsRow extends StatelessWidget {
@@ -16,7 +17,7 @@ class FilterChipsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
       child: SizedBox(
         height: 36,
         child: ListView.separated(
@@ -29,24 +30,37 @@ class FilterChipsRow extends StatelessWidget {
             final filter = filters[index];
             final isSelected = selectedFilter == filter;
             return GestureDetector(
-              onTap: () => onFilterSelected(filter),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onFilterSelected(filter);
+              },
+              behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.cyan.withOpacity(0.18) : Colors.white.withOpacity(0.04),
+                  color: isSelected
+                      ? Colors.white.withOpacity(0.12)
+                      : Colors.white.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? AppColors.cyan.withOpacity(0.6) : Colors.white.withOpacity(0.08),
-                    width: 1,
+                    color: isSelected
+                        ? Colors.white.withOpacity(0.24)
+                        : Colors.white.withOpacity(0.10),
+                    width: 1.0,
                   ),
                 ),
                 child: Text(
                   filter,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColors.cyan : AppColors.textSecondary,
+                    letterSpacing: -0.1,
+                    color: isSelected
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),

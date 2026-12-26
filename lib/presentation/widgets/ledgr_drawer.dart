@@ -33,15 +33,20 @@ class LedgrDrawer extends StatelessWidget {
       barrierColor: Colors.black.withOpacity(0.65),
       builder: (ctx) {
         final bottomSafe = MediaQuery.of(ctx).viewPadding.bottom;
-        return Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          padding: EdgeInsets.fromLTRB(22, 14, 22, (bottomSafe > 16 ? bottomSafe : 16) + 8),
-          decoration: BoxDecoration(
-            color: const Color(0xEE121620),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+          child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
-          ),
-          child: Column(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: Container(
+                padding: EdgeInsets.fromLTRB(22, 14, 22, (bottomSafe > 16 ? bottomSafe : 16) + 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xE60E1117),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                  border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
+                ),
+                child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -144,6 +149,9 @@ class LedgrDrawer extends StatelessWidget {
               ),
             ],
           ),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -191,7 +199,6 @@ class LedgrDrawer extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xDC0E121A),
                 borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(28),
                 ),
@@ -201,15 +208,15 @@ class LedgrDrawer extends StatelessWidget {
                     width: 1.0,
                   ),
                 ),
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    AppColors.cyan.withOpacity(0.06),
-                    const Color(0xE00C1017),
-                    const Color(0xEE090B10),
+                    Color(0xDE131720),
+                    Color(0xE60F1218),
+                    Color(0xEE0B0E14),
                   ],
-                  stops: const [0.0, 0.35, 1.0],
+                  stops: [0.0, 0.42, 1.0],
                 ),
               ),
               child: SafeArea(
@@ -239,8 +246,8 @@ class LedgrDrawer extends StatelessWidget {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    Colors.white.withOpacity(0.14),
-                                    const Color(0xFF1A2232),
+                                    Colors.white.withOpacity(0.12),
+                                    const Color(0xFF151921),
                                   ],
                                 ),
                               ),

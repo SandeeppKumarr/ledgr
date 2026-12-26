@@ -26,21 +26,25 @@ class TransactionCard extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: AppColors.coral.withOpacity(0.25),
-          borderRadius: BorderRadius.circular(18),
+          color: const Color(0x22EF4444),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.coral.withOpacity(0.4),
-            width: 1,
+            color: const Color(0x55EF4444),
+            width: 1.0,
           ),
         ),
-        child: const Icon(Icons.delete_outline_rounded, color: AppColors.coral, size: 24),
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: Color(0xFFF87171),
+          size: 22,
+        ),
       ),
       onDismissed: (_) => onDelete(),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: GlassCard(
           padding: const EdgeInsets.all(14),
-          borderRadius: 18,
+          borderRadius: 20,
           child: Row(
             children: [
               _buildCategoryIcon(transaction.category),
@@ -52,30 +56,36 @@ class TransactionCard extends StatelessWidget {
                     Text(
                       transaction.payee,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Row(
                       children: [
                         Text(
                           transaction.category,
                           style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
                             color: AppColors.textMuted,
+                            letterSpacing: -0.1,
                           ),
                         ),
                         if (transaction.notes.isNotEmpty) ...[
-                          const Text(' • ', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                          const Text(
+                            '  •  ',
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          ),
                           Expanded(
                             child: Text(
                               transaction.notes,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: AppColors.textMuted,
+                                letterSpacing: -0.1,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -90,7 +100,7 @@ class TransactionCard extends StatelessWidget {
               Text(
                 '${isIncome ? '+' : '-'}${CurrencyFormatter.formatCents(transaction.amountCents)}',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                   color: isIncome ? AppColors.emerald : AppColors.textPrimary,
@@ -133,18 +143,18 @@ class TransactionCard extends StatelessWidget {
         break;
       default:
         icon = Icons.receipt_rounded;
-        color = AppColors.cyanDark;
+        color = AppColors.textSecondary;
         break;
     }
     return Container(
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(13),
+        color: color.withOpacity(0.16),
+        shape: BoxShape.circle,
         border: Border.all(
-          color: color.withOpacity(0.25),
-          width: 1,
+          color: color.withOpacity(0.28),
+          width: 0.8,
         ),
       ),
       child: Icon(icon, color: color, size: 20),
