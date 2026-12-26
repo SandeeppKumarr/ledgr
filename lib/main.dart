@@ -1142,17 +1142,17 @@ class _MainShellState extends State<MainShell>
                       verticalPadding: verticalPadding,
                       barHeight: barHeight,
                       spacing: 10,
-                      // Liquid glass settings: obsidian smoke in Dark Mode, sheer liquid crystal in Light Mode
+                      // Liquid glass settings: obsidian smoke in Dark Mode, crisp neutral-white glass in Light Mode
                       settings: LiquidGlassSettings(
                         glassColor: AppColors.isLight
-                            ? const Color(0x14FFFFFF)
+                            ? const Color(0x45FFFFFF)
                             : const Color(0x0AFFFFFF),
                         thickness: 24,
-                        blur: 1.5,
-                        chromaticAberration: 0.015,
-                        saturation: AppColors.isLight ? 1.25 : 1.6,
-                        lightIntensity: AppColors.isLight ? 0.22 : 0.15,
-                        ambientStrength: AppColors.isLight ? 0.22 : 0.2,
+                        blur: AppColors.isLight ? 8.0 : 1.5,
+                        chromaticAberration: AppColors.isLight ? 0.008 : 0.015,
+                        saturation: AppColors.isLight ? 1.05 : 1.6,
+                        lightIntensity: AppColors.isLight ? 0.25 : 0.15,
+                        ambientStrength: AppColors.isLight ? 0.25 : 0.2,
                       ),
                       // Active indicator pill
                       indicatorColor: AppColors.isLight
@@ -1262,10 +1262,9 @@ class _MainShellState extends State<MainShell>
                         onTap: _closeNavbarMorph,
                         behavior: HitTestBehavior.opaque,
                         child: Container(
-                          color: (AppColors.isLight
-                                  ? const Color(0xFF211C15)
-                                  : Colors.black)
-                              .withValues(alpha: alpha),
+                          color: Colors.black.withValues(
+                            alpha: AppColors.isLight ? alpha * 0.45 : alpha,
+                          ),
                         ),
                       );
                     },
@@ -1323,14 +1322,14 @@ class _MainShellState extends State<MainShell>
                       return AdaptiveLiquidGlassLayer(
                         settings: LiquidGlassSettings(
                           glassColor: AppColors.isLight
-                              ? const Color(0x18FAF6EE)
+                              ? const Color(0xBDFFFFFF)
                               : const Color(0x0AFFFFFF),
                           thickness: 24,
-                          blur: 1.5,
-                          chromaticAberration: 0.015,
-                          saturation: AppColors.isLight ? 1.25 : 1.6,
-                          lightIntensity: AppColors.isLight ? 0.22 : 0.15,
-                          ambientStrength: AppColors.isLight ? 0.22 : 0.2,
+                          blur: AppColors.isLight ? 16.0 : 1.5,
+                          chromaticAberration: AppColors.isLight ? 0.005 : 0.015,
+                          saturation: AppColors.isLight ? 1.05 : 1.6,
+                          lightIntensity: AppColors.isLight ? 0.28 : 0.15,
+                          ambientStrength: AppColors.isLight ? 0.30 : 0.2,
                         ),
                         quality: GlassQuality.premium,
                         blendAmount: dynamicBlend, // Smooth dynamic blend from 0 to 28 (zero resting snap!)
@@ -1385,13 +1384,10 @@ class _MainShellState extends State<MainShell>
                                   borderRadius: BorderRadius.circular(currentRadius),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: (AppColors.isLight
-                                              ? const Color(0xFF2B241A)
-                                              : Colors.black)
-                                          .withValues(
-                                            alpha: (AppColors.isLight ? 0.16 : 0.40) *
-                                                phase2,
-                                          ),
+                                      color: Colors.black.withValues(
+                                        alpha: (AppColors.isLight ? 0.14 : 0.40) *
+                                            phase2,
+                                      ),
                                       blurRadius: 24.0,
                                       offset: Offset(0, 6.0 * phase2),
                                     ),
@@ -1654,14 +1650,14 @@ class _MainShellState extends State<MainShell>
                 glowOpacity: 0.0,
                 settings: LiquidGlassSettings(
                   glassColor: AppColors.isLight
-                      ? const Color(0x14FAF6EE)
+                      ? const Color(0xB8FFFFFF)
                       : const Color(0x06FFFFFF),
                   thickness: 20,
-                  blur: 1.5,
-                  chromaticAberration: 0.012,
-                  saturation: AppColors.isLight ? 1.2 : 1.3,
-                  lightIntensity: AppColors.isLight ? 0.20 : 0.12,
-                  ambientStrength: AppColors.isLight ? 0.20 : 0.15,
+                  blur: AppColors.isLight ? 12.0 : 1.5,
+                  chromaticAberration: AppColors.isLight ? 0.005 : 0.012,
+                  saturation: AppColors.isLight ? 1.05 : 1.3,
+                  lightIntensity: AppColors.isLight ? 0.25 : 0.12,
+                  ambientStrength: AppColors.isLight ? 0.25 : 0.15,
                   shadowElevation: 6.0,
                 ),
                 quality: GlassQuality.premium,

@@ -179,10 +179,10 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
         final tooth = (rng.nextDouble() - 0.5) * 14.0;
 
         final delta = shade + tooth;
-        // Neutral-warm slightly cream paper base around #F3EFE7 (243, 239, 231)
-        final r = (242.0 + delta).clamp(212.0, 255.0).toInt();
-        final g = (238.0 + delta * 0.99).clamp(207.0, 253.0).toInt();
-        final b = (229.0 + delta * 0.96).clamp(198.0, 248.0).toInt();
+        // Neutral-warm gallery off-white paper base around #F5F4F1 (zero yellow cast)
+        final r = (246.0 + delta).clamp(220.0, 255.0).toInt();
+        final g = (245.0 + delta).clamp(219.0, 255.0).toInt();
+        final b = (242.0 + delta * 0.99).clamp(216.0, 254.0).toInt();
 
         final idx = (y * size + x) * 4;
         pixels[idx] = r;
@@ -291,14 +291,14 @@ class _TitaniumBackdropPainter extends CustomPainter {
       final h = size.height;
 
       if (isLight) {
-        // Gentle daylight falloff & soft warm paper edge vignette
+        // Gentle neutral daylight falloff & soft stone paper edge vignette
         _baseShader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, h),
           const [
-            Color(0xFFF6F2EA),
-            Color(0xFFF2EDE4),
-            Color(0xFFE8E1D4),
+            Color(0xFFF8F7F4),
+            Color(0xFFF5F4F1),
+            Color(0xFFECEBE6),
           ],
           const [0.0, 0.55, 1.0],
         );
@@ -307,9 +307,9 @@ class _TitaniumBackdropPainter extends CustomPainter {
           Offset(w * 0.5, h * 0.04),
           w * 1.15,
           const [
-            Color.fromRGBO(255, 253, 249, 0.38),
-            Color.fromRGBO(250, 246, 238, 0.14),
-            Color.fromRGBO(242, 237, 228, 0.0),
+            Color.fromRGBO(255, 255, 255, 0.34),
+            Color.fromRGBO(250, 249, 247, 0.12),
+            Color.fromRGBO(245, 244, 241, 0.0),
           ],
           const [0.0, 0.45, 1.0],
           TileMode.clamp,
@@ -322,9 +322,9 @@ class _TitaniumBackdropPainter extends CustomPainter {
           Offset.zero,
           Offset(w, h * 0.72),
           const [
-            Color.fromRGBO(255, 252, 245, 0.0),
-            Color.fromRGBO(255, 252, 245, 0.12),
-            Color.fromRGBO(255, 252, 245, 0.0),
+            Color.fromRGBO(255, 255, 255, 0.0),
+            Color.fromRGBO(255, 255, 255, 0.10),
+            Color.fromRGBO(255, 255, 255, 0.0),
           ],
           const [0.0, 0.46, 0.54],
         );
@@ -333,9 +333,9 @@ class _TitaniumBackdropPainter extends CustomPainter {
           Offset(w * 0.5, h * 0.98),
           w * 1.1,
           const [
-            Color.fromRGBO(195, 184, 166, 0.22),
-            Color.fromRGBO(210, 200, 184, 0.06),
-            Color.fromRGBO(232, 225, 212, 0.0),
+            Color.fromRGBO(205, 203, 198, 0.18),
+            Color.fromRGBO(216, 214, 209, 0.06),
+            Color.fromRGBO(236, 235, 230, 0.0),
           ],
           const [0.0, 0.48, 1.0],
         );

@@ -176,8 +176,8 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                     child: TextField(
                       controller: _customCategoryController,
                       autofocus: true,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'PlusJakartaSans',
@@ -198,7 +198,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                   ),
                   GestureDetector(
                     onTap: _submitCustomCategory,
-                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
+                    child: Icon(Icons.check_rounded, color: AppColors.textPrimary, size: 18),
                   ),
                   const SizedBox(width: 4),
                   GestureDetector(
@@ -298,7 +298,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.ink(0.78),
+                          color: isSelected ? AppColors.textPrimary : AppColors.ink(0.78),
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           fontFamily: 'PlusJakartaSans',

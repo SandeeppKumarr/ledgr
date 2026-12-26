@@ -44,11 +44,11 @@ class DeleteConfirmSheet extends StatelessWidget {
           // Header: Title
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18.0,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontFamily: 'PlusJakartaSans',
             ),
             maxLines: 1,
@@ -90,10 +90,10 @@ class DeleteConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'Cancel',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 14.0,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'PlusJakartaSans',

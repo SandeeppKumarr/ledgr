@@ -184,13 +184,13 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
               ),
             ),
           ),
-          const Text(
+          Text(
             'Calculate Amount',
             style: TextStyle(
               fontSize: 18.5,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontFamily: 'PlusJakartaSans',
             ),
           ),
@@ -247,8 +247,8 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                             exprText,
                             maxLines: 1,
                             softWrap: false,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.6,
@@ -295,11 +295,11 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                   ),
                 ],
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Done',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'PlusJakartaSans',
@@ -371,11 +371,11 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
 
                 Text(
                   isEditing ? 'Edit Transfer' : 'Transfer Funds',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontFamily: 'PlusJakartaSans',
                   ),
                 ),
@@ -522,14 +522,14 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                           controller: _amountController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           onChanged: _onAmountTextChanged,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 21,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.6,
                             fontFamily: 'PlusJakartaSans',
                           ),
-                          cursorColor: Colors.white,
+                          cursorColor: AppColors.textPrimary,
                           decoration: InputDecoration(
                             hintText: '0.00',
                             hintStyle: TextStyle(
@@ -602,13 +602,13 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                       Expanded(
                         child: TextField(
                           controller: _notesController,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13.0,
                             fontWeight: FontWeight.w500,
                             fontFamily: 'PlusJakartaSans',
                           ),
-                          cursorColor: Colors.white,
+                          cursorColor: AppColors.textPrimary,
                           decoration: InputDecoration(
                             hintText: 'Note (optional)',
                             hintStyle: TextStyle(
@@ -651,12 +651,12 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     ),
                     child: Center(
                       child: _isSubmitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.0,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                               ),
                             )
                           : Row(
@@ -664,14 +664,14 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                               children: [
                                 Icon(
                                   isEditing ? Icons.check_rounded : Icons.swap_horiz_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   isEditing ? 'Save Changes' : 'Transfer Funds',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'PlusJakartaSans',

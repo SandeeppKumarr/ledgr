@@ -222,7 +222,7 @@ class DateTimeSelectorBar extends StatelessWidget {
                 icon,
                 size: 12,
                 color: isSelected
-                    ? Colors.white
+                    ? AppColors.textPrimary
                     : AppColors.ink(0.65),
               ),
               const SizedBox(width: 5),
@@ -230,7 +230,7 @@ class DateTimeSelectorBar extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : AppColors.ink(0.75),
+                color: isSelected ? AppColors.textPrimary : AppColors.ink(0.75),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontFamily: 'PlusJakartaSans',

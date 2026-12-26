@@ -194,11 +194,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           // Header: Clean Title
           Text(
             widget.initialAccount != null ? 'Edit Account' : 'Add Account',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18.5,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontFamily: 'PlusJakartaSans',
             ),
           ),
@@ -253,9 +253,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 ),
                 quality: GlassQuality.premium,
                 backgroundQuality: GlassQuality.premium,
-                selectedIconColor: Colors.white,
+                selectedIconColor: AppColors.textPrimary,
                 unselectedIconColor: const Color(0xFF8E93A2),
-                selectedLabelColor: Colors.white,
+                selectedLabelColor: AppColors.textPrimary,
                 unselectedLabelColor: const Color(0xFF8E93A2),
                 labelFontSize: 9.5,
                 iconSize: 19.0,
@@ -321,8 +321,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                       child: TextField(
                         controller: _balanceController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.8,
@@ -369,8 +369,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 Expanded(
                   child: TextField(
                     controller: _nameController,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -447,10 +447,10 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         color: color,
                       ),
                       child: isSelected
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_rounded,
                               size: 13,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                             )
                           : null,
                     ),
@@ -484,12 +484,12 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               ),
               child: Center(
                 child: _isSubmitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.0,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       )
                     : Row(
@@ -497,7 +497,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                         children: [
                           Icon(
                             widget.initialAccount != null ? Icons.check_rounded : Icons.add_rounded,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             size: 18,
                           ),
                           const SizedBox(width: 6),
@@ -505,8 +505,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                             widget.initialAccount != null
                                 ? 'Save Changes'
                                 : 'Add ${selectedInfo['label']} Account',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'PlusJakartaSans',

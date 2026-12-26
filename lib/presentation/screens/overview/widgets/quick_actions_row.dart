@@ -97,8 +97,12 @@ class _CircleGlassActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 68.0;
-    final iconColor = isActive ? Colors.white : AppColors.ink(0.92);
-    final labelColor = isActive ? Colors.white : AppColors.ink(0.90);
+    final iconColor = isActive
+        ? AppColors.textPrimary
+        : AppColors.ink(0.92);
+    final labelColor = isActive
+        ? AppColors.textPrimary
+        : AppColors.ink(0.90);
 
     return GlassButton.custom(
       onTap: onTap,

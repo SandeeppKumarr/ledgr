@@ -259,11 +259,11 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
           color: AppColors.ink(0.92),
         );
       case '+':
-        return const Icon(Icons.add_rounded, size: 22, color: Colors.white);
+        return Icon(Icons.add_rounded, size: 22, color: AppColors.textPrimary);
       case '−':
-        return const Icon(Icons.remove_rounded, size: 22, color: Colors.white);
+        return Icon(Icons.remove_rounded, size: 22, color: AppColors.textPrimary);
       case '×':
-        return const Icon(Icons.close_rounded, size: 21, color: Colors.white);
+        return Icon(Icons.close_rounded, size: 21, color: AppColors.textPrimary);
       case '÷':
         return SizedBox(
           width: 18,

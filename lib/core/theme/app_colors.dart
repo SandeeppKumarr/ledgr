@@ -7,13 +7,13 @@ class AppColors {
   /// When `true`: slightly warm off-white archival paper Light Mode.
   static bool isLight = false;
 
-  // Surfaces
+  // Surfaces (neutral-warm gallery off-white paper in Light Mode — zero yellow cast)
   static Color get background =>
-      isLight ? const Color(0xFFF3EFE7) : const Color(0xFF0B0E14);
+      isLight ? const Color(0xFFF5F4F1) : const Color(0xFF0B0E14);
   static Color get surface =>
-      isLight ? const Color(0xFFFAF7F1) : const Color(0xFF10131C);
+      isLight ? const Color(0xFFFCFBFA) : const Color(0xFF10131C);
   static Color get surfaceElevated =>
-      isLight ? const Color(0xFFEAE4D8) : const Color(0xFF161B28);
+      isLight ? const Color(0xFFEFEDE8) : const Color(0xFF161B28);
 
   // Signature Accents (calibrated for ink-like contrast on warm paper in Light Mode)
   static Color get cyan =>
@@ -35,12 +35,12 @@ class AppColors {
   static Color get amber =>
       isLight ? const Color(0xFFB47800) : const Color(0xFFFFB800);
 
-  // Glassmorphic / Vellum Paper Overlays (matches Dark Mode translucency 1:1)
+  // Glassmorphic / Vellum Paper Overlays
   static Color get glassBackground => isLight
-      ? const Color(0xFFFAF7F1).withValues(alpha: 0.38)
+      ? const Color(0xFFFCFBFA).withValues(alpha: 0.42)
       : const Color(0xFF161A26).withValues(alpha: 0.38);
   static Color get glassCard => isLight
-      ? const Color(0xFFFFFFFF).withValues(alpha: 0.22)
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.34)
       : const Color(0xFF151924).withValues(alpha: 0.22);
   static Color get glassBorder => isLight
       ? const Color(0xFF1D1B18).withValues(alpha: 0.11)
@@ -74,9 +74,9 @@ class AppColors {
 
   // Sheet / Modal / Toast surfaces
   static Color get sheetSurface =>
-      isLight ? const Color(0xFFF9F6F0) : const Color(0xFF11141B);
+      isLight ? const Color(0xFFFAF9F7) : const Color(0xFF11141B);
   static Color get sheetBackdrop => isLight
-      ? const Color(0xFF1F1B16).withValues(alpha: 0.28)
+      ? Colors.black.withValues(alpha: 0.22)
       : Colors.black.withValues(alpha: 0.56);
 
   /// Foreground ink color with alpha:

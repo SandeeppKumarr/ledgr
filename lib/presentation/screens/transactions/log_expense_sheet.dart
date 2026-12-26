@@ -238,13 +238,13 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Repeat Expense',
                 style: TextStyle(
                   fontSize: 18.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontFamily: 'PlusJakartaSans',
                 ),
               ),
@@ -264,12 +264,12 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       width: 0.9,
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Back',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -322,10 +322,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                                         title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -344,10 +344,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                                 const SizedBox(width: 10),
                                 Text(
                                   CurrencyFormatter.formatCents(-tx.amountCents),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                     fontFeatures: [FontFeature.tabularFigures()],
                                   ),
                                 ),
@@ -387,13 +387,13 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
               ),
             ),
           ),
-          const Text(
+          Text(
             'Calculate Amount',
             style: TextStyle(
               fontSize: 18.5,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontFamily: 'PlusJakartaSans',
             ),
           ),
@@ -450,8 +450,8 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                             exprText,
                             maxLines: 1,
                             softWrap: false,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.6,
@@ -498,11 +498,11 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                   ),
                 ],
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Done',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'PlusJakartaSans',
@@ -584,11 +584,11 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                   children: [
                     Text(
                       isEditing ? 'Edit Expense' : 'Log Expense',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontFamily: 'PlusJakartaSans',
                       ),
                     ),
@@ -657,13 +657,13 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       Expanded(
                         child: TextField(
                           controller: _payeeController,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13.0,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'PlusJakartaSans',
                           ),
-                          cursorColor: Colors.white,
+                          cursorColor: AppColors.textPrimary,
                           decoration: InputDecoration(
                             hintText: 'Name (optional)',
                             hintStyle: TextStyle(
@@ -792,14 +792,14 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           controller: _amountController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           onChanged: _onAmountTextChanged,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 21,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.6,
                             fontFamily: 'PlusJakartaSans',
                           ),
-                          cursorColor: Colors.white,
+                          cursorColor: AppColors.textPrimary,
                           decoration: InputDecoration(
                             hintText: '0.00',
                             hintStyle: TextStyle(
@@ -872,13 +872,13 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       Expanded(
                         child: TextField(
                           controller: _notesController,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13.0,
                             fontWeight: FontWeight.w500,
                             fontFamily: 'PlusJakartaSans',
                           ),
-                          cursorColor: Colors.white,
+                          cursorColor: AppColors.textPrimary,
                           decoration: InputDecoration(
                             hintText: 'Note (optional)',
                             hintStyle: TextStyle(
@@ -921,12 +921,12 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     ),
                     child: Center(
                       child: _isSubmitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.0,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                               ),
                             )
                           : Row(
@@ -934,14 +934,14 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                               children: [
                                 Icon(
                                   isEditing ? Icons.check_rounded : Icons.add_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   isEditing ? 'Save Changes' : 'Log Expense',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'PlusJakartaSans',
