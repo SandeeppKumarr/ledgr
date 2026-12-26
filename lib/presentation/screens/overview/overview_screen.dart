@@ -162,16 +162,31 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   _showExportModal(context);
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
 
-              // 2. Clipped Scrollable Viewport — Accounts & Activity tuck cleanly below buttons (no visible line!)
+              // 2. Gradually Faded Scrollable Viewport — Accounts & Activity dissolve smoothly
+              // below the 4 fixed glass buttons without covering AmbientGlowOrbs!
               Expanded(
-                child: ClipRect(
+                child: ShaderMask(
+                  shaderCallback: (Rect bounds) {
+                    return const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.white,
+                        Colors.white,
+                      ],
+                      stops: [0.0, 0.06, 1.0],
+                    ).createShader(bounds);
+                  },
+                  blendMode: BlendMode.dstIn,
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const SizedBox(height: 12),
                         AccountsCarousel(
                           accounts: accounts,
                           vaultState: widget.vaultState,
