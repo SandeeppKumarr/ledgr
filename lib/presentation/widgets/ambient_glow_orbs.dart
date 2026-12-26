@@ -3,17 +3,18 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
-/// Unified Anodized Titanium + Overhead Studio Falloff background.
-/// Replaces the legacy cyan/purple glowing orbs across all screens with:
-/// - Deep matte carbon vertical base (`#12151B -> #0B0C0F -> #060709`)
-/// - Single neutral cool-silver overhead studio spotlight wash
-/// - Subtle diagonal anodized bevel sheen
-/// - Cached 256×256 monochrome film grain tile (kills OLED banding, zero GPU churn)
+/// Neutral Anodized Titanium + Overhead Studio Falloff background.
+/// Exact 1:1 port of the HTML preview using direct Canvas coordinates:
+/// - True neutral graphite/carbon base (`#121418 -> #0A0B0E -> #060709`)
+/// - Exact two-point radial studio spotlight in clean neutral silver-white
+/// - Subtle diagonal anodized bevel sheen (`0..w, 0..0.7*h`)
+/// - Cached 256×256 neutral mid-gray `softLight` micro-grain (zero color cast,
+///   zero brightness shift, kills OLED banding, zero GPU churn)
 ///
 /// Legacy [primaryColor] and [secondaryColor] parameters are kept optional for
 /// call-site compatibility and intentionally ignored so every screen shares
 /// the same cohesive obsidian hardware backdrop.
-class AmbientGlowOrbs extends StatelessWidget {
+class AmbientGlowOrbs extends StatefulWidget {
   final Color? primaryColor;
   final Color? secondaryColor;
 
@@ -24,122 +25,52 @@ class AmbientGlowOrbs extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return const Positioned.fill(
-      child: IgnorePointer(
-        child: RepaintBoundary(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // 1. Deep cool obsidian / gunmetal vertical base
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.0, 0.45, 1.0],
-                    colors: [
-                      Color(0xFF0F141D),
-                      Color(0xFF080B11),
-                      Color(0xFF04060A),
-                    ],
-                  ),
-                ),
-              ),
-              // 2. Single crisp cool ice-silver overhead studio spotlight falloff
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.0, -0.88),
-                    radius: 1.35,
-                    stops: [0.0, 0.40, 1.0],
-                    colors: [
-                      Color(0x3AC8DAFA), // ~23% cool ice-silver studio light
-                      Color(0x169BB4D8), // ~9% cool steel falloff
-                      Color(0x00000000),
-                    ],
-                  ),
-                ),
-              ),
-              // 3. Subtle cool diagonal anodized bevel sheen
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment(1.0, 0.45),
-                    stops: [0.0, 0.46, 0.54, 1.0],
-                    colors: [
-                      Color(0x00FFFFFF),
-                      Color(0x0FC8D8F5), // ~6% cool metallic bevel
-                      Color(0x00FFFFFF),
-                      Color(0x00FFFFFF),
-                    ],
-                  ),
-                ),
-              ),
-              // 4. Static cached micro film grain tile (anti-banding matte finish)
-              _TitaniumGrainLayer(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<AmbientGlowOrbs> createState() => _AmbientGlowOrbsState();
 }
 
-class _TitaniumGrainLayer extends StatefulWidget {
-  const _TitaniumGrainLayer();
-
-  @override
-  State<_TitaniumGrainLayer> createState() => _TitaniumGrainLayerState();
-}
-
-class _TitaniumGrainLayerState extends State<_TitaniumGrainLayer> {
-  static ui.Image? _cachedTile;
+class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
+  static ui.Image? _cachedGrain;
   static bool _isGenerating = false;
   static final List<VoidCallback> _listeners = [];
 
   @override
   void initState() {
     super.initState();
-    if (_cachedTile == null) {
-      _listeners.add(_onTileReady);
-      _ensureTileGenerated();
+    if (_cachedGrain == null) {
+      _listeners.add(_onGrainReady);
+      _ensureGrainGenerated();
     }
   }
 
   @override
   void dispose() {
-    _listeners.remove(_onTileReady);
+    _listeners.remove(_onGrainReady);
     super.dispose();
   }
 
-  void _onTileReady() {
+  void _onGrainReady() {
     if (mounted) {
       setState(() {});
     }
   }
 
-  static void _ensureTileGenerated() {
-    if (_isGenerating || _cachedTile != null) return;
+  static void _ensureGrainGenerated() {
+    if (_isGenerating || _cachedGrain != null) return;
     _isGenerating = true;
 
     const size = 256;
     final pixels = Uint8List(size * size * 4);
     final rng = math.Random(11);
     for (int i = 0; i < size * size; i++) {
-      // Premultiplied RGBA8888 cool-tinted matte micro-grain (R < G < B <= A).
-      // Keeps dark AMOLED pixels cool slate instead of shifting warm/brownish.
-      final isLight = rng.nextBool();
-      final alpha = rng.nextInt(10); // 0..9
-      final r = isLight ? (alpha * 0.72).round() : 0;
-      final g = isLight ? (alpha * 0.86).round() : 0;
-      final b = isLight ? alpha : 0;
+      // Opaque neutral mid-gray noise (114..142, centered at exact 128).
+      // Always valid premultiplied alpha (A = 255) and a true color-neutral
+      // identity under BlendMode.softLight — zero warm/cool shift, zero lift.
+      final v = 128 + (rng.nextInt(29) - 14);
       final idx = i * 4;
-      pixels[idx] = r;
-      pixels[idx + 1] = g;
-      pixels[idx + 2] = b;
-      pixels[idx + 3] = alpha;
+      pixels[idx] = v;
+      pixels[idx + 1] = v;
+      pixels[idx + 2] = v;
+      pixels[idx + 3] = 255;
     }
 
     ui.decodeImageFromPixels(
@@ -148,7 +79,7 @@ class _TitaniumGrainLayerState extends State<_TitaniumGrainLayer> {
       size,
       ui.PixelFormat.rgba8888,
       (ui.Image image) {
-        _cachedTile = image;
+        _cachedGrain = image;
         _isGenerating = false;
         final pending = List<VoidCallback>.from(_listeners);
         _listeners.clear();
@@ -161,36 +92,94 @@ class _TitaniumGrainLayerState extends State<_TitaniumGrainLayer> {
 
   @override
   Widget build(BuildContext context) {
-    final tile = _cachedTile;
-    if (tile == null) return const SizedBox.shrink();
-
-    return CustomPaint(
-      painter: _GrainTilePainter(tile),
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _TitaniumBackdropPainter(grainTile: _cachedGrain),
+          ),
+        ),
+      ),
     );
   }
 }
 
-class _GrainTilePainter extends CustomPainter {
-  final ui.Image tile;
+class _TitaniumBackdropPainter extends CustomPainter {
+  final ui.Image? grainTile;
 
-  const _GrainTilePainter(this.tile);
+  const _TitaniumBackdropPainter({this.grainTile});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shader = ui.ImageShader(
-      tile,
-      TileMode.repeated,
-      TileMode.repeated,
-      Matrix4.identity().storage,
-    );
-    final paint = Paint()
-      ..shader = shader
-      ..filterQuality = FilterQuality.none;
-    canvas.drawRect(Offset.zero & size, paint);
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+
+    // 1. Neutral matte carbon vertical base (exact balance, neither warm nor blue)
+    final basePaint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(0, h),
+        const [
+          Color(0xFF121418),
+          Color(0xFF0A0B0E),
+          Color(0xFF060709),
+        ],
+        const [0.0, 0.45, 1.0],
+      );
+    canvas.drawRect(rect, basePaint);
+
+    // 2. Exact HTML two-point overhead spotlight in pure neutral silver-white
+    // HTML: createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.08, w * 1.15)
+    final spotPaint = Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(w * 0.5, h * 0.08),
+        w * 1.15,
+        const [
+          Color.fromRGBO(236, 238, 242, 0.20),
+          Color.fromRGBO(192, 196, 202, 0.08),
+          Color.fromRGBO(0, 0, 0, 0.0),
+        ],
+        const [0.0, 0.35, 1.0],
+        TileMode.clamp,
+        null,
+        Offset(w * 0.5, -h * 0.08),
+        0.0,
+      );
+    canvas.drawRect(rect, spotPaint);
+
+    // 3. Exact HTML diagonal bevel sheen (0,0 -> w, h*0.7)
+    final sheenPaint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(w, h * 0.7),
+        const [
+          Color.fromRGBO(255, 255, 255, 0.0),
+          Color.fromRGBO(235, 238, 242, 0.045),
+          Color.fromRGBO(255, 255, 255, 0.0),
+        ],
+        const [0.0, 0.46, 0.54],
+      );
+    canvas.drawRect(rect, sheenPaint);
+
+    // 4. Neutral mid-gray micro-grain via softLight (zero color shift, zero TV static)
+    final tile = grainTile;
+    if (tile != null) {
+      final grainPaint = Paint()
+        ..shader = ui.ImageShader(
+          tile,
+          TileMode.repeated,
+          TileMode.repeated,
+          Matrix4.identity().storage,
+        )
+        ..blendMode = BlendMode.softLight
+        ..filterQuality = FilterQuality.none;
+      canvas.drawRect(rect, grainPaint);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _GrainTilePainter oldDelegate) {
-    return oldDelegate.tile != tile;
+  bool shouldRepaint(covariant _TitaniumBackdropPainter oldDelegate) {
+    return oldDelegate.grainTile != grainTile;
   }
 }
