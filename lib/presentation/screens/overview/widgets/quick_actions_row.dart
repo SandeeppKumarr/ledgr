@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../state/vault_state.dart';
 
-/// Fixed row of 4 circular Obsidian Liquid Glass action buttons (68×68 true circles).
-/// Matches the exact resting frosted-glass look of the original buttons WITHOUT
-/// live scroll-morphing, pill-shrinking, or expensive backdrop refraction physics.
+/// Fixed row of 4 true circular (68×68) REAL Liquid Glass buttons.
+/// Uses the exact genuine `AdaptiveLiquidGlassLayer` + `GlassButton.custom`
+/// (`LiquidOval`) shader look from the original app, completely static:
+/// - No scroll-linked morphing or pill shrinking
+/// - `blendAmount: 0.0` & `stretch: 0.0` (zero metaball/physics simulation)
+/// - Isolated in `RepaintBoundary` above a clipped scroll viewport so nothing
+///   moves behind the buttons while scrolling (renders once, stays idle!).
 class QuickActionsRow extends StatelessWidget {
   final VaultState vaultState;
   final VoidCallback onScanner;
@@ -20,56 +25,68 @@ class QuickActionsRow extends StatelessWidget {
     required this.onExport,
   });
 
+  static const _glassSettings = LiquidGlassSettings(
+    glassColor: Color(0x0AFFFFFF),
+    thickness: 24,
+    blur: 1.5,
+    chromaticAberration: 0.015,
+    saturation: 1.6,
+    lightIntensity: 0.15,
+    ambientStrength: 0.2,
+  );
+
   @override
   Widget build(BuildContext context) {
     final isPrivacy = vaultState.isPrivacyMode;
 
     return RepaintBoundary(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _StaticCircleGlassButton(
-              icon: Icons.qr_code_scanner_rounded,
-              label: 'Scanner',
-              onTap: onScanner,
-            ),
-            _StaticCircleGlassButton(
-              icon: Icons.search_rounded,
-              label: 'Search',
-              onTap: onSearch,
-            ),
-            _StaticCircleGlassButton(
-              icon: isPrivacy
-                  ? Icons.visibility_off_rounded
-                  : Icons.visibility_rounded,
-              label: isPrivacy ? 'Hidden' : 'Privacy',
-              isActive: isPrivacy,
-              onTap: onPrivacy,
-            ),
-            _StaticCircleGlassButton(
-              icon: Icons.ios_share_rounded,
-              label: 'Export',
-              onTap: onExport,
-            ),
-          ],
+      child: AdaptiveLiquidGlassLayer(
+        settings: _glassSettings,
+        quality: GlassQuality.premium,
+        blendAmount: 0.0,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _CircleGlassActionButton(
+                icon: Icons.qr_code_scanner_rounded,
+                label: 'Scanner',
+                onTap: onScanner,
+              ),
+              _CircleGlassActionButton(
+                icon: Icons.search_rounded,
+                label: 'Search',
+                onTap: onSearch,
+              ),
+              _CircleGlassActionButton(
+                icon: isPrivacy
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+                label: isPrivacy ? 'Hidden' : 'Privacy',
+                isActive: isPrivacy,
+                onTap: onPrivacy,
+              ),
+              _CircleGlassActionButton(
+                icon: Icons.ios_share_rounded,
+                label: 'Export',
+                onTap: onExport,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Static frosted obsidian glass circle matching the exact paused look of the
-/// original liquid glass droplet: crisp specular rim, subtle diagonal sheen,
-/// soft active glow — zero shader/refraction/physics simulation cost.
-class _StaticCircleGlassButton extends StatefulWidget {
+class _CircleGlassActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool isActive;
 
-  const _StaticCircleGlassButton({
+  const _CircleGlassActionButton({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -77,132 +94,87 @@ class _StaticCircleGlassButton extends StatefulWidget {
   });
 
   @override
-  State<_StaticCircleGlassButton> createState() =>
-      _StaticCircleGlassButtonState();
-}
-
-class _StaticCircleGlassButtonState extends State<_StaticCircleGlassButton> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    final active = widget.isActive;
-    final iconColor = active ? Colors.white : Colors.white.withOpacity(0.92);
-    final labelColor = active ? Colors.white : Colors.white.withOpacity(0.90);
+    const size = 68.0;
+    final iconColor = isActive ? Colors.white : Colors.white.withOpacity(0.92);
+    final labelColor = isActive ? Colors.white : Colors.white.withOpacity(0.90);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.94 : 1.0,
-        duration: const Duration(milliseconds: 95),
-        curve: Curves.easeOutCubic,
-        child: Container(
-          width: 68.0,
-          height: 68.0,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: active
-                  ? [
-                      Colors.white.withOpacity(0.22),
-                      Colors.white.withOpacity(0.08),
-                      const Color(0xFF141822).withOpacity(0.90),
-                    ]
-                  : [
-                      Colors.white.withOpacity(0.13),
-                      Colors.white.withOpacity(0.045),
-                      const Color(0xFF10131C).withOpacity(0.88),
-                    ],
-              stops: const [0.0, 0.45, 1.0],
-            ),
-            border: Border.all(
-              color: active
-                  ? Colors.white.withOpacity(0.55)
-                  : Colors.white.withOpacity(0.18),
-              width: active ? 1.2 : 0.95,
-            ),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.18),
-                      blurRadius: 12.0,
-                      spreadRadius: 0.5,
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.28),
-                      blurRadius: 10.0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
-          child: Stack(
-            children: [
-              // Subtle paused top-arc specular reflection matching liquid glass look
+    return GlassButton.custom(
+      onTap: onTap,
+      label: label,
+      width: size,
+      height: size,
+      shape: const LiquidOval(),
+      quality: GlassQuality.premium,
+      useOwnLayer: false,
+      stretch: 0.0,
+      glowRadius: 0.0,
+      glowColor: Colors.transparent,
+      pressLightColor: Colors.transparent,
+      ambientBaseLight: 0.0,
+      settings: QuickActionsRow._glassSettings,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (isActive)
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.45, -0.65),
-                        radius: 0.85,
-                        colors: [
-                          Colors.white.withOpacity(active ? 0.16 : 0.10),
-                          Colors.transparent,
-                        ],
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.55),
+                        width: 1.2,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.white.withOpacity(0.18),
+                          blurRadius: 10.0,
+                          spreadRadius: 1.0,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-              // Icon centered at exact original resting y=24
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 12.0,
-                height: 24.0,
-                child: Center(
-                  child: Icon(
-                    widget.icon,
-                    size: 24.0,
-                    color: iconColor,
-                  ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 12.0,
+              height: 24.0,
+              child: Center(
+                child: Icon(
+                  icon,
+                  size: 24.0,
+                  color: iconColor,
                 ),
               ),
-              // Label centered at exact original resting y=47.5
-              Positioned(
-                left: 4.0,
-                right: 4.0,
-                top: 40.5,
-                height: 14.0,
-                child: Center(
-                  child: Text(
-                    widget.label,
-                    style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 10.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      letterSpacing: -0.2,
-                      color: labelColor,
-                      height: 1.0,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 40.5,
+              height: 14.0,
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 10.5,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                    letterSpacing: -0.2,
+                    color: labelColor,
+                    height: 1.0,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

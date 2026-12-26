@@ -162,15 +162,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   _showExportModal(context);
                 },
               ),
-              const SizedBox(height: 14),
-              // Clean subtle divider line where the scrolling content tucks cleanly underneath
-              Container(
-                height: 1.0,
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                color: Colors.white.withOpacity(0.07),
-              ),
+              const SizedBox(height: 16),
 
-              // 2. Clipped Scrollable Viewport — Accounts & Activity NEVER pass behind the 4 buttons!
+              // 2. Clipped Scrollable Viewport — Accounts & Activity tuck cleanly below buttons (no visible line!)
               Expanded(
                 child: ClipRect(
                   child: SingleChildScrollView(
@@ -178,7 +172,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 14),
                         AccountsCarousel(
                           accounts: accounts,
                           vaultState: widget.vaultState,
