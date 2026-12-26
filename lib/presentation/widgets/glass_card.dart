@@ -106,19 +106,6 @@ class _GlassCardState extends State<GlassCard> {
     );
   }
 
-  List<BoxShadow> get _effectiveShadows =>
-      widget.shadows ??
-      [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.40),
-          blurRadius: 24,
-          offset: const Offset(0, 10),
-        ),
-      ];
-
-  Gradient get _effectiveBorderGradient =>
-      widget.borderGradient ?? AppGradients.specularBorder;
-
   Widget _buildInnerContent() {
     Widget innerContent = Container(
       padding: widget.padding,
@@ -141,71 +128,74 @@ class _GlassCardState extends State<GlassCard> {
     return innerContent;
   }
 
-  RRect _buildStandardRRect(Size size, {double inset = 0.0}) {
-    final radius = math.max(0.0, widget.borderRadius - inset);
-    return RRect.fromLTRBR(
-      inset,
-      inset,
-      size.width - inset,
-      size.height - inset,
-      Radius.circular(radius),
-    );
-  }
-
-  Widget _buildStandardCard() {
-    final innerRadius = math.max(0.0, widget.borderRadius - 1.0);
-
-    return CustomPaint(
-      painter: _PinnedShadowPainter(
-        rrectBuilder: (size) => _buildStandardRRect(size),
-        shadows: _effectiveShadows,
-        borderRadius: widget.borderRadius,
-      ),
-      foregroundPainter: _PinnedBorderPainter(
-        rrectBuilder: (size) => _buildStandardRRect(size, inset: 0.5),
-        gradient: _effectiveBorderGradient,
-        borderRadius: widget.borderRadius,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(1.0),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(innerRadius),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: widget.blurSigma,
-              sigmaY: widget.blurSigma,
-            ),
-            child: _buildInnerContent(),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final boundary = ScrollViewportBoundary.maybeOf(context);
+    // Default to clean rim-lit translucent glass with NO muddy overlapping drop shadow
+    // (heavy blurRadius shadows smear together into a dark band across carousels and
+    // darken BackdropFilter glass behind adjacent cards). Explicit caller shadows remain supported.
+    final effectiveShadows = widget.shadows ?? const <BoxShadow>[];
+    final effectiveGradient =
+        widget.borderGradient ?? AppGradients.specularBorder;
+
     if (boundary == null) {
-      return _buildStandardCard();
+      return CustomPaint(
+        painter: effectiveShadows.isEmpty
+            ? null
+            : _CardShadowPainter(
+                rrectBuilder: (size) => RRect.fromRectAndRadius(
+                  Offset.zero & size,
+                  Radius.circular(widget.borderRadius),
+                ),
+                shadows: effectiveShadows,
+              ),
+        foregroundPainter: _CardBorderPainter(
+          borderRadius: widget.borderRadius,
+          rrectBuilder: (size) => RRect.fromLTRBR(
+            0.5,
+            0.5,
+            size.width - 0.5,
+            size.height - 0.5,
+            Radius.circular(math.max(0.0, widget.borderRadius - 0.5)),
+          ),
+          gradient: effectiveGradient,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(1.0),
+          child: ClipRRect(
+            borderRadius:
+                BorderRadius.circular(math.max(0.0, widget.borderRadius - 1.0)),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: widget.blurSigma,
+                sigmaY: widget.blurSigma,
+              ),
+              child: _buildInnerContent(),
+            ),
+          ),
+        ),
+      );
     }
 
+    // Hardware-accelerated ClipRRect (no stencil ClipPath / Path.combine flicker on Impeller)
     return KeyedSubtree(
       key: _cardKey,
       child: CustomPaint(
-        painter: _PinnedShadowPainter(
+        painter: effectiveShadows.isEmpty
+            ? null
+            : _CardShadowPainter(
+                controller: boundary.controller,
+                rrectBuilder: (size) => _buildPinnedRRect(boundary, size),
+                shadows: effectiveShadows,
+              ),
+        foregroundPainter: _CardBorderPainter(
           controller: boundary.controller,
-          rrectBuilder: (size) => _buildPinnedRRect(boundary, size),
-          shadows: _effectiveShadows,
           borderRadius: widget.borderRadius,
-        ),
-        foregroundPainter: _PinnedBorderPainter(
-          controller: boundary.controller,
           rrectBuilder: (size) => _buildPinnedRRect(boundary, size, inset: 0.5),
-          gradient: _effectiveBorderGradient,
-          borderRadius: widget.borderRadius,
+          gradient: effectiveGradient,
         ),
-        child: ClipPath(
-          clipper: _PinnedCardClipper(
+        child: ClipRRect(
+          clipper: _PinnedCardRRectClipper(
             controller: boundary.controller,
             rrectBuilder: (size) => _buildPinnedRRect(boundary, size, inset: 1.0),
           ),
@@ -222,76 +212,65 @@ class _GlassCardState extends State<GlassCard> {
   }
 }
 
-class _PinnedCardClipper extends CustomClipper<Path> {
+class _PinnedCardRRectClipper extends CustomClipper<RRect> {
   final ScrollController controller;
   final RRect Function(Size size) rrectBuilder;
 
-  _PinnedCardClipper({
+  _PinnedCardRRectClipper({
     required this.controller,
     required this.rrectBuilder,
   }) : super(reclip: controller);
 
   @override
-  Path getClip(Size size) {
-    return Path()..addRRect(rrectBuilder(size));
+  RRect getClip(Size size) {
+    return rrectBuilder(size);
   }
 
   @override
-  bool shouldReclip(covariant _PinnedCardClipper oldClipper) {
+  bool shouldReclip(covariant _PinnedCardRRectClipper oldClipper) {
     return oldClipper.controller != controller;
   }
 }
 
-class _PinnedShadowPainter extends CustomPainter {
+class _CardShadowPainter extends CustomPainter {
   final ScrollController? controller;
   final RRect Function(Size size) rrectBuilder;
   final List<BoxShadow> shadows;
-  final double borderRadius;
 
-  _PinnedShadowPainter({
+  _CardShadowPainter({
     this.controller,
     required this.rrectBuilder,
     required this.shadows,
-    required this.borderRadius,
   }) : super(repaint: controller);
 
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = rrectBuilder(size);
-    // Clip out the card interior so the drop shadow only radiates OUTSIDE —
-    // never darkening the translucent smoked-glass background behind the card.
-    canvas.save();
-    final outer = Path()
-      ..addRect(Rect.fromLTRB(-80, -80, size.width + 80, size.height + 80));
-    final hole = Path()..addRRect(rrect);
-    canvas.clipPath(Path.combine(PathOperation.difference, outer, hole));
     for (final shadow in shadows) {
       final paint = shadow.toPaint();
       final shifted = rrect.shift(shadow.offset).inflate(shadow.spreadRadius);
       canvas.drawRRect(shifted, paint);
     }
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _PinnedShadowPainter oldDelegate) {
+  bool shouldRepaint(covariant _CardShadowPainter oldDelegate) {
     return oldDelegate.controller != controller ||
-        oldDelegate.shadows != shadows ||
-        oldDelegate.borderRadius != borderRadius;
+        oldDelegate.shadows != shadows;
   }
 }
 
-class _PinnedBorderPainter extends CustomPainter {
+class _CardBorderPainter extends CustomPainter {
   final ScrollController? controller;
+  final double borderRadius;
   final RRect Function(Size size) rrectBuilder;
   final Gradient gradient;
-  final double borderRadius;
 
-  _PinnedBorderPainter({
+  _CardBorderPainter({
     this.controller,
+    required this.borderRadius,
     required this.rrectBuilder,
     required this.gradient,
-    required this.borderRadius,
   }) : super(repaint: controller);
 
   @override
@@ -305,9 +284,9 @@ class _PinnedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PinnedBorderPainter oldDelegate) {
+  bool shouldRepaint(covariant _CardBorderPainter oldDelegate) {
     return oldDelegate.controller != controller ||
-        oldDelegate.gradient != gradient ||
-        oldDelegate.borderRadius != borderRadius;
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.gradient != gradient;
   }
 }

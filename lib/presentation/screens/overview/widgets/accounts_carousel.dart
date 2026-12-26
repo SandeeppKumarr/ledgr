@@ -116,6 +116,7 @@ class AccountsCarousel extends StatelessWidget {
           height: 142,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             itemCount: accounts.length + 1,
