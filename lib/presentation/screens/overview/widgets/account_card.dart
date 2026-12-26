@@ -158,14 +158,14 @@ class AccountCard extends StatelessWidget {
                   menuAlignment: GlassMenuAlignment.topRight,
                   settings: LiquidGlassSettings(
                     glassColor: AppColors.isLight
-                        ? const Color(0xC8FFFFFF)
+                        ? const Color(0x18FFFFFF)
                         : const Color(0x0AFFFFFF),
                     thickness: 22,
-                    blur: AppColors.isLight ? 14.0 : 1.2,
-                    chromaticAberration: AppColors.isLight ? 0.005 : 0.015,
-                    saturation: AppColors.isLight ? 1.05 : 1.4,
+                    blur: 2.0,
+                    chromaticAberration: 0.015,
+                    saturation: AppColors.isLight ? 1.25 : 1.4,
                     lightIntensity: AppColors.isLight ? 0.24 : 0.15,
-                    ambientStrength: AppColors.isLight ? 0.24 : 0.2,
+                    ambientStrength: AppColors.isLight ? 0.22 : 0.2,
                   ),
                   quality: GlassQuality.premium,
                   triggerBuilder: (menuCtx, toggleMenu) {
