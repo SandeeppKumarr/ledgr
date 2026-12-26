@@ -144,7 +144,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               ),
               // 2. Stepped Alpha-Fade Scroll Viewport behind 4 fixed Liquid Glass circles:
               // - Above buttons (0..16px): fades to 0% opacity (nothing touches Net Worth card)
-              // - Behind buttons (16..84px): soft medium opacity (~14%->38%) so content gently ghosts through glass
+              // - Behind buttons (16..84px): very low opacity (~8%->22%) so scrolled content barely ghosts through glass
               // - Below buttons (84..104px -> bottom): smooth ramp to 100% full opacity!
               Expanded(
                 child: Stack(
@@ -158,9 +158,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
                             end: Alignment.bottomCenter,
                             colors: const [
                               Color(0x00FFFFFF), // 0px: fully gone before Net Worth
-                              Color(0x59FFFFFF), // 16px: ~35% entering top of circles
-                              Color(0x99FFFFFF), // 50px: ~60% stronger visibility behind circles
-                              Color(0xB3FFFFFF), // 80px: ~70% exiting bottom of circles
+                              Color(0x14FFFFFF), // 16px: ~8% barely entering top of circles
+                              Color(0x26FFFFFF), // 50px: ~15% subtle ghost behind circles
+                              Color(0x38FFFFFF), // 80px: ~22% gently exiting bottom of circles
                               Color(0xFFFFFFFF), // 104px: 100% crisp below circles
                               Color(0xFFFFFFFF),
                             ],
