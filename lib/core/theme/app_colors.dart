@@ -35,12 +35,12 @@ class AppColors {
   static Color get amber =>
       isLight ? const Color(0xFFB47800) : const Color(0xFFFFB800);
 
-  // Glassmorphic / Vellum Paper Overlays
+  // Glassmorphic / Vellum Paper Overlays (matches Dark Mode translucency 1:1)
   static Color get glassBackground => isLight
-      ? const Color(0xFFFAF7F1).withValues(alpha: 0.84)
+      ? const Color(0xFFFAF7F1).withValues(alpha: 0.38)
       : const Color(0xFF161A26).withValues(alpha: 0.38);
   static Color get glassCard => isLight
-      ? const Color(0xFFFFFFFF).withValues(alpha: 0.48)
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.22)
       : const Color(0xFF151924).withValues(alpha: 0.22);
   static Color get glassBorder => isLight
       ? const Color(0xFF1D1B18).withValues(alpha: 0.11)

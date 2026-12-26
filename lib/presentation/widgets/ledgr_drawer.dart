@@ -82,9 +82,9 @@ class LedgrDrawer extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Color(0xF5FBF8F3),
-                          Color(0xF5F5F1E9),
-                          Color(0xF8EFE9DF),
+                          Color(0xDEFBF8F3),
+                          Color(0xE6F5F1E9),
+                          Color(0xEEEFE9DF),
                         ],
                         stops: [0.0, 0.45, 1.0],
                       )
