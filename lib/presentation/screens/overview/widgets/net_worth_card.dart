@@ -346,7 +346,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
           width: 0.8,
         ),
       ),
-      child: GlassTabBar.bottom(
+      child: RepaintBoundary(
+        child: GlassTabBar.bottom(
         selectedIndex: _isToday ? 0 : 1,
         onTabSelected: (index) {
           HapticFeedback.selectionClick();
@@ -407,6 +408,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
           GlassTab(label: 'Today'),
           GlassTab(label: 'Month'),
         ],
+      ),
       ),
     );
   }
@@ -572,19 +574,16 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                       alignment: Alignment.centerLeft,
                                       padding: const EdgeInsets.only(left: 10),
                                       child: (incomeWidth > 36.0 && textOpacity > 0.01)
-                                          ? Opacity(
-                                              opacity: textOpacity,
-                                              child: FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Text(
-                                                  '$incomePct%',
-                                                  style: const TextStyle(
-                                                    fontFamily: 'PlusJakartaSans',
-                                                    fontSize: 10.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: Color(0xFF022C1E),
-                                                    letterSpacing: -0.2,
-                                                  ),
+                                          ? FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                '$incomePct%',
+                                                style: TextStyle(
+                                                  fontFamily: 'PlusJakartaSans',
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: const Color(0xFF022C1E).withOpacity(textOpacity),
+                                                  letterSpacing: -0.2,
                                                 ),
                                               ),
                                             )
@@ -620,19 +619,16 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                       alignment: Alignment.centerRight,
                                       padding: const EdgeInsets.only(right: 10),
                                       child: (expenseWidth > 36.0 && textOpacity > 0.01)
-                                          ? Opacity(
-                                              opacity: textOpacity,
-                                              child: FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Text(
-                                                  '$expensePct%',
-                                                  style: const TextStyle(
-                                                    fontFamily: 'PlusJakartaSans',
-                                                    fontSize: 10.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: Colors.white,
-                                                    letterSpacing: -0.2,
-                                                  ),
+                                          ? FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                '$expensePct%',
+                                                style: TextStyle(
+                                                  fontFamily: 'PlusJakartaSans',
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white.withOpacity(textOpacity),
+                                                  letterSpacing: -0.2,
                                                 ),
                                               ),
                                             )

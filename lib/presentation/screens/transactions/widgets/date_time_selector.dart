@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 class DateTimeSelectorBar extends StatelessWidget {
+  static final DateFormat _timeFormat = DateFormat('h:mm a');
+  static final DateFormat _dateFormat = DateFormat('MMM d, y');
+
   final DateTime selectedDateTime;
   final ValueChanged<DateTime> onDateTimeChanged;
   final Color accentColor;
@@ -96,10 +99,10 @@ class DateTimeSelectorBar extends StatelessWidget {
     final isToday = _isToday(selectedDateTime);
     final isCustom = !isToday;
 
-    final timeStr = DateFormat('h:mm a').format(selectedDateTime);
+    final timeStr = _timeFormat.format(selectedDateTime);
     final dateStr = isToday
         ? 'Today'
-        : DateFormat('MMM d, y').format(selectedDateTime);
+        : _dateFormat.format(selectedDateTime);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

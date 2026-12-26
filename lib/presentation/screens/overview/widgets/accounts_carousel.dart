@@ -122,14 +122,16 @@ class AccountsCarousel extends StatelessWidget {
             itemCount: accounts.length + 1,
             itemBuilder: (context, index) {
               if (index < accounts.length) {
-                return AccountCard(
-                  account: accounts[index],
-                  vaultState: vaultState,
-                  onEdit: () => onEditAccount?.call(accounts[index]),
-                  onDelete: () => onDeleteAccount?.call(accounts[index]),
+                return RepaintBoundary(
+                  child: AccountCard(
+                    account: accounts[index],
+                    vaultState: vaultState,
+                    onEdit: () => onEditAccount?.call(accounts[index]),
+                    onDelete: () => onDeleteAccount?.call(accounts[index]),
+                  ),
                 );
               }
-              return _buildAddAccountCard(context);
+              return RepaintBoundary(child: _buildAddAccountCard(context));
             },
           ),
         ),

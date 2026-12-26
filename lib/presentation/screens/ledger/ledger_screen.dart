@@ -78,15 +78,6 @@ class _LedgerScreenState extends State<LedgerScreen> {
     super.dispose();
   }
 
-  Account? _findAccount(List<Account> accounts, String? accountId) {
-    if (accountId == null || accountId.isEmpty) return null;
-    try {
-      return accounts.firstWhere((a) => a.id == accountId);
-    } catch (_) {
-      return null;
-    }
-  }
-
   void _toggleSelection(String id) {
     HapticFeedback.selectionClick();
     setState(() {
@@ -228,23 +219,32 @@ class _LedgerScreenState extends State<LedgerScreen> {
     final summary = widget.vaultState.summary;
     final allTransactions = summary?.recentTransactions ?? [];
     final allAccounts = summary?.allAccounts ?? [];
+    final accountById = <String, Account>{
+      for (final a in allAccounts) a.id: a,
+    };
+    final selectedFilter = widget.vaultState.selectedFilter;
+    final queryLower = widget.vaultState.searchQuery.toLowerCase();
+    final hasQuery = queryLower.isNotEmpty;
 
-    final filtered = allTransactions.where((tx) {
-      if (widget.vaultState.selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') return false;
-      if (widget.vaultState.selectedFilter == 'Income' && tx.txType != 'INCOME') return false;
-      if (widget.vaultState.selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') return false;
-      if (widget.vaultState.searchQuery.isNotEmpty) {
-        final q = widget.vaultState.searchQuery.toLowerCase();
-        final fromAccName = _findAccount(allAccounts, tx.accountId)?.name.toLowerCase() ?? '';
-        final toAccName = _findAccount(allAccounts, tx.toAccountId)?.name.toLowerCase() ?? '';
-        return tx.payee.toLowerCase().contains(q) ||
-            tx.category.toLowerCase().contains(q) ||
-            tx.notes.toLowerCase().contains(q) ||
-            fromAccName.contains(q) ||
-            toAccName.contains(q);
+    final filtered = <Transaction>[];
+    for (final tx in allTransactions) {
+      if (selectedFilter == 'Expenses' && tx.txType != 'EXPENSE') continue;
+      if (selectedFilter == 'Income' && tx.txType != 'INCOME') continue;
+      if (selectedFilter == 'Transfers' && tx.txType != 'TRANSFER') continue;
+      if (hasQuery) {
+        final fromAccName = accountById[tx.accountId]?.name.toLowerCase() ?? '';
+        final toAccName = tx.toAccountId == null
+            ? ''
+            : (accountById[tx.toAccountId!]?.name.toLowerCase() ?? '');
+        final matches = tx.payee.toLowerCase().contains(queryLower) ||
+            tx.category.toLowerCase().contains(queryLower) ||
+            tx.notes.toLowerCase().contains(queryLower) ||
+            fromAccName.contains(queryLower) ||
+            toAccName.contains(queryLower);
+        if (!matches) continue;
       }
-      return true;
-    }).toList();
+      filtered.add(tx);
+    }
 
     return Stack(
       children: [
@@ -307,12 +307,15 @@ class _LedgerScreenState extends State<LedgerScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: List.generate(filtered.length, (index) {
                                   final tx = filtered[index];
-                                  final acc = _findAccount(allAccounts, tx.accountId);
-                                  final toAcc = _findAccount(allAccounts, tx.toAccountId);
+                                  final acc = accountById[tx.accountId];
+                                  final toAcc = tx.toAccountId == null
+                                      ? null
+                                      : accountById[tx.toAccountId!];
                                   return Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      SwipeableTransactionTile(
+                                      RepaintBoundary(
+                                        child: SwipeableTransactionTile(
                                         key: ValueKey(tx.id),
                                         transaction: tx,
                                         account: acc,
@@ -333,6 +336,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                                             widget.onEditTransactionPressed?.call(tx),
                                         onDelete: () =>
                                             widget.onDeleteTransactionPressed?.call(tx),
+                                      ),
                                       ),
                                       if (index < filtered.length - 1)
                                         Divider(

@@ -84,6 +84,7 @@ class AccountCard extends StatelessWidget {
     final color = Color(account.colorValue);
     final icon = getIconForType(account.accountType);
     final label = formatTypeLabel(account.accountType);
+    final balanceCents = vaultState.getAccountBalanceCents(account.id);
 
     return Container(
       width: 222,
@@ -252,12 +253,12 @@ class AccountCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 MorphingPrivacyAmount(
-                  cents: vaultState.getAccountBalanceCents(account.id),
+                  cents: balanceCents,
                   style: TextStyle(
                     fontSize: 19.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
-                    color: vaultState.getAccountBalanceCents(account.id) < 0
+                    color: balanceCents < 0
                         ? AppColors.coralText
                         : AppColors.textPrimary,
                   ),

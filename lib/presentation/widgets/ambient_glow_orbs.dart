@@ -108,18 +108,28 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
 class _TitaniumBackdropPainter extends CustomPainter {
   final ui.Image? grainTile;
 
+  // Cached shaders keyed by Size + grainTile so paint() allocates zero GPU objects per frame.
+  static Size? _cachedSize;
+  static ui.Shader? _baseShader;
+  static ui.Shader? _spotShader;
+  static ui.Shader? _sheenShader;
+  static ui.Shader? _lowerBounceShader;
+  static ui.Image? _cachedGrainTile;
+  static ui.Shader? _grainShader;
+  static final Paint _rectPaint = Paint();
+  static final Paint _grainPaint = Paint()
+    ..blendMode = BlendMode.softLight
+    ..filterQuality = FilterQuality.none;
+
   const _TitaniumBackdropPainter({this.grainTile});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
+  static void _ensureShaders(Size size, ui.Image? tile) {
+    if (_cachedSize != size) {
+      _cachedSize = size;
+      final w = size.width;
+      final h = size.height;
 
-    // 1. Neutral-cool anodized titanium vertical base (gently lifted mid/bottom
-    // so low-brightness AMOLED screens never crush the lower half to flat black)
-    final basePaint = Paint()
-      ..shader = ui.Gradient.linear(
+      _baseShader = ui.Gradient.linear(
         Offset.zero,
         Offset(0, h),
         const [
@@ -129,12 +139,8 @@ class _TitaniumBackdropPainter extends CustomPainter {
         ],
         const [0.0, 0.48, 1.0],
       );
-    canvas.drawRect(rect, basePaint);
 
-    // 2. Exact HTML two-point overhead spotlight (subtle cool white-silver)
-    // HTML: createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.08, w * 1.15)
-    final spotPaint = Paint()
-      ..shader = ui.Gradient.radial(
+      _spotShader = ui.Gradient.radial(
         Offset(w * 0.5, h * 0.08),
         w * 1.15,
         const [
@@ -148,11 +154,8 @@ class _TitaniumBackdropPainter extends CustomPainter {
         Offset(w * 0.5, -h * 0.08),
         0.0,
       );
-    canvas.drawRect(rect, spotPaint);
 
-    // 3. Exact HTML diagonal bevel sheen (0,0 -> w, h*0.7)
-    final sheenPaint = Paint()
-      ..shader = ui.Gradient.linear(
+      _sheenShader = ui.Gradient.linear(
         Offset.zero,
         Offset(w, h * 0.7),
         const [
@@ -162,12 +165,8 @@ class _TitaniumBackdropPainter extends CustomPainter {
         ],
         const [0.0, 0.46, 0.54],
       );
-    canvas.drawRect(rect, sheenPaint);
 
-    // 3b. Subtle lower ambient titanium bounce wash so the bottom half and
-    // floating nav bar always have gentle titanium depth to refract
-    final lowerBouncePaint = Paint()
-      ..shader = ui.Gradient.radial(
+      _lowerBounceShader = ui.Gradient.radial(
         Offset(w * 0.5, h * 0.94),
         w * 1.05,
         const [
@@ -177,21 +176,39 @@ class _TitaniumBackdropPainter extends CustomPainter {
         ],
         const [0.0, 0.45, 1.0],
       );
-    canvas.drawRect(rect, lowerBouncePaint);
+    }
 
-    // 4. Neutral mid-gray micro-grain via softLight (zero color shift, zero TV static)
-    final tile = grainTile;
-    if (tile != null) {
-      final grainPaint = Paint()
-        ..shader = ui.ImageShader(
-          tile,
-          TileMode.repeated,
-          TileMode.repeated,
-          Matrix4.identity().storage,
-        )
-        ..blendMode = BlendMode.softLight
-        ..filterQuality = FilterQuality.none;
-      canvas.drawRect(rect, grainPaint);
+    if (tile != null && _cachedGrainTile != tile) {
+      _cachedGrainTile = tile;
+      _grainShader = ui.ImageShader(
+        tile,
+        TileMode.repeated,
+        TileMode.repeated,
+        Matrix4.identity().storage,
+      );
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _ensureShaders(size, grainTile);
+    final rect = Offset.zero & size;
+
+    _rectPaint.shader = _baseShader;
+    canvas.drawRect(rect, _rectPaint);
+
+    _rectPaint.shader = _spotShader;
+    canvas.drawRect(rect, _rectPaint);
+
+    _rectPaint.shader = _sheenShader;
+    canvas.drawRect(rect, _rectPaint);
+
+    _rectPaint.shader = _lowerBounceShader;
+    canvas.drawRect(rect, _rectPaint);
+
+    if (_grainShader != null) {
+      _grainPaint.shader = _grainShader;
+      canvas.drawRect(rect, _grainPaint);
     }
   }
 

@@ -59,11 +59,29 @@ class GlassCard extends StatefulWidget {
 
 class _GlassCardState extends State<GlassCard> {
   final GlobalKey _cardKey = GlobalKey();
+  double? _cachedScrollOffset;
+  Size? _cachedCardSize;
+  double _cachedPinnedTop = 0.0;
+
+  @override
+  void didUpdateWidget(covariant GlassCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.borderRadius != widget.borderRadius) {
+      _cachedScrollOffset = null;
+      _cachedCardSize = null;
+    }
+  }
 
   double _computePinnedTop(
     ScrollViewportBoundary boundary,
     Size cardSize,
   ) {
+    final hasClients = boundary.controller.hasClients;
+    final currentOffset = hasClients ? boundary.controller.offset : 0.0;
+    if (_cachedScrollOffset == currentOffset && _cachedCardSize == cardSize) {
+      return _cachedPinnedTop;
+    }
+
     final cardBox = _cardKey.currentContext?.findRenderObject() as RenderBox?;
     final viewportBox =
         boundary.viewportKey.currentContext?.findRenderObject() as RenderBox?;
@@ -79,12 +97,18 @@ class _GlassCardState extends State<GlassCard> {
     try {
       final topInViewport =
           cardBox.localToGlobal(Offset.zero, ancestor: viewportBox).dy;
-      if (topInViewport >= 0.0) return 0.0;
-
-      // Clamp so once the remaining visible height shrinks to 2 * borderRadius,
-      // the rounded pill glides smoothly up off the boundary without squishing.
-      final maxOverlap = math.max(0.0, cardSize.height - widget.borderRadius * 2);
-      return (-topInViewport).clamp(0.0, maxOverlap);
+      final double pinnedTop;
+      if (topInViewport >= 0.0) {
+        pinnedTop = 0.0;
+      } else {
+        final maxOverlap =
+            math.max(0.0, cardSize.height - widget.borderRadius * 2);
+        pinnedTop = (-topInViewport).clamp(0.0, maxOverlap);
+      }
+      _cachedScrollOffset = currentOffset;
+      _cachedCardSize = cardSize;
+      _cachedPinnedTop = pinnedTop;
+      return pinnedTop;
     } catch (_) {
       return 0.0;
     }
@@ -270,6 +294,13 @@ class _CardBorderPainter extends CustomPainter {
   final RRect Function(Size size) rrectBuilder;
   final Gradient gradient;
 
+  Rect? _cachedRect;
+  Gradient? _cachedGradient;
+  Shader? _cachedShader;
+  final Paint _strokePaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.0;
+
   _CardBorderPainter({
     this.controller,
     required this.borderRadius,
@@ -280,11 +311,14 @@ class _CardBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = rrectBuilder(size);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..shader = gradient.createShader(rrect.outerRect);
-    canvas.drawRRect(rrect, paint);
+    final outer = rrect.outerRect;
+    if (_cachedRect != outer || _cachedGradient != gradient || _cachedShader == null) {
+      _cachedRect = outer;
+      _cachedGradient = gradient;
+      _cachedShader = gradient.createShader(outer);
+    }
+    _strokePaint.shader = _cachedShader;
+    canvas.drawRRect(rrect, _strokePaint);
   }
 
   @override

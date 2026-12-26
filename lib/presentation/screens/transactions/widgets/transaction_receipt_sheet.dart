@@ -8,6 +8,10 @@ import '../../../../domain/models/models.dart';
 import 'category_selector_bar.dart';
 
 class TransactionReceiptSheet extends StatelessWidget {
+  static final DateFormat _receiptIdDateFormat = DateFormat('yyMMddHHmm');
+  static final DateFormat _displayDateTimeFormat =
+      DateFormat('MMM d, yyyy, h:mm a');
+
   final Transaction transaction;
   final Account? account;
   final Account? toAccount;
@@ -27,7 +31,7 @@ class TransactionReceiptSheet extends StatelessWidget {
 
   String _formatReceiptId(Transaction tx) {
     final dt = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs);
-    final datePart = DateFormat('yyMMddHHmm').format(dt);
+    final datePart = _receiptIdDateFormat.format(dt);
     final seed =
         '${tx.payee}|${tx.accountId}|${tx.toAccountId ?? ''}|${tx.category}|${tx.amountCents}|${tx.timestampMs}';
     int hash = 0x811c9dc5;
@@ -68,7 +72,7 @@ class TransactionReceiptSheet extends StatelessWidget {
 
     final DateTime dt =
         DateTime.fromMillisecondsSinceEpoch(transaction.timestampMs);
-    final String dateTimeStr = DateFormat('MMM d, yyyy, h:mm a').format(dt);
+    final String dateTimeStr = _displayDateTimeFormat.format(dt);
 
     final String categoryStr = isTransfer
         ? 'Transfer'

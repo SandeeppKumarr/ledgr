@@ -115,19 +115,22 @@ class _OverviewScreenState extends State<OverviewScreen> {
     final allAccounts = summary?.allAccounts ?? [];
     final transactions = summary?.recentTransactions ?? [];
 
-    // Calculate today's cashflow
+    // Single-pass today cashflow calculation (breaks early; transactions are newest-first)
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
-    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999).millisecondsSinceEpoch;
-    final todayTxs = transactions.where(
-      (t) => t.timestampMs >= todayStart && t.timestampMs <= todayEnd,
-    );
-    final todayIncome = todayTxs
-        .where((t) => t.txType == 'INCOME')
-        .fold<int>(0, (sum, t) => sum + t.amountCents);
-    final todayExpenses = todayTxs
-        .where((t) => t.txType == 'EXPENSE')
-        .fold<int>(0, (sum, t) => sum + t.amountCents);
+    final todayEnd = todayStart + 86399999;
+    int todayIncome = 0;
+    int todayExpenses = 0;
+    for (final t in transactions) {
+      final ts = t.timestampMs;
+      if (ts < todayStart) break;
+      if (ts > todayEnd) continue;
+      if (t.txType == 'INCOME') {
+        todayIncome += t.amountCents;
+      } else if (t.txType == 'EXPENSE') {
+        todayExpenses += t.amountCents;
+      }
+    }
 
     return Stack(
       children: [

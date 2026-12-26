@@ -39,18 +39,13 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
     super.dispose();
   }
 
-  Account? _findAccount(String? accountId) {
-    if (accountId == null || accountId.isEmpty) return null;
-    try {
-      return widget.accounts.firstWhere((a) => a.id == accountId);
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final displayItems = widget.transactions.take(5).toList();
+    final accountById = <String, Account>{
+      for (final a in widget.accounts) a.id: a,
+    };
+    final displayCount =
+        widget.transactions.length < 5 ? widget.transactions.length : 5;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,18 +98,26 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: [
-                  for (int i = 0; i < displayItems.length; i++) ...[
-                    SwipeableTransactionTile(
-                      key: ValueKey(displayItems[i].id),
-                      transaction: displayItems[i],
-                      account: _findAccount(displayItems[i].accountId),
-                      toAccount: _findAccount(displayItems[i].toAccountId),
-                      openTileIdNotifier: _openTileIdNotifier,
-                      onTap: widget.onTapTransaction != null ? () => widget.onTapTransaction!(displayItems[i]) : null,
-                      onEdit: () => widget.onEditTransaction?.call(displayItems[i]),
-                      onDelete: () => widget.onDeleteTransaction?.call(displayItems[i]),
+                  for (int i = 0; i < displayCount; i++) ...[
+                    RepaintBoundary(
+                      child: SwipeableTransactionTile(
+                        key: ValueKey(widget.transactions[i].id),
+                        transaction: widget.transactions[i],
+                        account: accountById[widget.transactions[i].accountId],
+                        toAccount: widget.transactions[i].toAccountId == null
+                            ? null
+                            : accountById[widget.transactions[i].toAccountId!],
+                        openTileIdNotifier: _openTileIdNotifier,
+                        onTap: widget.onTapTransaction != null
+                            ? () => widget.onTapTransaction!(widget.transactions[i])
+                            : null,
+                        onEdit: () =>
+                            widget.onEditTransaction?.call(widget.transactions[i]),
+                        onDelete: () =>
+                            widget.onDeleteTransaction?.call(widget.transactions[i]),
+                      ),
                     ),
-                    if (i < displayItems.length - 1)
+                    if (i < displayCount - 1)
                       Divider(
                         height: 1,
                         thickness: 0.6,
