@@ -158,9 +158,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
                             end: Alignment.bottomCenter,
                             colors: const [
                               Color(0x00FFFFFF), // 0px: fully gone before Net Worth
-                              Color(0x24FFFFFF), // 16px: ~14% entering top of circles
-                              Color(0x57FFFFFF), // 50px: ~34% calm ghost behind circles
-                              Color(0x61FFFFFF), // 80px: ~38% exiting bottom of circles
+                              Color(0x59FFFFFF), // 16px: ~35% entering top of circles
+                              Color(0x99FFFFFF), // 50px: ~60% stronger visibility behind circles
+                              Color(0xB3FFFFFF), // 80px: ~70% exiting bottom of circles
                               Color(0xFFFFFFFF), // 104px: 100% crisp below circles
                               Color(0xFFFFFFFF),
                             ],
