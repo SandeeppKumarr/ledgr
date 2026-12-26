@@ -128,13 +128,15 @@ class _TitaniumGrainLayerState extends State<_TitaniumGrainLayer> {
     final pixels = Uint8List(size * size * 4);
     final rng = math.Random(11);
     for (int i = 0; i < size * size; i++) {
-      // Symmetric ±6 monochrome micro-grain (kills OLED banding with zero brightness lift)
-      final bright = rng.nextBool() ? 255 : 0;
-      final alpha = rng.nextInt(15); // 0..14 (~0..5.5%)
+      // Premultiplied RGBA8888 subtle matte micro-grain (0..~3.5% max, ~1.8% avg).
+      // IMPORTANT: decodeImageFromPixels expects PREMULTIPLIED RGB (R,G,B <= A)!
+      final isLight = rng.nextBool();
+      final alpha = rng.nextInt(10); // 0..9
+      final rgb = isLight ? alpha : 0;
       final idx = i * 4;
-      pixels[idx] = bright;
-      pixels[idx + 1] = bright;
-      pixels[idx + 2] = bright;
+      pixels[idx] = rgb;
+      pixels[idx + 1] = rgb;
+      pixels[idx + 2] = rgb;
       pixels[idx + 3] = alpha;
     }
 
