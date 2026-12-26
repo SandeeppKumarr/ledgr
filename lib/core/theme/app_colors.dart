@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Ultra-dark Obsidian Surfaces (matched to neutral Anodized Titanium base)
-  static const Color background = Color(0xFF0A0B0E);
+  // Ultra-dark Obsidian Surfaces (matched to neutral-cool Anodized Titanium base)
+  static const Color background = Color(0xFF0A0C11);
   static const Color surface = Color(0xFF10131C);
   static const Color surfaceElevated = Color(0xFF161B28);
   

@@ -115,29 +115,29 @@ class _TitaniumBackdropPainter extends CustomPainter {
     final h = size.height;
     final rect = Offset.zero & size;
 
-    // 1. Neutral matte carbon vertical base (exact balance, neither warm nor blue)
+    // 1. Neutral-cool matte carbon vertical base (tiny nudge cooler than dead neutral)
     final basePaint = Paint()
       ..shader = ui.Gradient.linear(
         Offset.zero,
         Offset(0, h),
         const [
-          Color(0xFF121418),
-          Color(0xFF0A0B0E),
-          Color(0xFF060709),
+          Color(0xFF12151C),
+          Color(0xFF0A0C11),
+          Color(0xFF06070A),
         ],
         const [0.0, 0.45, 1.0],
       );
     canvas.drawRect(rect, basePaint);
 
-    // 2. Exact HTML two-point overhead spotlight in pure neutral silver-white
+    // 2. Exact HTML two-point overhead spotlight (subtle cool white-silver)
     // HTML: createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.08, w * 1.15)
     final spotPaint = Paint()
       ..shader = ui.Gradient.radial(
         Offset(w * 0.5, h * 0.08),
         w * 1.15,
         const [
-          Color.fromRGBO(236, 238, 242, 0.20),
-          Color.fromRGBO(192, 196, 202, 0.08),
+          Color.fromRGBO(226, 232, 243, 0.20),
+          Color.fromRGBO(182, 190, 204, 0.08),
           Color.fromRGBO(0, 0, 0, 0.0),
         ],
         const [0.0, 0.35, 1.0],
@@ -155,7 +155,7 @@ class _TitaniumBackdropPainter extends CustomPainter {
         Offset(w, h * 0.7),
         const [
           Color.fromRGBO(255, 255, 255, 0.0),
-          Color.fromRGBO(235, 238, 242, 0.045),
+          Color.fromRGBO(226, 232, 243, 0.045),
           Color.fromRGBO(255, 255, 255, 0.0),
         ],
         const [0.0, 0.46, 0.54],
