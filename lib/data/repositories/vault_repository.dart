@@ -50,6 +50,7 @@ class VaultRepository {
   bool _defaultHiddenMode = true;
   bool _showCents = true;
   bool _hapticsEnabled = true;
+  bool _isLightMode = false;
   String _currencyCode = 'USD';
 
   String get displayName => _displayName;
@@ -57,6 +58,7 @@ class VaultRepository {
   bool get defaultHiddenMode => _defaultHiddenMode;
   bool get showCents => _showCents;
   bool get hapticsEnabled => _hapticsEnabled;
+  bool get isLightMode => _isLightMode;
   String get currencyCode => _currencyCode;
 
   List<String> get expenseCategories => List.unmodifiable(_expenseCategories);
@@ -171,6 +173,9 @@ class VaultRepository {
               }
               if (prefs['hapticsEnabled'] is bool) {
                 _hapticsEnabled = prefs['hapticsEnabled'] as bool;
+              }
+              if (prefs['isLightMode'] is bool) {
+                _isLightMode = prefs['isLightMode'] as bool;
               }
               if (prefs['currencyCode'] is String && (prefs['currencyCode'] as String).isNotEmpty) {
                 _currencyCode = prefs['currencyCode'] as String;
@@ -659,6 +664,7 @@ class VaultRepository {
         'defaultHiddenMode': _defaultHiddenMode,
         'showCents': _showCents,
         'hapticsEnabled': _hapticsEnabled,
+        'isLightMode': _isLightMode,
         'currencyCode': _currencyCode,
       },
     });
@@ -1309,6 +1315,7 @@ class VaultRepository {
     bool? defaultHiddenMode,
     bool? showCents,
     bool? hapticsEnabled,
+    bool? isLightMode,
     String? currencyCode,
   }) async {
     if (displayName != null && displayName.trim().isNotEmpty) {
@@ -1326,6 +1333,9 @@ class VaultRepository {
     if (hapticsEnabled != null) {
       _hapticsEnabled = hapticsEnabled;
     }
+    if (isLightMode != null) {
+      _isLightMode = isLightMode;
+    }
     if (currencyCode != null && currencyCode.isNotEmpty) {
       _currencyCode = currencyCode;
     }
@@ -1342,6 +1352,7 @@ class VaultRepository {
         'defaultHiddenMode': _defaultHiddenMode,
         'showCents': _showCents,
         'hapticsEnabled': _hapticsEnabled,
+        'isLightMode': _isLightMode,
         'currencyCode': _currencyCode,
       },
       'accounts': _accounts.map((a) => a.toJson()).toList(),

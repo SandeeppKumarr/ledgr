@@ -43,14 +43,14 @@ class AccountsCarousel extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: AppColors.ink(0.08),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.18),
+                  color: AppColors.ink(0.18),
                   width: 0.9,
                 ),
               ),
-              child: const Icon(Icons.add_rounded, color: AppColors.textPrimary, size: 22),
+              child: Icon(Icons.add_rounded, color: AppColors.textPrimary, size: 22),
             ),
             const SizedBox(height: 8),
             Text(
@@ -58,7 +58,7 @@ class AccountsCarousel extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Colors.white.withOpacity(0.85),
+                color: AppColors.ink(0.85),
                 letterSpacing: -0.1,
               ),
             ),
@@ -80,7 +80,7 @@ class AccountsCarousel extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
+              Text(
                 'ACCOUNTS',
                 style: TextStyle(
                   fontSize: 12,
@@ -104,7 +104,7 @@ class AccountsCarousel extends StatelessWidget {
                   child: Icon(
                     Icons.edit_rounded,
                     size: 16,
-                    color: Colors.white.withOpacity(0.75),
+                    color: AppColors.ink(0.75),
                   ),
                 ),
               ),

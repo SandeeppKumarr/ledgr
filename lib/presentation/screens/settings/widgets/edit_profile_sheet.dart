@@ -96,13 +96,13 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
           decoration: BoxDecoration(
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.white.withValues(alpha: 0.03),
+                ? AppColors.ink(0.10)
+                : AppColors.ink(0.03),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isSelected
-                  ? Colors.white.withValues(alpha: 0.30)
-                  : Colors.white.withValues(alpha: 0.07),
+                  ? AppColors.ink(0.30)
+                  : AppColors.ink(0.07),
               width: isSelected ? 1.1 : 0.8,
             ),
           ),
@@ -176,15 +176,15 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(
                   top: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.ink(0.14),
                     width: 1.0,
                   ),
                   left: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: AppColors.ink(0.10),
                     width: 1.0,
                   ),
                   right: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: AppColors.ink(0.10),
                     width: 1.0,
                   ),
                 ),
@@ -202,14 +202,14 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                           width: 38,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.28),
+                            color: AppColors.ink(0.28),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                         const SizedBox(height: 14),
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               'Edit Profile',
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
@@ -221,10 +221,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                             ),
                             const Spacer(),
                             Material(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: AppColors.ink(0.06),
                               shape: CircleBorder(
                                 side: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.12),
+                                  color: AppColors.ink(0.12),
                                   width: 0.9,
                                 ),
                               ),
@@ -234,7 +234,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                   _hapticLight();
                                   Navigator.of(context).pop();
                                 },
-                                child: const SizedBox(
+                                child: SizedBox(
                                   width: 32,
                                   height: 32,
                                   child: Icon(
@@ -252,7 +252,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   ),
 
                   Divider(
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: AppColors.ink(0.07),
                     height: 1,
                     indent: 20,
                     endIndent: 20,
@@ -288,7 +288,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1.2,
                                         color:
-                                            Colors.white.withValues(alpha: 0.44),
+                                            AppColors.ink(0.44),
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -298,7 +298,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                       textCapitalization:
                                           TextCapitalization.words,
                                       cursorColor: AppColors.textPrimary,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontFamily: 'PlusJakartaSans',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
@@ -315,7 +315,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                         isDense: true,
                                         filled: true,
                                         fillColor:
-                                            Colors.white.withValues(alpha: 0.06),
+                                            AppColors.ink(0.06),
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                           horizontal: 14,
@@ -359,7 +359,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 1.2,
-                                  color: Colors.white.withValues(alpha: 0.44),
+                                  color: AppColors.ink(0.44),
                                 ),
                               ),
                               const Spacer(),
@@ -369,16 +369,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                   vertical: 3.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: AppColors.ink(0.06),
                                   borderRadius: BorderRadius.circular(100),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.12),
+                                    color: AppColors.ink(0.12),
                                     width: 0.8,
                                   ),
                                 ),
                                 child: Text(
                                   '$emblemName · $emblemNum/${LedgrAvatar.count}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: 'PlusJakartaSans',
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
@@ -406,10 +406,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                               vertical: 9,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.035),
+                              color: AppColors.ink(0.035),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.08),
+                                color: AppColors.ink(0.08),
                                 width: 0.8,
                               ),
                             ),
@@ -419,7 +419,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                 Icon(
                                   Icons.auto_awesome_outlined,
                                   size: 14,
-                                  color: Colors.white.withValues(alpha: 0.50),
+                                  color: AppColors.ink(0.50),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -430,7 +430,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                       fontSize: 11,
                                       height: 1.38,
                                       color:
-                                          Colors.white.withValues(alpha: 0.52),
+                                          AppColors.ink(0.52),
                                     ),
                                   ),
                                 ),
@@ -448,7 +448,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     decoration: BoxDecoration(
                       border: Border(
                         top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: AppColors.ink(0.07),
                           width: 1.0,
                         ),
                       ),
@@ -470,7 +470,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                           borderRadius: BorderRadius.circular(14),
                           child: Center(
                             child: _isSaving
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 18,
                                     height: 18,
                                     child: CircularProgressIndicator(
@@ -478,7 +478,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                       color: AppColors.textPrimary,
                                     ),
                                   )
-                                : const Text(
+                                : Text(
                                     'Save Profile',
                                     style: TextStyle(
                                       fontFamily: 'PlusJakartaSans',

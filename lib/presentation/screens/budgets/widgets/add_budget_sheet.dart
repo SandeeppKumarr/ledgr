@@ -177,10 +177,10 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
       height: 28,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
+        color: AppColors.ink(0.06),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.11),
+          color: AppColors.ink(0.11),
           width: 0.8,
         ),
       ),
@@ -203,12 +203,12 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withValues(alpha: 0.16)
+                    ? AppColors.ink(0.16)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: isSelected
                     ? Border.all(
-                        color: Colors.white.withValues(alpha: 0.28),
+                        color: AppColors.ink(0.28),
                         width: 0.7,
                       )
                     : null,
@@ -243,7 +243,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
             ? null
             : Border(
                 top: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   width: 0.8,
                 ),
               ),
@@ -272,7 +272,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                     width: 0.9,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.delete_outline_rounded,
                   color: AppColors.coralText,
                   size: 19,
@@ -297,7 +297,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                 ),
                 child: Center(
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
@@ -318,7 +318,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                             const SizedBox(width: 6),
                             Text(
                               _isEditing ? 'Save Changes' : 'Save Budget',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
@@ -351,7 +351,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
             height: 4,
             margin: EdgeInsets.only(top: compact ? 6 : 10, bottom: compact ? 8 : 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.28),
+              color: AppColors.ink(0.28),
               borderRadius: BorderRadius.circular(10),
             ),
           ),
@@ -365,7 +365,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                 _isEditing ? 'Edit Budget' : 'Set Budget',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
@@ -385,10 +385,10 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.ink(0.06),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: AppColors.ink(0.12),
               width: 1.0,
             ),
           ),
@@ -404,7 +404,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                 child: TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
@@ -413,7 +413,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                   decoration: InputDecoration(
                     hintText: 'Budget Name (optional, e.g. Dining Cap)',
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.42),
+                      color: AppColors.ink(0.42),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w400,
                     ),
@@ -432,7 +432,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'CATEGORY',
               style: TextStyle(
                 fontSize: 10.5,
@@ -449,7 +449,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                 child: Icon(
                   Icons.edit_rounded,
                   size: 14.5,
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: AppColors.ink(0.72),
                 ),
               ),
             ),
@@ -473,7 +473,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           children: [
             Text(
               _periodLimitHeading,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
@@ -483,7 +483,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
             if (spentHint != null && spentHint > 0)
               Text(
                 'Spent ${CurrencyFormatter.formatCents(spentHint)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w500,
                   color: AppColors.textMuted,
@@ -498,10 +498,10 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.ink(0.06),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: AppColors.ink(0.12),
               width: 1.0,
             ),
           ),
@@ -523,7 +523,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -534,7 +534,7 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
                   decoration: InputDecoration(
                     hintText: '0.00',
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.36),
+                      color: AppColors.ink(0.36),
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
@@ -582,15 +582,15 @@ class _AddBudgetSheetState extends State<AddBudgetSheet> {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border(
             top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: AppColors.ink(0.18),
               width: 1.0,
             ),
             left: BorderSide(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.ink(0.08),
               width: 0.8,
             ),
             right: BorderSide(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.ink(0.08),
               width: 0.8,
             ),
           ),

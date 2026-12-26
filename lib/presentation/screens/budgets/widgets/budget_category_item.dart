@@ -221,7 +221,7 @@ class BudgetPaceMetrics {
       case BudgetStatus.over:
         return Container(
           height: height,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -237,7 +237,7 @@ class BudgetPaceMetrics {
       case BudgetStatus.atRisk:
         return Container(
           height: height,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -253,7 +253,7 @@ class BudgetPaceMetrics {
       case BudgetStatus.onTrack:
         return Container(
           height: height,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -311,10 +311,10 @@ class BudgetGlassTubeBar extends StatelessWidget {
                 height: tubeHeight,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B0E14),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.13),
+                    color: AppColors.ink(0.13),
                     width: 0.85,
                   ),
                 ),
@@ -343,8 +343,8 @@ class BudgetGlassTubeBar extends StatelessWidget {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.white.withValues(alpha: 0.20),
-                                  Colors.white.withValues(alpha: 0.0),
+                                  AppColors.ink(0.20),
+                                  AppColors.ink(0.0),
                                 ],
                               ),
                             ),
@@ -359,7 +359,7 @@ class BudgetGlassTubeBar extends StatelessWidget {
                         height: 1.5,
                         child: IgnorePointer(
                           child: Container(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: AppColors.ink(0.05),
                           ),
                         ),
                       ),
@@ -377,13 +377,13 @@ class BudgetGlassTubeBar extends StatelessWidget {
                   child: Container(
                     width: 3.0,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0B0E14).withValues(alpha: 0.65),
+                      color: AppColors.background.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(2),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 0.6),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.94),
+                        color: AppColors.ink(0.94),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -453,7 +453,7 @@ class BudgetCategoryItem extends StatelessWidget {
                 width: 0.9,
               ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -516,7 +516,7 @@ class BudgetCategoryItem extends StatelessWidget {
                                   title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.textPrimary,
@@ -531,16 +531,16 @@ class BudgetCategoryItem extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.06),
+                                  color: AppColors.ink(0.06),
                                   borderRadius: BorderRadius.circular(5),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.11),
+                                    color: AppColors.ink(0.11),
                                     width: 0.7,
                                   ),
                                 ),
                                 child: Text(
                                   metrics.periodShort,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 9.0,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.6,
@@ -603,7 +603,7 @@ class BudgetCategoryItem extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${CurrencyFormatter.formatCents(budget.spentCents)} / ${CurrencyFormatter.formatCents(budget.limitCents)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textSecondary,
@@ -642,7 +642,7 @@ class BudgetCategoryItem extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const Text(
+                    Text(
                       '  ·  ',
                       style: TextStyle(
                         fontSize: 11.0,
@@ -654,7 +654,7 @@ class BudgetCategoryItem extends StatelessWidget {
                         paceSummary,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.0,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textSecondary,
@@ -664,7 +664,7 @@ class BudgetCategoryItem extends StatelessWidget {
                     ),
                     if (onTap != null) ...[
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         'Edit',
                         style: TextStyle(
                           fontSize: 10.5,
@@ -673,7 +673,7 @@ class BudgetCategoryItem extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 1),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right_rounded,
                         size: 13.5,
                         color: AppColors.textMuted,

@@ -93,7 +93,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
         showTitle: false,
         borderSide: isSelected
             ? BorderSide(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: AppColors.ink(0.45),
                 width: 1.0,
               )
             : BorderSide.none,
@@ -112,7 +112,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'SPENDING BY CATEGORY',
                   style: TextStyle(
                     fontSize: 12,
@@ -128,16 +128,16 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                       vertical: 3.5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.ink(0.06),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.ink(0.10),
                         width: 0.9,
                       ),
                     ),
                     child: Text(
                       '${breakdown.length} ${breakdown.length == 1 ? 'category' : 'categories'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -160,21 +160,21 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: AppColors.ink(0.05),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.10),
+                            color: AppColors.ink(0.10),
                             width: 1,
                           ),
                         ),
                         child: Icon(
                           Icons.pie_chart_outline_rounded,
                           size: 20,
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: AppColors.ink(0.45),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No expense data to analyze yet',
                         style: TextStyle(
                           color: AppColors.textMuted,
@@ -242,7 +242,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                                         CurrencyFormatter.formatCents(
                                           widget.totalExpensesCents,
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 18.5,
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.textPrimary,
@@ -254,7 +254,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    const Text(
+                                    Text(
                                       'Tap slice to focus',
                                       style: TextStyle(
                                         fontSize: 9.5,
@@ -286,7 +286,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                                         CurrencyFormatter.formatCents(
                                           selectedItem.totalCents,
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 17,
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.textPrimary,
@@ -300,7 +300,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                                     const SizedBox(height: 1),
                                     Text(
                                       '${selectedItem.percentage.toStringAsFixed(1)}%',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.textSecondary,
@@ -323,10 +323,10 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.045),
+                  color: AppColors.ink(0.045),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.09),
+                    color: AppColors.ink(0.09),
                     width: 0.9,
                   ),
                 ),
@@ -346,7 +346,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                         Divider(
                           height: 1,
                           thickness: 0.6,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                           indent: 24,
                           endIndent: 6,
                         ),
@@ -409,7 +409,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                             ),
                           ),
                         )
-                      : const Center(
+                      : Center(
                           key: ValueKey('cta_hint'),
                           child: Text(
                             'Tap a slice or row to inspect & filter in Ledger',
@@ -491,7 +491,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                         if (txLabel != null)
                           Text(
                             txLabel,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w500,
                               color: AppColors.textMuted,
@@ -524,7 +524,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                   const SizedBox(width: 10),
                   Text(
                     CurrencyFormatter.formatCents(item.totalCents),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -542,7 +542,7 @@ class _ExpenseDonutCardState extends State<ExpenseDonutCard> {
                   child: Container(
                     height: 3,
                     width: double.infinity,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.ink(0.06),
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
                       widthFactor: ratio,

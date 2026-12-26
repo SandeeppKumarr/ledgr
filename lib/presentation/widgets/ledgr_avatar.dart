@@ -1,3 +1,4 @@
+import '../../core/theme/app_colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -42,8 +43,8 @@ class LedgrAvatar extends StatelessWidget {
     final assetNum = (safeIdx + 1).toString().padLeft(2, '0');
     final borderWidth = isSelected ? 1.8 : 1.1;
     final borderColor = isSelected
-        ? Colors.white.withOpacity(0.88)
-        : Colors.white.withOpacity(0.20);
+        ? AppColors.ink(0.88)
+        : AppColors.ink(0.20);
 
     return Container(
       width: size,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../core/theme/app_colors.dart';
 import '../core/utils/currency_formatter.dart';
 import '../core/utils/vault_haptics.dart';
 import '../data/repositories/vault_repository.dart';
@@ -31,6 +33,7 @@ class VaultState extends ChangeNotifier {
   bool get defaultHiddenMode => _repository.defaultHiddenMode;
   bool get showCents => _repository.showCents;
   bool get hapticsEnabled => _repository.hapticsEnabled;
+  bool get isLightMode => _repository.isLightMode;
   String get currencyCode => _repository.currencyCode;
 
   void _syncGlobalsFromRepository() {
@@ -38,6 +41,17 @@ class VaultState extends ChangeNotifier {
     CurrencyFormatter.currencyCode = _repository.currencyCode;
     VaultHaptics.enabled = _repository.hapticsEnabled;
     AppHeader.globalAvatarIndex.value = _repository.avatarIndex;
+    AppColors.isLight = _repository.isLightMode;
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            _repository.isLightMode ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: AppColors.background,
+        systemNavigationBarIconBrightness:
+            _repository.isLightMode ? Brightness.dark : Brightness.light,
+      ),
+    );
   }
 
   Future<void> updatePreferences({
@@ -46,6 +60,7 @@ class VaultState extends ChangeNotifier {
     bool? defaultHiddenMode,
     bool? showCents,
     bool? hapticsEnabled,
+    bool? isLightMode,
     String? currencyCode,
   }) async {
     await _repository.updatePreferences(
@@ -54,11 +69,15 @@ class VaultState extends ChangeNotifier {
       defaultHiddenMode: defaultHiddenMode,
       showCents: showCents,
       hapticsEnabled: hapticsEnabled,
+      isLightMode: isLightMode,
       currencyCode: currencyCode,
     );
     _syncGlobalsFromRepository();
     notifyListeners();
   }
+
+  Future<void> toggleLightMode() =>
+      updatePreferences(isLightMode: !isLightMode);
 
   String exportJsonBackup() => _repository.exportJsonBackup();
   String exportCsvTransactions() => _repository.exportCsvTransactions();

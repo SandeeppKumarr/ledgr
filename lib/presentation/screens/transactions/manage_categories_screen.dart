@@ -34,7 +34,7 @@ class ManageCategoriesScreen extends StatefulWidget {
   final VaultState vaultState;
   final bool isIncome;
 
-  const ManageCategoriesScreen({
+  ManageCategoriesScreen({
     super.key,
     required this.vaultState,
     required this.isIncome,
@@ -45,7 +45,7 @@ class ManageCategoriesScreen extends StatefulWidget {
 }
 
 class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
-  static const List<Color> _categoryColors = [
+  static final List<Color> _categoryColors = [
     AppColors.cyan,
     AppColors.emerald,
     AppColors.coral,
@@ -143,12 +143,12 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('At least 1 category is required'),
-          backgroundColor: const Color(0xFF11141B),
+          backgroundColor: AppColors.sheetSurface,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+            side: BorderSide(color: AppColors.ink(0.14)),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -168,12 +168,12 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Category limit reached (20 max)'),
-        backgroundColor: const Color(0xFF11141B),
+        backgroundColor: AppColors.sheetSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+          side: BorderSide(color: AppColors.ink(0.14)),
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -238,12 +238,12 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('At least 1 category is required'),
-          backgroundColor: const Color(0xFF11141B),
+          backgroundColor: AppColors.sheetSurface,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+            side: BorderSide(color: AppColors.ink(0.14)),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -391,7 +391,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                 child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(horizontal: 20),
                             child: Text(
                               'DRAG TO REORDER',
@@ -431,7 +431,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                         scale: 1.0 + (0.02 * t),
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.06 * t),
+                                            color: AppColors.ink(0.06 * t),
                                             borderRadius:
                                                 BorderRadius.circular(16),
                                             boxShadow: [
@@ -522,7 +522,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                             Expanded(
                                               child: Text(
                                                 label,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColors.textPrimary,
                                                   fontSize: 15,
                                                   fontWeight: FontWeight.w600,
@@ -552,7 +552,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                                               onTap: () =>
                                                   _confirmDeleteCategory(index),
                                               behavior: HitTestBehavior.opaque,
-                                              child: const Padding(
+                                              child: Padding(
                                                 padding: EdgeInsets.all(6),
                                                 child: Icon(
                                                   Icons.delete_outline_rounded,
@@ -647,7 +647,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
               height: 4.5,
               margin: const EdgeInsets.only(top: 6, bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.60),
+                color: AppColors.ink(0.60),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -671,10 +671,10 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.ink(0.16),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -686,7 +686,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                   decoration: InputDecoration(
                     hintText: '🏷️',
                     hintStyle: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.40),
+                      color: AppColors.ink(0.40),
                       fontSize: 18,
                     ),
                     border: InputBorder.none,
@@ -701,10 +701,10 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.ink(0.16),
                     ),
                   ),
                   alignment: Alignment.centerLeft,
@@ -721,7 +721,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
                     decoration: InputDecoration(
                       hintText: 'Category name',
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.50),
+                        color: AppColors.ink(0.50),
                         fontSize: 13,
                       ),
                       border: InputBorder.none,
@@ -742,7 +742,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.ink(0.85),
             ),
           ),
           const SizedBox(height: 8),
@@ -820,7 +820,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
               color: color.withValues(alpha: isSelected ? 0.34 : 0.18),
               border: Border.all(
                 color: isSelected
-                    ? Colors.white.withValues(alpha: 0.92)
+                    ? AppColors.ink(0.92)
                     : color.withValues(alpha: 0.65),
                 width: isSelected ? 2.0 : 1.2,
               ),

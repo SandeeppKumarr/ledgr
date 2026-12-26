@@ -43,13 +43,13 @@ class FilterChipsRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.12)
-                      : Colors.white.withOpacity(0.05),
+                      ? AppColors.ink(0.12)
+                      : AppColors.ink(0.05),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
-                        ? Colors.white.withOpacity(0.24)
-                        : Colors.white.withOpacity(0.10),
+                        ? AppColors.ink(0.24)
+                        : AppColors.ink(0.10),
                     width: 1.0,
                   ),
                 ),

@@ -48,14 +48,6 @@ class ConfirmDeleteConfig {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.background,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
 
   // Pre-warms liquid glass fragment shaders in parallel without monitor auto-degrading
   await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
@@ -63,12 +55,30 @@ void main() async {
   final vaultState = VaultState();
   await vaultState.initialize();
 
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness:
+          vaultState.isLightMode ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: AppColors.background,
+      systemNavigationBarIconBrightness:
+          vaultState.isLightMode ? Brightness.dark : Brightness.light,
+    ),
+  );
+
   runApp(
     LiquidGlassWidgets.wrap(
       adaptiveQuality: false, // Prevents degrading to minimal on drag/hold
       brightnessResolver: Theme.maybeBrightnessOf,
       theme: const GlassThemeData(
         dark: GlassThemeVariant(
+          glowColors: GlassGlowColors(
+            primary: Colors.transparent,
+            pressLight: Colors.transparent,
+            glowOpacity: 0.0,
+          ),
+        ),
+        light: GlassThemeVariant(
           glowColors: GlassGlowColors(
             primary: Colors.transparent,
             pressLight: Colors.transparent,
@@ -88,11 +98,21 @@ class LedgrApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Ledgr',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      home: MainShell(vaultState: vaultState),
+    return AnimatedBuilder(
+      animation: vaultState,
+      builder: (context, _) {
+        final isLight = vaultState.isLightMode;
+        AppColors.isLight = isLight;
+        return MaterialApp(
+          title: 'Ledgr',
+          debugShowCheckedModeBanner: false,
+          theme: isLight ? AppTheme.lightTheme : AppTheme.darkTheme,
+          home: KeyedSubtree(
+            key: ValueKey<bool>(isLight),
+            child: MainShell(vaultState: vaultState),
+          ),
+        );
+      },
     );
   }
 }
@@ -332,19 +352,19 @@ class _MainShellState extends State<MainShell>
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              backgroundColor: const Color(0xFF11141B),
+              backgroundColor: AppColors.sheetSurface,
               margin: const EdgeInsets.fromLTRB(20, 0, 20, 96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
-                  color: Colors.white.withOpacity(0.14),
+                  color: AppColors.ink(0.14),
                   width: 0.9,
                 ),
               ),
               duration: const Duration(seconds: 4),
               content: Text(
                 'Deleted ${removedItems.length} ${removedItems.length == 1 ? 'entry' : 'entries'}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,
@@ -649,7 +669,11 @@ class _MainShellState extends State<MainShell>
             Icon(
               icon,
               size: 21.0,
-              color: isSelected ? Colors.white : const Color(0xFF8E93A2),
+              color: isSelected
+                  ? (AppColors.isLight ? AppColors.textPrimary : Colors.white)
+                  : (AppColors.isLight
+                      ? const Color(0xFF6B655B)
+                      : const Color(0xFF8E93A2)),
             ),
             const SizedBox(height: 3.0),
             Text(
@@ -657,7 +681,11 @@ class _MainShellState extends State<MainShell>
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF8E93A2),
+                color: isSelected
+                    ? (AppColors.isLight ? AppColors.textPrimary : Colors.white)
+                    : (AppColors.isLight
+                        ? const Color(0xFF6B655B)
+                        : const Color(0xFF8E93A2)),
                 fontFamily: 'PlusJakartaSans',
                 letterSpacing: -0.2,
               ),
@@ -829,7 +857,7 @@ class _MainShellState extends State<MainShell>
       animation: widget.vaultState,
       builder: (context, _) {
         if (widget.vaultState.isLoading) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: AppColors.background,
             body: Center(
               child: Column(
@@ -896,13 +924,13 @@ class _MainShellState extends State<MainShell>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.error_outline_rounded,
                               color: AppColors.coralText,
                               size: 36,
                             ),
                             const SizedBox(height: 12),
-                            const Text(
+                            Text(
                               'Could not read your vault',
                               style: TextStyle(
                                 color: AppColors.textPrimary,
@@ -911,7 +939,7 @@ class _MainShellState extends State<MainShell>
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
+                            Text(
                               'Your existing file was kept safe and was not overwritten.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -923,7 +951,7 @@ class _MainShellState extends State<MainShell>
                             ElevatedButton(
                               onPressed: () => widget.vaultState.initialize(),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white.withOpacity(0.12),
+                                backgroundColor: AppColors.ink(0.12),
                                 foregroundColor: AppColors.textPrimary,
                               ),
                               child: const Text('Retry'),
@@ -1031,9 +1059,9 @@ class _MainShellState extends State<MainShell>
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         child: Row(
                           children: [
-                            const Icon(Icons.warning_amber_rounded, color: AppColors.coralText, size: 18),
+                            Icon(Icons.warning_amber_rounded, color: AppColors.coralText, size: 18),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Changes could not be saved to disk.',
                                 style: TextStyle(color: AppColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w500),
@@ -1041,7 +1069,7 @@ class _MainShellState extends State<MainShell>
                             ),
                             TextButton(
                               onPressed: () => widget.vaultState.retrySave(),
-                              child: const Text('Retry', style: TextStyle(color: AppColors.coralText, fontWeight: FontWeight.w700)),
+                              child: Text('Retry', style: TextStyle(color: AppColors.coralText, fontWeight: FontWeight.w700)),
                             ),
                           ],
                         ),
@@ -1114,33 +1142,45 @@ class _MainShellState extends State<MainShell>
                       verticalPadding: verticalPadding,
                       barHeight: barHeight,
                       spacing: 10,
-                      // Obsidian liquid smoke glass settings (deep translucent, NOT white-washed)
-                      settings: const LiquidGlassSettings(
-                        glassColor: Color(0x0AFFFFFF),
+                      // Liquid glass settings: obsidian smoke in Dark Mode, frosted warm ivory in Paper Light Mode
+                      settings: LiquidGlassSettings(
+                        glassColor: AppColors.isLight
+                            ? const Color(0xD8FAF6EE)
+                            : const Color(0x0AFFFFFF),
                         thickness: 24,
-                        blur: 1.5,
-                        chromaticAberration: 0.015,
-                        saturation: 1.6,
-                        lightIntensity: 0.15,
-                        ambientStrength: 0.2,
+                        blur: AppColors.isLight ? 4.0 : 1.5,
+                        chromaticAberration: AppColors.isLight ? 0.008 : 0.015,
+                        saturation: AppColors.isLight ? 1.15 : 1.6,
+                        lightIntensity: AppColors.isLight ? 0.45 : 0.15,
+                        ambientStrength: AppColors.isLight ? 0.42 : 0.2,
                       ),
-                      // Active indicator pill: elevated, a little whiter frosted glass highlight
-                      indicatorColor: const Color(0x38FFFFFF),
-                      indicatorSettings: const LiquidGlassSettings(
-                        glassColor: Color(0x40FFFFFF),
+                      // Active indicator pill
+                      indicatorColor: AppColors.isLight
+                          ? const Color(0xFFFFFFFF)
+                          : const Color(0x38FFFFFF),
+                      indicatorSettings: LiquidGlassSettings(
+                        glassColor: AppColors.isLight
+                            ? const Color(0xE8FFFFFF)
+                            : const Color(0x40FFFFFF),
                         thickness: 24,
                         blur: 2.0,
-                        chromaticAberration: 0.01,
-                        lightIntensity: 0.40,
-                        ambientStrength: 0.35,
+                        chromaticAberration: AppColors.isLight ? 0.005 : 0.01,
+                        lightIntensity: AppColors.isLight ? 0.60 : 0.40,
+                        ambientStrength: AppColors.isLight ? 0.50 : 0.35,
                       ),
                       // Lock quality to premium so it never degrades to minimal during drag/hold
                       quality: GlassQuality.premium,
                       backgroundQuality: GlassQuality.premium,
-                      selectedIconColor: Colors.white,
-                      unselectedIconColor: const Color(0xFF8E93A2),
-                      selectedLabelColor: Colors.white,
-                      unselectedLabelColor: const Color(0xFF8E93A2),
+                      selectedIconColor:
+                          AppColors.isLight ? AppColors.textPrimary : Colors.white,
+                      unselectedIconColor: AppColors.isLight
+                          ? const Color(0xFF6B655B)
+                          : const Color(0xFF8E93A2),
+                      selectedLabelColor:
+                          AppColors.isLight ? AppColors.textPrimary : Colors.white,
+                      unselectedLabelColor: AppColors.isLight
+                          ? const Color(0xFF6B655B)
+                          : const Color(0xFF8E93A2),
                       labelFontSize: 9.5,
                       iconSize: 21.0,
                       iconLabelSpacing: 3.0,
@@ -1164,9 +1204,11 @@ class _MainShellState extends State<MainShell>
                             final angle = currentTab == 3 ? 0.0 : (_rotationAnimation.value * 2 * math.pi);
                             return Transform.rotate(
                               angle: angle,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add_rounded,
-                                color: Colors.white,
+                                color: AppColors.isLight
+                                    ? AppColors.textPrimary
+                                    : Colors.white,
                                 size: 28,
                               ),
                             );
@@ -1219,7 +1261,12 @@ class _MainShellState extends State<MainShell>
                       return GestureDetector(
                         onTap: _closeNavbarMorph,
                         behavior: HitTestBehavior.opaque,
-                        child: Container(color: Colors.black.withOpacity(alpha)),
+                        child: Container(
+                          color: (AppColors.isLight
+                                  ? const Color(0xFF211C15)
+                                  : Colors.black)
+                              .withValues(alpha: alpha),
+                        ),
                       );
                     },
                   ),
@@ -1274,14 +1321,16 @@ class _MainShellState extends State<MainShell>
                       final dynamicBlend = phase1 * (1.0 - phase2Raw) * 28.0;
 
                       return AdaptiveLiquidGlassLayer(
-                        settings: const LiquidGlassSettings(
-                          glassColor: Color(0x0AFFFFFF),
+                        settings: LiquidGlassSettings(
+                          glassColor: AppColors.isLight
+                              ? const Color(0xECFAF6EE)
+                              : const Color(0x0AFFFFFF),
                           thickness: 24,
-                          blur: 1.5,
-                          chromaticAberration: 0.015,
-                          saturation: 1.6,
-                          lightIntensity: 0.15,
-                          ambientStrength: 0.2,
+                          blur: AppColors.isLight ? 4.0 : 1.5,
+                          chromaticAberration: AppColors.isLight ? 0.008 : 0.015,
+                          saturation: AppColors.isLight ? 1.15 : 1.6,
+                          lightIntensity: AppColors.isLight ? 0.45 : 0.15,
+                          ambientStrength: AppColors.isLight ? 0.42 : 0.2,
                         ),
                         quality: GlassQuality.premium,
                         blendAmount: dynamicBlend, // Smooth dynamic blend from 0 to 28 (zero resting snap!)
@@ -1310,9 +1359,11 @@ class _MainShellState extends State<MainShell>
                                           opacity: plusOpacity,
                                           child: Transform.rotate(
                                             angle: plusAngle,
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.add_rounded,
-                                              color: Colors.white,
+                                              color: AppColors.isLight
+                                                  ? AppColors.textPrimary
+                                                  : Colors.white,
                                               size: 28,
                                             ),
                                           ),
@@ -1334,7 +1385,13 @@ class _MainShellState extends State<MainShell>
                                   borderRadius: BorderRadius.circular(currentRadius),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.40 * phase2),
+                                      color: (AppColors.isLight
+                                              ? const Color(0xFF2B241A)
+                                              : Colors.black)
+                                          .withValues(
+                                            alpha: (AppColors.isLight ? 0.16 : 0.40) *
+                                                phase2,
+                                          ),
                                       blurRadius: 24.0,
                                       offset: Offset(0, 6.0 * phase2),
                                     ),
@@ -1595,23 +1652,27 @@ class _MainShellState extends State<MainShell>
                 ambientBaseLight: 0.0,
                 glowRadius: 0.0,
                 glowOpacity: 0.0,
-                settings: const LiquidGlassSettings(
-                  glassColor: Color(0x06FFFFFF),
+                settings: LiquidGlassSettings(
+                  glassColor: AppColors.isLight
+                      ? const Color(0xE8FAF6EE)
+                      : const Color(0x06FFFFFF),
                   thickness: 20,
-                  blur: 1.5,
-                  chromaticAberration: 0.012,
-                  saturation: 1.3,
-                  lightIntensity: 0.12,
-                  ambientStrength: 0.15,
-                  shadowElevation: 6.0,
+                  blur: AppColors.isLight ? 4.0 : 1.5,
+                  chromaticAberration: AppColors.isLight ? 0.006 : 0.012,
+                  saturation: AppColors.isLight ? 1.1 : 1.3,
+                  lightIntensity: AppColors.isLight ? 0.45 : 0.12,
+                  ambientStrength: AppColors.isLight ? 0.45 : 0.15,
+                  shadowElevation: AppColors.isLight ? 4.0 : 6.0,
                 ),
                 quality: GlassQuality.premium,
                 useOwnLayer: true,
                 child: Center(
                   child: Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.isLight
+                          ? AppColors.textPrimary
+                          : Colors.white,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'PlusJakartaSans',

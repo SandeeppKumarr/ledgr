@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_gradients.dart';
 
 /// Marks a vertical scroll viewport whose top edge should keep any descendant
 /// [GlassCard]'s rounded top corners and glass border visually intact as the
@@ -142,8 +141,8 @@ class _GlassCardState extends State<GlassCard> {
         color: Colors.transparent,
         child: InkWell(
           onTap: widget.onTap,
-          splashColor: Colors.white.withOpacity(0.08),
-          highlightColor: Colors.white.withOpacity(0.04),
+          splashColor: AppColors.ink(0.08),
+          highlightColor: AppColors.ink(0.04),
           child: innerContent,
         ),
       );
@@ -158,9 +157,9 @@ class _GlassCardState extends State<GlassCard> {
     // Default to clean rim-lit translucent glass with NO muddy overlapping drop shadow
     // (heavy blurRadius shadows smear together into a dark band across carousels and
     // darken BackdropFilter glass behind adjacent cards). Explicit caller shadows remain supported.
-    final effectiveShadows = widget.shadows ?? const <BoxShadow>[];
+    final effectiveShadows = widget.shadows ?? AppColors.cardShadows;
     final effectiveGradient =
-        widget.borderGradient ?? AppGradients.specularBorder;
+        widget.borderGradient ?? AppColors.specularBorder;
 
     if (boundary == null) {
       return CustomPaint(

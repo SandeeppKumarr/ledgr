@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../../state/vault_state.dart';
@@ -96,8 +97,8 @@ class _CircleGlassActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 68.0;
-    final iconColor = isActive ? Colors.white : Colors.white.withOpacity(0.92);
-    final labelColor = isActive ? Colors.white : Colors.white.withOpacity(0.90);
+    final iconColor = isActive ? Colors.white : AppColors.ink(0.92);
+    final labelColor = isActive ? Colors.white : AppColors.ink(0.90);
 
     return GlassButton.custom(
       onTap: onTap,
@@ -126,12 +127,12 @@ class _CircleGlassActionButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.55),
+                        color: AppColors.ink(0.55),
                         width: 1.2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.18),
+                          color: AppColors.ink(0.18),
                           blurRadius: 10.0,
                           spreadRadius: 1.0,
                         ),

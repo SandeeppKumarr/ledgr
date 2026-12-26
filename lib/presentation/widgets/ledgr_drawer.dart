@@ -73,20 +73,31 @@ class LedgrDrawer extends StatelessWidget {
                 ),
                 border: Border(
                   right: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.glassBorderLight,
                     width: 1.0,
                   ),
                 ),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xDE131720),
-                    Color(0xE60F1218),
-                    Color(0xEE0B0E14),
-                  ],
-                  stops: [0.0, 0.42, 1.0],
-                ),
+                gradient: AppColors.isLight
+                    ? const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xF5FBF8F3),
+                          Color(0xF5F5F1E9),
+                          Color(0xF8EFE9DF),
+                        ],
+                        stops: [0.0, 0.45, 1.0],
+                      )
+                    : const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xDE131720),
+                          Color(0xE60F1218),
+                          Color(0xEE0B0E14),
+                        ],
+                        stops: [0.0, 0.42, 1.0],
+                      ),
               ),
               child: SafeArea(
                 child: AnimatedBuilder(
@@ -110,11 +121,11 @@ class LedgrDrawer extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
                           child: Material(
-                            color: Colors.white.withValues(alpha: 0.04),
+                            color: AppColors.ink(0.04),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.09),
+                                color: AppColors.ink(0.09),
                                 width: 0.9,
                               ),
                             ),
@@ -147,7 +158,7 @@ class LedgrDrawer extends StatelessWidget {
                                             vaultState.displayName,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontFamily: 'PlusJakartaSans',
                                               fontSize: 15.5,
                                               fontWeight: FontWeight.w700,
@@ -179,13 +190,13 @@ class LedgrDrawer extends StatelessWidget {
                                                   width: 5.5,
                                                   height: 5.5,
                                                   decoration:
-                                                      const BoxDecoration(
+                                                      BoxDecoration(
                                                     shape: BoxShape.circle,
                                                     color: AppColors.emerald,
                                                   ),
                                                 ),
                                                 const SizedBox(width: 5.5),
-                                                const Text(
+                                                Text(
                                                   'Offline Vault',
                                                   style: TextStyle(
                                                     fontFamily:
@@ -206,7 +217,7 @@ class LedgrDrawer extends StatelessWidget {
                                       Icons.chevron_right_rounded,
                                       size: 18,
                                       color:
-                                          Colors.white.withValues(alpha: 0.34),
+                                          AppColors.ink(0.34),
                                     ),
                                   ],
                                 ),
@@ -221,10 +232,10 @@ class LedgrDrawer extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.045),
+                              color: AppColors.ink(0.045),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.09),
+                                color: AppColors.ink(0.09),
                                 width: 0.85,
                               ),
                             ),
@@ -256,7 +267,7 @@ class LedgrDrawer extends StatelessWidget {
                         ),
 
                         Divider(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: AppColors.ink(0.07),
                           height: 1,
                           indent: 18,
                           endIndent: 18,
@@ -344,6 +355,29 @@ class LedgrDrawer extends StatelessWidget {
                                 },
                               ),
                               _DrawerTile(
+                                icon: vaultState.isLightMode
+                                    ? Icons.light_mode_rounded
+                                    : Icons.dark_mode_rounded,
+                                label: 'Paper Light Mode',
+                                subtitle: vaultState.isLightMode
+                                    ? 'Warm archival paper theme'
+                                    : 'Anodized titanium dark theme',
+                                trailing: Switch.adaptive(
+                                  value: vaultState.isLightMode,
+                                  activeTrackColor:
+                                      AppColors.emerald.withValues(alpha: 0.45),
+                                  activeThumbColor: AppColors.emerald,
+                                  onChanged: (_) {
+                                    _hapticSelection();
+                                    vaultState.toggleLightMode();
+                                  },
+                                ),
+                                onTap: () {
+                                  _hapticSelection();
+                                  vaultState.toggleLightMode();
+                                },
+                              ),
+                              _DrawerTile(
                                 icon: Icons.settings_outlined,
                                 label: 'Settings',
                                 subtitle: 'Display, currency, backup & mode',
@@ -358,7 +392,7 @@ class LedgrDrawer extends StatelessWidget {
 
                         // Quiet Footer
                         Divider(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                           height: 1,
                           indent: 18,
                           endIndent: 18,
@@ -368,7 +402,9 @@ class LedgrDrawer extends StatelessWidget {
                           child: Row(
                             children: [
                               Image.asset(
-                                'assets/images/ledgr_lockup_dark_mode.png',
+                                AppColors.isLight
+                                    ? 'assets/images/ledgr_lockup_light_mode.png'
+                                    : 'assets/images/ledgr_lockup_dark_mode.png',
                                 height: 15,
                                 fit: BoxFit.contain,
                                 filterQuality: FilterQuality.medium,
@@ -378,7 +414,7 @@ class LedgrDrawer extends StatelessWidget {
                               Container(
                                 width: 5,
                                 height: 5,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: AppColors.emerald,
                                 ),
@@ -391,7 +427,7 @@ class LedgrDrawer extends StatelessWidget {
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.9,
-                                  color: Colors.white.withValues(alpha: 0.44),
+                                  color: AppColors.ink(0.44),
                                 ),
                               ),
                             ],
@@ -426,7 +462,7 @@ class _PulseStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -441,7 +477,7 @@ class _PulseStat extends StatelessWidget {
             fontFamily: 'PlusJakartaSans',
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: Colors.white.withValues(alpha: 0.48),
+            color: AppColors.ink(0.48),
           ),
         ),
       ],
@@ -455,7 +491,7 @@ class _PulseDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 24,
-      color: Colors.white.withValues(alpha: 0.08),
+      color: AppColors.ink(0.08),
     );
   }
 }
@@ -475,7 +511,7 @@ class _DrawerSectionLabel extends StatelessWidget {
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
-          color: Colors.white.withValues(alpha: 0.38),
+          color: AppColors.ink(0.38),
         ),
       ),
     );
@@ -515,10 +551,10 @@ class _DrawerTile extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.ink(0.06),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.10),
+                      color: AppColors.ink(0.10),
                       width: 0.85,
                     ),
                   ),
@@ -535,7 +571,7 @@ class _DrawerTile extends StatelessWidget {
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 13.8,
                           fontWeight: FontWeight.w600,
@@ -550,7 +586,7 @@ class _DrawerTile extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 11.3,
-                            color: Colors.white.withValues(alpha: 0.48),
+                            color: AppColors.ink(0.48),
                           ),
                         ),
                     ],
@@ -560,7 +596,7 @@ class _DrawerTile extends StatelessWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
-                      color: Colors.white.withValues(alpha: 0.28),
+                      color: AppColors.ink(0.28),
                     ),
               ],
             ),

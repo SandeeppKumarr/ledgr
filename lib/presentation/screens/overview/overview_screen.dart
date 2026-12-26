@@ -78,7 +78,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -87,7 +87,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.65),
+                      color: AppColors.ink(0.65),
                       fontSize: 11.5,
                     ),
                   ),
@@ -96,13 +96,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF11141B),
+        backgroundColor: AppColors.sheetSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: AppColors.ink(0.14),
             width: 1,
           ),
         ),
@@ -131,7 +131,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(
               top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.14),
+                color: AppColors.ink(0.14),
                 width: 1.0,
               ),
             ),
@@ -145,13 +145,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.24),
+                    color: AppColors.ink(0.24),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Export Vault Backup',
                 style: TextStyle(
                   fontSize: 18,
@@ -164,7 +164,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 'Save directly to your device via Android’s file picker.',
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: Colors.white.withValues(alpha: 0.60),
+                  color: AppColors.ink(0.60),
                 ),
               ),
               const SizedBox(height: 16),
@@ -254,11 +254,11 @@ class _OverviewScreenState extends State<OverviewScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.05),
+      color: AppColors.ink(0.05),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: Colors.white.withValues(alpha: 0.11),
+          color: AppColors.ink(0.11),
           width: 1.0,
         ),
       ),
@@ -273,10 +273,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: AppColors.ink(0.07),
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: AppColors.ink(0.10),
                     width: 0.8,
                   ),
                 ),
@@ -289,7 +289,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -300,7 +300,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                       subtitle,
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: AppColors.ink(0.55),
                       ),
                     ),
                   ],
@@ -309,7 +309,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               Icon(
                 Icons.copy_rounded,
                 size: 16,
-                color: Colors.white.withValues(alpha: 0.45),
+                color: AppColors.ink(0.45),
               ),
             ],
           ),

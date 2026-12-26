@@ -42,7 +42,7 @@ class TopMerchantsCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'TOP MERCHANTS',
                   style: TextStyle(
                     fontSize: 12,
@@ -58,16 +58,16 @@ class TopMerchantsCard extends StatelessWidget {
                       vertical: 3.5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.ink(0.06),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.ink(0.10),
                         width: 0.9,
                       ),
                     ),
                     child: Text(
                       'Top ${items.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -90,21 +90,21 @@ class TopMerchantsCard extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: AppColors.ink(0.05),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.10),
+                            color: AppColors.ink(0.10),
                             width: 1,
                           ),
                         ),
                         child: Icon(
                           Icons.storefront_outlined,
                           size: 20,
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: AppColors.ink(0.45),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'No expense merchants for this period',
                         style: TextStyle(
                           color: AppColors.textMuted,
@@ -120,10 +120,10 @@ class TopMerchantsCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.045),
+                  color: AppColors.ink(0.045),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.09),
+                    color: AppColors.ink(0.09),
                     width: 0.9,
                   ),
                 ),
@@ -140,7 +140,7 @@ class TopMerchantsCard extends StatelessWidget {
                         Divider(
                           height: 1,
                           thickness: 0.6,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                           indent: 42,
                           endIndent: 6,
                         ),
@@ -168,8 +168,8 @@ class TopMerchantsCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        splashColor: Colors.white.withValues(alpha: 0.06),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        splashColor: AppColors.ink(0.06),
+        highlightColor: AppColors.ink(0.04),
         onTap: onTapMerchant != null
             ? () {
                 VaultHaptics.light();
@@ -186,7 +186,7 @@ class TopMerchantsCard extends StatelessWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: isTop ? 0.12 : 0.06),
+                      color: AppColors.ink(isTop ? 0.12 : 0.06),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: Colors.white.withValues(
@@ -218,7 +218,7 @@ class TopMerchantsCard extends StatelessWidget {
                           merchant.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -230,7 +230,7 @@ class TopMerchantsCard extends StatelessWidget {
                           '$cleanCat · $visitLabel',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textMuted,
@@ -247,7 +247,7 @@ class TopMerchantsCard extends StatelessWidget {
                     children: [
                       Text(
                         CurrencyFormatter.formatCents(merchant.totalCents),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -257,7 +257,7 @@ class TopMerchantsCard extends StatelessWidget {
                       const SizedBox(height: 1),
                       Text(
                         '${merchant.percentage.toStringAsFixed(1)}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -271,7 +271,7 @@ class TopMerchantsCard extends StatelessWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
-                      color: Colors.white.withValues(alpha: 0.28),
+                      color: AppColors.ink(0.28),
                     ),
                   ],
                 ],
@@ -287,7 +287,7 @@ class TopMerchantsCard extends StatelessWidget {
                   child: Container(
                     height: 3,
                     width: double.infinity,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.ink(0.06),
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
                       widthFactor: ratio,

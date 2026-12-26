@@ -65,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_outlined,
               size: 18,
               color: AppColors.amber,
@@ -78,19 +78,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white.withValues(alpha: 0.90),
+                  color: AppColors.ink(0.90),
                 ),
               ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF11141B),
+        backgroundColor: AppColors.sheetSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: AppColors.ink(0.14),
             width: 1,
           ),
         ),
@@ -143,10 +143,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Row(
                         children: [
                           Material(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.ink(0.06),
                             shape: CircleBorder(
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.ink(0.14),
                                 width: 1.0,
                               ),
                             ),
@@ -156,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 _hapticLight();
                                 Navigator.of(context).pop();
                               },
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 40,
                                 height: 40,
                                 child: Center(
@@ -170,7 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Text(
+                          Text(
                             'ACCOUNT',
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
@@ -187,10 +187,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: AppColors.ink(0.06),
                               borderRadius: BorderRadius.circular(100),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.12),
+                                color: AppColors.ink(0.12),
                                 width: 0.9,
                               ),
                             ),
@@ -200,13 +200,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: AppColors.emerald,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                const Text(
+                                Text(
                                   'Offline',
                                   style: TextStyle(
                                     fontFamily: 'PlusJakartaSans',
@@ -266,7 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         textAlign: TextAlign.center,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontFamily: 'PlusJakartaSans',
                                           fontSize: 21,
                                           fontWeight: FontWeight.w700,
@@ -293,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         ),
                                         child: Text(
                                           '$emblemName · Emblem $emblemNum/${LedgrAvatar.count}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontFamily: 'PlusJakartaSans',
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w500,
@@ -318,7 +318,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           onTap: _openEditProfile,
                                           borderRadius:
                                               BorderRadius.circular(100),
-                                          child: const Padding(
+                                          child: Padding(
                                             padding: EdgeInsets.symmetric(
                                               horizontal: 18,
                                               vertical: 9,
@@ -362,7 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const _CardHeaderLabel(
+                                      _CardHeaderLabel(
                                         title: 'VAULT STATUS',
                                         trailing: _StatusDotLabel(
                                           color: AppColors.emerald,
@@ -411,14 +411,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                       width: 6,
                                                       height: 6,
                                                       decoration:
-                                                          const BoxDecoration(
+                                                          BoxDecoration(
                                                         shape: BoxShape.circle,
                                                         color:
                                                             AppColors.emerald,
                                                       ),
                                                     ),
                                                     const SizedBox(width: 7),
-                                                    const Text(
+                                                    Text(
                                                       'Offline Vault',
                                                       style: TextStyle(
                                                         fontFamily:
@@ -450,7 +450,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                         MainAxisAlignment
                                                             .center,
                                                     children: [
-                                                      const Text(
+                                                      Text(
                                                         'Cloud Sync',
                                                         style: TextStyle(
                                                           fontFamily:
@@ -488,7 +488,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                             width: 0.7,
                                                           ),
                                                         ),
-                                                        child: const Text(
+                                                        child: Text(
                                                           'SOON',
                                                           style: TextStyle(
                                                             fontFamily:
@@ -625,7 +625,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                   width: 0.8,
                                                 ),
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.storage_rounded,
                                                 size: 16,
                                                 color: AppColors.textPrimary,
@@ -637,7 +637,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  const Text(
+                                                  Text(
                                                     'Local Vault File Size',
                                                     style: TextStyle(
                                                       fontFamily:
@@ -665,7 +665,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                             Text(
                                               _formatFileSize(_vaultSizeBytes),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontFamily: 'PlusJakartaSans',
                                                 fontSize: 14.5,
                                                 fontWeight: FontWeight.w700,
@@ -705,7 +705,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ),
                                       Divider(
                                         color:
-                                            Colors.white.withValues(alpha: 0.07),
+                                            AppColors.ink(0.07),
                                         height: 22,
                                         indent: 46,
                                       ),
@@ -717,7 +717,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ),
                                       Divider(
                                         color:
-                                            Colors.white.withValues(alpha: 0.07),
+                                            AppColors.ink(0.07),
                                         height: 22,
                                         indent: 46,
                                       ),
@@ -767,7 +767,7 @@ class _CardHeaderLabel extends StatelessWidget {
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: Colors.white.withValues(alpha: 0.48),
+            color: AppColors.ink(0.48),
           ),
         ),
         if (trailing != null) ...[
@@ -830,10 +830,10 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.045),
+        color: AppColors.ink(0.045),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.085),
+          color: AppColors.ink(0.085),
           width: 0.85,
         ),
       ),
@@ -844,7 +844,7 @@ class _StatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -862,7 +862,7 @@ class _StatTile extends StatelessWidget {
               fontFamily: 'PlusJakartaSans',
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: Colors.white.withValues(alpha: 0.50),
+              color: AppColors.ink(0.50),
             ),
           ),
         ],
@@ -895,12 +895,12 @@ class _GuaranteeRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: accentEmerald
                 ? AppColors.emerald.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.06),
+                : AppColors.ink(0.06),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: accentEmerald
                   ? AppColors.emerald.withValues(alpha: 0.28)
-                  : Colors.white.withValues(alpha: 0.10),
+                  : AppColors.ink(0.10),
               width: 0.85,
             ),
           ),
@@ -917,7 +917,7 @@ class _GuaranteeRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -931,7 +931,7 @@ class _GuaranteeRow extends StatelessWidget {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 11.8,
                   height: 1.4,
-                  color: Colors.white.withValues(alpha: 0.52),
+                  color: AppColors.ink(0.52),
                 ),
               ),
             ],

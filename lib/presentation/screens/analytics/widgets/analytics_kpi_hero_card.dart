@@ -85,10 +85,10 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                     Icon(
                       Icons.query_stats_rounded,
                       size: 13.5,
-                      color: Colors.white.withValues(alpha: 0.62),
+                      color: AppColors.ink(0.62),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
+                    Text(
                       'NET CASH FLOW',
                       style: TextStyle(
                         fontSize: 12,
@@ -174,7 +174,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                       : (netCents < 0
                           ? 'Net deficit across $periodLabel window'
                           : 'Break even across $periodLabel window')),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textMuted,
@@ -202,10 +202,10 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
             // 2×2 Frosted Obsidian Metric Capsule
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: AppColors.ink(0.04),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   width: 0.9,
                 ),
               ),
@@ -227,7 +227,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                         ),
                         Container(
                           width: 0.8,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                         ),
                         Expanded(
                           child: _buildMetricCell(
@@ -245,7 +245,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                   Divider(
                     height: 1,
                     thickness: 0.8,
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.ink(0.06),
                   ),
                   IntrinsicHeight(
                     child: Row(
@@ -265,7 +265,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                         ),
                         Container(
                           width: 0.8,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                         ),
                         Expanded(
                           child: _buildMetricCell(
@@ -314,10 +314,10 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
       height: 20,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF0B0E14),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(100),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
+          color: AppColors.ink(0.14),
           width: 0.9,
         ),
         boxShadow: [
@@ -333,7 +333,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
         child: Stack(
           children: [
             if (!hasActivity)
-              const Center(
+              Center(
                 child: Text(
                   'No inflow or outflow',
                   style: TextStyle(
@@ -365,7 +365,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                             width: incomeWidth,
                             height: double.infinity,
                             child: Container(
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
@@ -403,14 +403,14 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                             width: dividerWidth,
                             height: double.infinity,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0B0E14),
+                              color: AppColors.background,
                               border: Border(
                                 left: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.35),
+                                  color: AppColors.ink(0.35),
                                   width: 0.8,
                                 ),
                                 right: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.35),
+                                  color: AppColors.ink(0.35),
                                   width: 0.8,
                                 ),
                               ),
@@ -464,8 +464,8 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white.withValues(alpha: 0.20),
-                        Colors.white.withValues(alpha: 0.0),
+                        AppColors.ink(0.20),
+                        AppColors.ink(0.0),
                       ],
                     ),
                   ),
@@ -484,7 +484,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(100),
                     ),
-                    color: Colors.white.withValues(alpha: 0.06),
+                    color: AppColors.ink(0.06),
                   ),
                 ),
               ),
@@ -525,7 +525,7 @@ class AnalyticsKpiHeroCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.9,

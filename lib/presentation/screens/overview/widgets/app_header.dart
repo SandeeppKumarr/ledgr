@@ -29,12 +29,12 @@ class AppHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       child: Row(
         children: [
-          // 1. Left 3-line menu button (frosted obsidian glass circle)
+          // 1. Left 3-line menu button (frosted obsidian / warm vellum circle)
           Material(
-            color: Colors.white.withOpacity(0.06),
+            color: AppColors.pillFill,
             shape: CircleBorder(
               side: BorderSide(
-                color: Colors.white.withOpacity(0.14),
+                color: AppColors.glassBorderLight,
                 width: 1.0,
               ),
             ),
@@ -44,7 +44,7 @@ class AppHeader extends StatelessWidget {
                 onMenuPressed?.call();
               },
               customBorder: const CircleBorder(),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Center(
@@ -57,9 +57,11 @@ class AppHeader extends StatelessWidget {
           ),
           const SizedBox(width: 14),
 
-          // 2. Ledgr transparent wordmark (Nano Banana 3)
+          // 2. Ledgr transparent wordmark (auto-swaps Dark vs Light Paper mode)
           Image.asset(
-            'assets/images/ledgr_wordmark_dark_mode.png',
+            AppColors.isLight
+                ? 'assets/images/ledgr_wordmark_light_mode.png'
+                : 'assets/images/ledgr_wordmark_dark_mode.png',
             height: 21,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.medium,

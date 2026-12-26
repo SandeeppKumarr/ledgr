@@ -58,7 +58,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'RECENT ACTIVITY',
                 style: TextStyle(
                   fontSize: 12,
@@ -69,7 +69,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
               ),
               GestureDetector(
                 onTap: widget.onViewAll,
-                child: const Text(
+                child: Text(
                   'View All',
                   style: TextStyle(
                     fontSize: 12,
@@ -84,7 +84,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
         // Exactly 16px from RECENT ACTIVITY header to Transaction Card top
         const SizedBox(height: 16),
         if (widget.transactions.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Center(
               child: Text(
@@ -124,7 +124,7 @@ class _RecentActivitySectionState extends State<RecentActivitySection> {
                       Divider(
                         height: 1,
                         thickness: 0.6,
-                        color: Colors.white.withOpacity(0.06),
+                        color: AppColors.ink(0.06),
                         indent: 58,
                       ),
                   ],
@@ -330,7 +330,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.cyan, width: 1.5),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_rounded,
                 color: AppColors.cyan,
                 size: 22,
@@ -396,7 +396,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
         color: widget.isSelected
-            ? Colors.white.withValues(alpha: 0.06)
+            ? AppColors.ink(0.06)
             : Colors.transparent,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(widget.isPrevSelected ? 0 : 14),
@@ -417,7 +417,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                     Flexible(
                       child: Text(
                         titleText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -432,14 +432,14 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
+                          color: AppColors.ink(0.07),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: AppColors.ink(0.14),
                             width: 0.6,
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Archived',
                           style: TextStyle(
                             fontSize: 9.5,
@@ -454,7 +454,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                 const SizedBox(height: 3),
                 Text(
                   secondarySub != null ? '$primarySub  •  $secondarySub' : primarySub,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textMuted,
@@ -487,7 +487,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
               const SizedBox(height: 3),
               Text(
                 dateText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w400,
                   color: AppColors.textMuted,
@@ -559,10 +559,10 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.08),
+                                color: AppColors.ink(0.08),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white.withOpacity(0.16),
+                                  color: AppColors.ink(0.16),
                                   width: 0.8,
                                 ),
                                 boxShadow: [
@@ -576,7 +576,7 @@ class SwipeableTransactionTileState extends State<SwipeableTransactionTile>
                               child: Icon(
                                 Icons.edit_rounded,
                                 size: 16.5,
-                                color: Colors.white.withOpacity(0.92),
+                                color: AppColors.ink(0.92),
                               ),
                             ),
                           ),

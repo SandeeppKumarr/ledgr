@@ -54,7 +54,7 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
         borderRadius: 18,
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.search_rounded,
               color: AppColors.textSecondary,
               size: 19,
@@ -69,13 +69,13 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
                 },
                 textAlignVertical: TextAlignVertical.center,
                 cursorColor: AppColors.textPrimary.withValues(alpha: 0.85),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -0.1,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Search transactions, payees, accounts...',
                   hintStyle: TextStyle(
                     color: AppColors.textMuted,
@@ -101,14 +101,14 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: AppColors.ink(0.10),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.close_rounded,
                     size: 13.5,
-                    color: Colors.white.withValues(alpha: 0.82),
+                    color: AppColors.ink(0.82),
                   ),
                 ),
               ),

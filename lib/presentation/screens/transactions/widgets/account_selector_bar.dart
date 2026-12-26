@@ -47,13 +47,13 @@ class AccountSelectorBar extends StatelessWidget {
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
+          color: AppColors.ink(0.06),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.12)),
+          border: Border.all(color: AppColors.ink(0.12)),
         ),
         child: Text(
           'No accounts found in vault',
-          style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12),
+          style: TextStyle(color: AppColors.ink(0.5), fontSize: 12),
         ),
       );
     }
@@ -81,19 +81,19 @@ class AccountSelectorBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.14)
-                    : Colors.white.withOpacity(0.06),
+                    ? AppColors.ink(0.14)
+                    : AppColors.ink(0.06),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.42)
-                      : Colors.white.withOpacity(0.12),
+                      ? AppColors.ink(0.42)
+                      : AppColors.ink(0.12),
                   width: isSelected ? 1.0 : 0.8,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.12),
+                          color: AppColors.ink(0.12),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -129,7 +129,7 @@ class AccountSelectorBar extends StatelessWidget {
                       Text(
                         acc.name,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(isSelected ? 1.0 : 0.85),
+                          color: AppColors.ink(isSelected ? 1.0 : 0.85),
                           fontSize: 12.5,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                           fontFamily: 'PlusJakartaSans',
@@ -141,7 +141,7 @@ class AccountSelectorBar extends StatelessWidget {
                         style: TextStyle(
                           color: (accountBalances[acc.id] ?? acc.openingBalanceCents) < 0
                               ? AppColors.coralText
-                              : Colors.white.withOpacity(isSelected ? 0.80 : 0.55),
+                              : AppColors.ink(isSelected ? 0.80 : 0.55),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           fontFamily: 'PlusJakartaSans',

@@ -72,7 +72,7 @@ class BudgetAlertsStrip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 7),
-                  const Text(
+                  Text(
                     'NEEDS ATTENTION',
                     style: TextStyle(
                       fontSize: 10.5,
@@ -86,16 +86,16 @@ class BudgetAlertsStrip extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.ink(0.06),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: AppColors.ink(0.10),
                         width: 0.7,
                       ),
                     ),
                     child: Text(
                       '${alertEntries.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textSecondary,
@@ -140,7 +140,7 @@ class BudgetAlertsStrip extends StatelessWidget {
           ],
           if (hasAlerts && hasUnbudgeted) const SizedBox(height: 14),
           if (hasUnbudgeted) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -257,7 +257,7 @@ class _AlertCard extends StatelessWidget {
                   displayTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -324,10 +324,10 @@ class _UnbudgetedPill extends StatelessWidget {
         height: 36,
         padding: const EdgeInsets.fromLTRB(10, 0, 7, 0),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: AppColors.ink(0.05),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: AppColors.ink(0.12),
             width: 0.9,
           ),
         ),
@@ -338,14 +338,14 @@ class _UnbudgetedPill extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               item.category,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.0,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.1,
               ),
             ),
-            const Text(
+            Text(
               ' · ',
               style: TextStyle(
                 fontSize: 12.0,
@@ -354,7 +354,7 @@ class _UnbudgetedPill extends StatelessWidget {
             ),
             Text(
               CurrencyFormatter.formatCents(item.spentCents),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -365,14 +365,14 @@ class _UnbudgetedPill extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.09),
+                color: AppColors.ink(0.09),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.16),
+                  color: AppColors.ink(0.16),
                   width: 0.7,
                 ),
               ),
-              child: const Text(
+              child: Text(
                 '+ Limit',
                 style: TextStyle(
                   fontSize: 10.0,

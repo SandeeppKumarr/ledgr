@@ -89,20 +89,20 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF11141B),
+          backgroundColor: AppColors.sheetSurface,
           elevation: 0,
           margin: const EdgeInsets.fromLTRB(20, 0, 20, 96),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: AppColors.ink(0.14),
               width: 0.9,
             ),
           ),
           duration: const Duration(seconds: 4),
           content: Text(
             'Removed "$label" limit',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
@@ -242,7 +242,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Row(
                               children: [
-                                const Text(
+                                Text(
                                   'CATEGORY LIMITS',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -258,11 +258,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.06),
+                                    color: AppColors.ink(0.06),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color:
-                                          Colors.white.withValues(alpha: 0.10),
+                                          AppColors.ink(0.10),
                                       width: 0.7,
                                     ),
                                   ),
@@ -270,7 +270,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                     _selectedFilter == _BudgetFilter.all
                                         ? '${budgets.length}'
                                         : '${filteredBudgets.length}/${budgets.length}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10.0,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.textSecondary,
@@ -344,21 +344,21 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppColors.ink(0.06),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: AppColors.ink(0.12),
                   width: 1.0,
                 ),
               ),
               child: Icon(
                 Icons.pie_chart_outline_rounded,
-                color: Colors.white.withValues(alpha: 0.65),
+                color: AppColors.ink(0.65),
                 size: 21,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No budget categories yet',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -367,7 +367,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               ),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               'Tap + in the bar below to set your first limit.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -424,7 +424,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 14.0,
                 fontWeight: FontWeight.w600,
@@ -434,7 +434,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 12.0,
               ),
@@ -452,14 +452,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   vertical: 7.5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.ink(0.16),
                     width: 0.85,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Show All Limits',
                   style: TextStyle(
                     fontSize: 12.0,
@@ -548,13 +548,13 @@ class _BudgetStatusFilterStrip extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.white.withValues(alpha: 0.05),
+                      ? AppColors.ink(0.12)
+                      : AppColors.ink(0.05),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.24)
-                        : Colors.white.withValues(alpha: 0.10),
+                        ? AppColors.ink(0.24)
+                        : AppColors.ink(0.10),
                     width: 1.0,
                   ),
                 ),

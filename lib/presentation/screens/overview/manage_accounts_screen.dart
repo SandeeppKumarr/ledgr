@@ -96,12 +96,12 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Account limit reached (20 max)'),
-        backgroundColor: const Color(0xFF11141B),
+        backgroundColor: AppColors.sheetSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+          side: BorderSide(color: AppColors.ink(0.14)),
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -601,7 +601,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                             width: 8,
                                                             height: 8,
                                                             decoration:
-                                                                const BoxDecoration(
+                                                                BoxDecoration(
                                                               color: AppColors
                                                                   .coral,
                                                               shape: BoxShape
@@ -609,7 +609,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                             ),
                                                           ),
                                                           const SizedBox(width: 5),
-                                                          const Expanded(
+                                                          Expanded(
                                                             child: Text(
                                                               'Credit',
                                                               style: TextStyle(
@@ -630,7 +630,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                               -totalLiabilitiesCents,
                                                             ),
                                                             style:
-                                                                const TextStyle(
+                                                                TextStyle(
                                                               color: AppColors
                                                                   .coralText,
                                                               fontSize: 11.5,
@@ -668,7 +668,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                   isFiltered
                                       ? 'FILTERED ACCOUNTS'
                                       : 'DRAG TO REORDER',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.9,
@@ -694,7 +694,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                           width: 0.8,
                                         ),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'Clear filter',
                                         style: TextStyle(
                                           color: AppColors.textPrimary,
@@ -723,7 +723,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Text(
+                                          Text(
                                             'No accounts yet',
                                             style: TextStyle(
                                               color: AppColors.textPrimary,
@@ -732,7 +732,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 6),
-                                          const Text(
+                                          Text(
                                             'Add your first account to track balances and net worth.',
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
@@ -784,7 +784,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              const Text(
+                                              Text(
                                                 'No accounts of this type',
                                                 style: TextStyle(
                                                   color: AppColors.textMuted,
@@ -816,7 +816,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                       ),
                                                     ),
                                                   ),
-                                                  child: const Text(
+                                                  child: Text(
                                                     'Clear filter',
                                                     style: TextStyle(
                                                       color: AppColors
@@ -865,7 +865,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                   scale: 1.0 + (0.02 * t),
                                                   child: Container(
                                                     decoration: BoxDecoration(
-                                                      color: Colors.white.withValues(alpha: 0.06 * t),
+                                                      color: AppColors.ink(0.06 * t),
                                                       borderRadius: BorderRadius.circular(16),
                                                       boxShadow: [
                                                         BoxShadow(
@@ -975,7 +975,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   TextOverflow
                                                                       .ellipsis,
                                                               style:
-                                                                  const TextStyle(
+                                                                  TextStyle(
                                                                 color: AppColors
                                                                     .textPrimary,
                                                                 fontSize: 15,
@@ -1026,7 +1026,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                                   TextOverflow
                                                                       .ellipsis,
                                                               style:
-                                                                  const TextStyle(
+                                                                  TextStyle(
                                                                 color: AppColors
                                                                     .textMuted,
                                                                 fontSize: 11.5,
@@ -1069,7 +1069,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                                         behavior:
                                                             HitTestBehavior
                                                                 .opaque,
-                                                        child: const Padding(
+                                                        child: Padding(
                                                           padding:
                                                               EdgeInsets.all(6),
                                                           child: Icon(
@@ -1188,7 +1188,7 @@ class _ConcentricRingsPainter extends CustomPainter {
 
       // Subtle track
       final trackPaint = Paint()
-        ..color = Colors.white.withValues(alpha: isDimmed ? 0.03 : 0.07)
+        ..color = AppColors.ink(isDimmed ? 0.03 : 0.07)
         ..style = PaintingStyle.stroke
         ..strokeWidth = activeWidth
         ..strokeCap = StrokeCap.round;

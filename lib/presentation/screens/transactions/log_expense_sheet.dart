@@ -1,3 +1,4 @@
+import '../../../core/theme/app_colors.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -228,7 +229,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.60),
+                  color: AppColors.ink(0.60),
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -256,10 +257,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: AppColors.ink(0.10),
                     borderRadius: BorderRadius.circular(100),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.18),
+                      color: AppColors.ink(0.18),
                       width: 0.9,
                     ),
                   ),
@@ -283,7 +284,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       'No recent expenses to repeat yet.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white.withOpacity(0.55),
+                        color: AppColors.ink(0.55),
                       ),
                     ),
                   )
@@ -298,11 +299,11 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           : CategorySelectorBar.stripLeadingEmoji(tx.category);
                       final accName = accountsById[tx.accountId]?.name ?? 'Account';
                       return Material(
-                        color: Colors.white.withOpacity(0.06),
+                        color: AppColors.ink(0.06),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                           side: BorderSide(
-                            color: Colors.white.withOpacity(0.12),
+                            color: AppColors.ink(0.12),
                             width: 0.9,
                           ),
                         ),
@@ -334,7 +335,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11.5,
-                                          color: Colors.white.withOpacity(0.58),
+                                          color: AppColors.ink(0.58),
                                         ),
                                       ),
                                     ],
@@ -380,7 +381,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.60),
+                  color: AppColors.ink(0.60),
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -402,9 +403,9 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
+              color: AppColors.ink(0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
+              border: Border.all(color: AppColors.ink(0.14), width: 1.0),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -419,7 +420,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.55),
+                        color: AppColors.ink(0.55),
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'PlusJakartaSans',
@@ -435,7 +436,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white.withOpacity(0.85),
+                        color: AppColors.ink(0.85),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -483,15 +484,15 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
               height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: AppColors.ink(0.16),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.38),
+                  color: AppColors.ink(0.38),
                   width: 1.1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.12),
+                    color: AppColors.ink(0.12),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -570,7 +571,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                       width: 40,
                       height: 4.5,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.60),
+                        color: AppColors.ink(0.60),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -602,10 +603,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.08),
+                            color: AppColors.ink(0.08),
                             borderRadius: BorderRadius.circular(100),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.16),
+                              color: AppColors.ink(0.16),
                               width: 0.9,
                             ),
                           ),
@@ -615,7 +616,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                               Icon(
                                 Icons.history_rounded,
                                 size: 13,
-                                color: Colors.white.withOpacity(0.85),
+                                color: AppColors.ink(0.85),
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -623,7 +624,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white.withOpacity(0.88),
+                                  color: AppColors.ink(0.88),
                                 ),
                               ),
                             ],
@@ -638,10 +639,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -649,7 +650,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     children: [
                       Icon(
                         Icons.shopping_bag_outlined,
-                        color: Colors.white.withOpacity(0.60),
+                        color: AppColors.ink(0.60),
                         size: 17,
                       ),
                       const SizedBox(width: 8),
@@ -666,7 +667,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           decoration: InputDecoration(
                             hintText: 'Name (optional)',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.50),
+                              color: AppColors.ink(0.50),
                               fontSize: 12.5,
                             ),
                             border: InputBorder.none,
@@ -687,7 +688,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -707,7 +708,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
-                        color: Colors.white.withOpacity(0.85),
+                        color: AppColors.ink(0.85),
                       ),
                     ),
                     GestureDetector(
@@ -718,7 +719,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                         child: Icon(
                           Icons.edit_rounded,
                           size: 14,
-                          color: Colors.white.withOpacity(0.75),
+                          color: AppColors.ink(0.75),
                         ),
                       ),
                     ),
@@ -740,7 +741,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -759,7 +760,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -767,10 +768,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -782,7 +783,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white.withOpacity(0.85),
+                          color: AppColors.ink(0.85),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -802,7 +803,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           decoration: InputDecoration(
                             hintText: '0.00',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.45),
+                              color: AppColors.ink(0.45),
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
                             ),
@@ -823,15 +824,15 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
+                            color: AppColors.ink(0.12),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.30),
+                              color: AppColors.ink(0.30),
                               width: 0.9,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.white.withOpacity(0.10),
+                                color: AppColors.ink(0.10),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -841,7 +842,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           child: Icon(
                             Icons.calculate_rounded,
                             size: 17,
-                            color: Colors.white.withOpacity(0.85),
+                            color: AppColors.ink(0.85),
                           ),
                         ),
                       ),
@@ -853,10 +854,10 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -864,7 +865,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     children: [
                       Icon(
                         Icons.edit_note_rounded,
-                        color: Colors.white.withOpacity(0.60),
+                        color: AppColors.ink(0.60),
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -881,7 +882,7 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                           decoration: InputDecoration(
                             hintText: 'Note (optional)',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.50),
+                              color: AppColors.ink(0.50),
                               fontSize: 12.5,
                             ),
                             border: InputBorder.none,
@@ -904,15 +905,15 @@ class _LogExpenseSheetState extends State<LogExpenseSheet> {
                     height: 46,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.16),
+                      color: AppColors.ink(0.16),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.38),
+                        color: AppColors.ink(0.38),
                         width: 1.1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.12),
+                          color: AppColors.ink(0.12),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),

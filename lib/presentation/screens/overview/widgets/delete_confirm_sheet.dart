@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class DeleteConfirmSheet extends StatelessWidget {
@@ -32,7 +33,7 @@ class DeleteConfirmSheet extends StatelessWidget {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.60),
+                  color: AppColors.ink(0.60),
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -62,7 +63,7 @@ class DeleteConfirmSheet extends StatelessWidget {
               fontSize: 13.5,
               height: 1.40,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withOpacity(0.70),
+              color: AppColors.ink(0.70),
               fontFamily: 'PlusJakartaSans',
             ),
             maxLines: 3,
@@ -81,10 +82,10 @@ class DeleteConfirmSheet extends StatelessWidget {
                   child: Container(
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
+                      color: AppColors.ink(0.08),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.14),
+                        color: AppColors.ink(0.14),
                         width: 0.8,
                       ),
                     ),

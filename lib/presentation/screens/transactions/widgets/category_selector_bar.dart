@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../data/repositories/vault_repository.dart';
@@ -162,10 +163,10 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: AppColors.ink(0.16),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.55),
+                  color: AppColors.ink(0.55),
                   width: 1.1,
                 ),
               ),
@@ -185,7 +186,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                       decoration: InputDecoration(
                         hintText: '☕ Name...',
                         hintStyle: TextStyle(
-                          color: Colors.white.withOpacity(0.50),
+                          color: AppColors.ink(0.50),
                           fontSize: 12,
                         ),
                         border: InputBorder.none,
@@ -202,7 +203,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                   const SizedBox(width: 4),
                   GestureDetector(
                     onTap: () => setState(() => _isAddingCustom = false),
-                    child: Icon(Icons.close_rounded, color: Colors.white.withOpacity(0.6), size: 16),
+                    child: Icon(Icons.close_rounded, color: AppColors.ink(0.6), size: 16),
                   ),
                 ],
               ),
@@ -218,17 +219,17 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                 width: 36,
                 margin: const EdgeInsets.only(right: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  color: AppColors.ink(0.08),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.18),
+                    color: AppColors.ink(0.18),
                     width: 0.9,
                   ),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.add_rounded,
-                  color: Colors.white.withOpacity(0.85),
+                  color: AppColors.ink(0.85),
                   size: 17,
                 ),
               ),
@@ -259,19 +260,19 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.16)
-                      : Colors.white.withOpacity(0.06),
+                      ? AppColors.ink(0.16)
+                      : AppColors.ink(0.06),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
-                        ? Colors.white.withOpacity(0.42)
-                        : Colors.white.withOpacity(0.12),
+                        ? AppColors.ink(0.42)
+                        : AppColors.ink(0.12),
                     width: isSelected ? 1.0 : 0.8,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Colors.white.withOpacity(0.12),
+                            color: AppColors.ink(0.12),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -297,7 +298,7 @@ class _CategorySelectorBarState extends State<CategorySelectorBar> {
                       Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white.withOpacity(0.78),
+                          color: isSelected ? Colors.white : AppColors.ink(0.78),
                           fontSize: 12,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           fontFamily: 'PlusJakartaSans',

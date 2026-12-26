@@ -176,10 +176,10 @@ class AccountCard extends StatelessWidget {
                         width: 26,
                         height: 26,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
+                          color: AppColors.ink(0.08),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.14),
+                            color: AppColors.ink(0.14),
                             width: 0.8,
                           ),
                         ),
@@ -187,7 +187,7 @@ class AccountCard extends StatelessWidget {
                         child: Icon(
                           Icons.more_horiz_rounded,
                           size: 15,
-                          color: Colors.white.withOpacity(0.85),
+                          color: AppColors.ink(0.85),
                         ),
                       ),
                     );
@@ -244,7 +244,7 @@ class AccountCard extends StatelessWidget {
               children: [
                 Text(
                   account.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,

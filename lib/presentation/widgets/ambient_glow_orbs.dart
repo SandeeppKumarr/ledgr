@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Neutral Anodized Titanium + Overhead Studio Falloff background.
 /// Exact 1:1 port of the HTML preview using direct Canvas coordinates:
@@ -97,7 +98,10 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
       child: IgnorePointer(
         child: RepaintBoundary(
           child: CustomPaint(
-            painter: _TitaniumBackdropPainter(grainTile: _cachedGrain),
+            painter: _TitaniumBackdropPainter(
+              grainTile: _cachedGrain,
+              isLight: AppColors.isLight,
+            ),
           ),
         ),
       ),
@@ -107,9 +111,11 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
 
 class _TitaniumBackdropPainter extends CustomPainter {
   final ui.Image? grainTile;
+  final bool isLight;
 
-  // Cached shaders keyed by Size + grainTile so paint() allocates zero GPU objects per frame.
+  // Cached shaders keyed by Size + mode + grainTile so paint() allocates zero GPU objects per frame.
   static Size? _cachedSize;
+  static bool? _cachedIsLight;
   static ui.Shader? _baseShader;
   static ui.Shader? _spotShader;
   static ui.Shader? _sheenShader;
@@ -121,61 +127,116 @@ class _TitaniumBackdropPainter extends CustomPainter {
     ..blendMode = BlendMode.softLight
     ..filterQuality = FilterQuality.none;
 
-  const _TitaniumBackdropPainter({this.grainTile});
+  const _TitaniumBackdropPainter({
+    this.grainTile,
+    required this.isLight,
+  });
 
-  static void _ensureShaders(Size size, ui.Image? tile) {
-    if (_cachedSize != size) {
+  static void _ensureShaders(Size size, bool isLight, ui.Image? tile) {
+    if (_cachedSize != size || _cachedIsLight != isLight) {
       _cachedSize = size;
+      _cachedIsLight = isLight;
       final w = size.width;
       final h = size.height;
 
-      _baseShader = ui.Gradient.linear(
-        Offset.zero,
-        Offset(0, h),
-        const [
-          Color(0xFF12151C),
-          Color(0xFF0F1218),
-          Color(0xFF0B0E14),
-        ],
-        const [0.0, 0.48, 1.0],
-      );
+      if (isLight) {
+        // Warm archival off-white paper backdrop (#F7F4EE -> #F3EFE7 -> #EAE4D8)
+        _baseShader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, h),
+          const [
+            Color(0xFFF7F4EE),
+            Color(0xFFF3EFE7),
+            Color(0xFFEBE5DA),
+          ],
+          const [0.0, 0.52, 1.0],
+        );
 
-      _spotShader = ui.Gradient.radial(
-        Offset(w * 0.5, h * 0.08),
-        w * 1.15,
-        const [
-          Color.fromRGBO(226, 232, 243, 0.20),
-          Color.fromRGBO(182, 190, 204, 0.08),
-          Color.fromRGBO(0, 0, 0, 0.0),
-        ],
-        const [0.0, 0.35, 1.0],
-        TileMode.clamp,
-        null,
-        Offset(w * 0.5, -h * 0.08),
-        0.0,
-      );
+        _spotShader = ui.Gradient.radial(
+          Offset(w * 0.5, h * 0.06),
+          w * 1.15,
+          const [
+            Color.fromRGBO(255, 253, 248, 0.72),
+            Color.fromRGBO(252, 248, 240, 0.28),
+            Color.fromRGBO(243, 239, 231, 0.0),
+          ],
+          const [0.0, 0.42, 1.0],
+          TileMode.clamp,
+          null,
+          Offset(w * 0.5, -h * 0.06),
+          0.0,
+        );
 
-      _sheenShader = ui.Gradient.linear(
-        Offset.zero,
-        Offset(w, h * 0.7),
-        const [
-          Color.fromRGBO(255, 255, 255, 0.0),
-          Color.fromRGBO(226, 232, 243, 0.045),
-          Color.fromRGBO(255, 255, 255, 0.0),
-        ],
-        const [0.0, 0.46, 0.54],
-      );
+        _sheenShader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(w, h * 0.72),
+          const [
+            Color.fromRGBO(255, 252, 245, 0.0),
+            Color.fromRGBO(255, 252, 245, 0.24),
+            Color.fromRGBO(255, 252, 245, 0.0),
+          ],
+          const [0.0, 0.46, 0.54],
+        );
 
-      _lowerBounceShader = ui.Gradient.radial(
-        Offset(w * 0.5, h * 0.94),
-        w * 1.05,
-        const [
-          Color.fromRGBO(196, 206, 224, 0.065),
-          Color.fromRGBO(150, 162, 184, 0.025),
-          Color.fromRGBO(0, 0, 0, 0.0),
-        ],
-        const [0.0, 0.45, 1.0],
-      );
+        _lowerBounceShader = ui.Gradient.radial(
+          Offset(w * 0.5, h * 0.96),
+          w * 1.05,
+          const [
+            Color.fromRGBO(218, 208, 190, 0.26),
+            Color.fromRGBO(226, 218, 202, 0.08),
+            Color.fromRGBO(235, 229, 218, 0.0),
+          ],
+          const [0.0, 0.48, 1.0],
+        );
+      } else {
+        _baseShader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, h),
+          const [
+            Color(0xFF12151C),
+            Color(0xFF0F1218),
+            Color(0xFF0B0E14),
+          ],
+          const [0.0, 0.48, 1.0],
+        );
+
+        _spotShader = ui.Gradient.radial(
+          Offset(w * 0.5, h * 0.08),
+          w * 1.15,
+          const [
+            Color.fromRGBO(226, 232, 243, 0.20),
+            Color.fromRGBO(182, 190, 204, 0.08),
+            Color.fromRGBO(0, 0, 0, 0.0),
+          ],
+          const [0.0, 0.35, 1.0],
+          TileMode.clamp,
+          null,
+          Offset(w * 0.5, -h * 0.08),
+          0.0,
+        );
+
+        _sheenShader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(w, h * 0.7),
+          const [
+            Color.fromRGBO(255, 255, 255, 0.0),
+            Color.fromRGBO(226, 232, 243, 0.045),
+            Color.fromRGBO(255, 255, 255, 0.0),
+          ],
+          const [0.0, 0.46, 0.54],
+        );
+
+        _lowerBounceShader = ui.Gradient.radial(
+          Offset(w * 0.5, h * 0.94),
+          w * 1.05,
+          const [
+            Color.fromRGBO(196, 206, 224, 0.065),
+            Color.fromRGBO(150, 162, 184, 0.025),
+            Color.fromRGBO(0, 0, 0, 0.0),
+          ],
+          const [0.0, 0.45, 1.0],
+        );
+      }
     }
 
     if (tile != null && _cachedGrainTile != tile) {
@@ -191,7 +252,7 @@ class _TitaniumBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    _ensureShaders(size, grainTile);
+    _ensureShaders(size, isLight, grainTile);
     final rect = Offset.zero & size;
 
     _rectPaint.shader = _baseShader;
@@ -208,12 +269,15 @@ class _TitaniumBackdropPainter extends CustomPainter {
 
     if (_grainShader != null) {
       _grainPaint.shader = _grainShader;
+      _grainPaint.color = isLight
+          ? const Color.fromRGBO(255, 255, 255, 0.34)
+          : const Color(0xFFFFFFFF);
       canvas.drawRect(rect, _grainPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _TitaniumBackdropPainter oldDelegate) {
-    return oldDelegate.grainTile != grainTile;
+    return oldDelegate.grainTile != grainTile || oldDelegate.isLight != isLight;
   }
 }

@@ -72,10 +72,10 @@ class MonthlyHealthCard extends StatelessWidget {
                       Icon(
                         Icons.speed_rounded,
                         size: 13.5,
-                        color: Colors.white.withValues(alpha: 0.62),
+                        color: AppColors.ink(0.62),
                       ),
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         'SAFE TO SPEND',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -88,7 +88,7 @@ class MonthlyHealthCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           '· +$nonMonthlyCount wk/yr',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.0,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textMuted,
@@ -197,10 +197,10 @@ class MonthlyHealthCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.045),
+                  color: AppColors.ink(0.045),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.11),
+                    color: AppColors.ink(0.11),
                     width: 0.9,
                   ),
                 ),
@@ -241,7 +241,7 @@ class MonthlyHealthCard extends StatelessWidget {
                         ),
                         Text(
                           '$elapsedPctInt% of month elapsed',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textMuted,
@@ -254,7 +254,7 @@ class MonthlyHealthCard extends StatelessWidget {
                     const SizedBox(height: 11),
                     Container(
                       height: 0.8,
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.ink(0.08),
                     ),
                     const SizedBox(height: 11),
 
@@ -308,7 +308,7 @@ class MonthlyHealthCard extends StatelessWidget {
         'Add a category limit to unlock daily pacing · $daysSuffix',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.0,
           fontWeight: FontWeight.w500,
           color: AppColors.textSecondary,
@@ -320,20 +320,20 @@ class MonthlyHealthCard extends StatelessWidget {
     if (metrics.isOver) {
       return Text.rich(
         TextSpan(
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.0,
             color: AppColors.textSecondary,
             fontFeatures: [FontFeature.tabularFigures()],
           ),
           children: [
-            const TextSpan(
+            TextSpan(
               text: 'Pause discretionary spend',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: AppColors.coralText,
               ),
             ),
-            const TextSpan(
+            TextSpan(
               text: '  ·  ',
               style: TextStyle(color: AppColors.textMuted),
             ),
@@ -348,7 +348,7 @@ class MonthlyHealthCard extends StatelessWidget {
     if (metrics.daysLeft == 0) {
       return Text.rich(
         TextSpan(
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.0,
             color: AppColors.textSecondary,
             fontFeatures: [FontFeature.tabularFigures()],
@@ -356,12 +356,12 @@ class MonthlyHealthCard extends StatelessWidget {
           children: [
             TextSpan(
               text: '${CurrencyFormatter.formatCents(metrics.remainingCents)} today',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
-            const TextSpan(
+            TextSpan(
               text: '  ·  ',
               style: TextStyle(color: AppColors.textMuted),
             ),
@@ -375,7 +375,7 @@ class MonthlyHealthCard extends StatelessWidget {
 
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.0,
           color: AppColors.textSecondary,
           fontFeatures: [FontFeature.tabularFigures()],
@@ -384,13 +384,13 @@ class MonthlyHealthCard extends StatelessWidget {
           TextSpan(
             text:
                 '${CurrencyFormatter.formatCents(metrics.dailyAllowanceCents)} / day',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
           const TextSpan(text: ' left'),
-          const TextSpan(
+          TextSpan(
             text: '  ·  ',
             style: TextStyle(color: AppColors.textMuted),
           ),
@@ -407,7 +407,7 @@ class MonthlyHealthCard extends StatelessWidget {
       width: 0.8,
       height: 28,
       margin: const EdgeInsets.symmetric(horizontal: 6),
-      color: Colors.white.withValues(alpha: 0.08),
+      color: AppColors.ink(0.08),
     );
   }
 }
@@ -444,10 +444,10 @@ class _TodayMarkerLabel extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: AppColors.ink(0.12),
                       borderRadius: BorderRadius.circular(5),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.24),
+                        color: AppColors.ink(0.24),
                         width: 0.6,
                       ),
                     ),
@@ -458,7 +458,7 @@ class _TodayMarkerLabel extends StatelessWidget {
                         fontSize: 8.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: AppColors.ink(0.92),
                         height: 1.0,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -494,7 +494,7 @@ class _StatColumn extends StatelessWidget {
         Text(
           label,
           maxLines: 1,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 9.0,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.9,

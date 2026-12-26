@@ -22,10 +22,10 @@ class TimeframeSelector extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: AppColors.ink(0.05),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: AppColors.ink(0.10),
             width: 1,
           ),
         ),
@@ -45,12 +45,12 @@ class TimeframeSelector extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.15)
+                        ? AppColors.ink(0.15)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isSelected
-                          ? Colors.white.withValues(alpha: 0.16)
+                          ? AppColors.ink(0.16)
                           : Colors.transparent,
                       width: 1,
                     ),

@@ -1,3 +1,4 @@
+import '../../../core/theme/app_colors.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -177,7 +178,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.60),
+                  color: AppColors.ink(0.60),
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -199,9 +200,9 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
+              color: AppColors.ink(0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
+              border: Border.all(color: AppColors.ink(0.14), width: 1.0),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -216,7 +217,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.55),
+                        color: AppColors.ink(0.55),
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         fontFamily: 'PlusJakartaSans',
@@ -232,7 +233,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white.withOpacity(0.85),
+                        color: AppColors.ink(0.85),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -280,15 +281,15 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
               height: 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: AppColors.ink(0.16),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.38),
+                  color: AppColors.ink(0.38),
                   width: 1.1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.12),
+                    color: AppColors.ink(0.12),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -361,7 +362,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                       width: 40,
                       height: 4.5,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.60),
+                        color: AppColors.ink(0.60),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -387,7 +388,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -404,7 +405,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -426,7 +427,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
-                        color: Colors.white.withOpacity(0.85),
+                        color: AppColors.ink(0.85),
                       ),
                     ),
                     if (accounts.length >= 2)
@@ -443,10 +444,10 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.08),
+                            color: AppColors.ink(0.08),
                             borderRadius: BorderRadius.circular(100),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.16),
+                              color: AppColors.ink(0.16),
                               width: 0.85,
                             ),
                           ),
@@ -456,7 +457,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                               Icon(
                                 Icons.swap_vert_rounded,
                                 size: 12.5,
-                                color: Colors.white.withOpacity(0.85),
+                                color: AppColors.ink(0.85),
                               ),
                               const SizedBox(width: 3),
                               Text(
@@ -464,7 +465,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white.withOpacity(0.85),
+                                  color: AppColors.ink(0.85),
                                 ),
                               ),
                             ],
@@ -489,7 +490,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppColors.ink(0.85),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -497,10 +498,10 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -512,7 +513,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white.withOpacity(0.85),
+                          color: AppColors.ink(0.85),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -532,7 +533,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                           decoration: InputDecoration(
                             hintText: '0.00',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.45),
+                              color: AppColors.ink(0.45),
                               fontSize: 21,
                               fontWeight: FontWeight.w800,
                             ),
@@ -553,15 +554,15 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
+                            color: AppColors.ink(0.12),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.30),
+                              color: AppColors.ink(0.30),
                               width: 0.9,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.white.withOpacity(0.10),
+                                color: AppColors.ink(0.10),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -571,7 +572,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                           child: Icon(
                             Icons.calculate_rounded,
                             size: 17,
-                            color: Colors.white.withOpacity(0.85),
+                            color: AppColors.ink(0.85),
                           ),
                         ),
                       ),
@@ -583,10 +584,10 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                   ),
@@ -594,7 +595,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     children: [
                       Icon(
                         Icons.edit_note_rounded,
-                        color: Colors.white.withOpacity(0.60),
+                        color: AppColors.ink(0.60),
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -611,7 +612,7 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                           decoration: InputDecoration(
                             hintText: 'Note (optional)',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.50),
+                              color: AppColors.ink(0.50),
                               fontSize: 12.5,
                             ),
                             border: InputBorder.none,
@@ -634,15 +635,15 @@ class _LogTransferSheetState extends State<LogTransferSheet> {
                     height: 46,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.16),
+                      color: AppColors.ink(0.16),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.38),
+                        color: AppColors.ink(0.38),
                         width: 1.1,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.12),
+                          color: AppColors.ink(0.12),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),

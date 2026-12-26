@@ -130,7 +130,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
           children: [
             Text(
               '${_selectedIds.length} selected',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -145,16 +145,16 @@ class _LedgerScreenState extends State<LedgerScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
+                  color: AppColors.ink(0.06),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.12),
+                    color: AppColors.ink(0.12),
                     width: 1.0,
                   ),
                 ),
                 child: Text(
                   allSelected ? 'Deselect' : 'Select all',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -166,7 +166,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
             GestureDetector(
               onTap: _clearSelection,
               behavior: HitTestBehavior.opaque,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Text(
                   'Cancel',
@@ -280,7 +280,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                     children: [
                       Text(
                         '${filtered.length} ${filtered.length == 1 ? 'entry' : 'entries'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textMuted,
@@ -312,7 +312,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
               // and 1px specular border intact underneath the pinned top chrome.
               Expanded(
                 child: filtered.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'No transactions found',
                           style: TextStyle(
@@ -375,7 +375,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                                         Divider(
                                           height: 1,
                                           thickness: 0.6,
-                                          color: Colors.white.withValues(alpha: 0.06),
+                                          color: AppColors.ink(0.06),
                                           indent: 58,
                                         ),
                                     ],

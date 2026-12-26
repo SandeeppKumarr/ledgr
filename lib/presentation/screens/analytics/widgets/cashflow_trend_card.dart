@@ -24,7 +24,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
   // 0 = Bars (Income vs Expenses), 1 = Net (Monthly Net Cash Flow line)
   int _mode = 0;
 
-  static const LinearGradient _incomeBarGradient = LinearGradient(
+  static final LinearGradient _incomeBarGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -33,7 +33,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
     ],
   );
 
-  static const LinearGradient _expenseBarGradient = LinearGradient(
+  static final LinearGradient _expenseBarGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -97,7 +97,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             // Header + Bars | Net toggle
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'CASH FLOW TREND',
                     style: TextStyle(
@@ -128,7 +128,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                 ],
                 const Spacer(),
                 if (hasData)
-                  const Text(
+                  Text(
                     'Tap to inspect',
                     style: TextStyle(
                       fontSize: 10.5,
@@ -145,10 +145,10 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
               height: 204,
               padding: const EdgeInsets.fromLTRB(6, 16, 14, 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: AppColors.ink(0.04),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   width: 0.9,
                 ),
               ),
@@ -169,10 +169,10 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: AppColors.ink(0.04),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.ink(0.08),
                   width: 0.85,
                 ),
               ),
@@ -195,7 +195,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                     Container(
                       width: 0.8,
                       margin: const EdgeInsets.symmetric(horizontal: 12),
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.ink(0.08),
                     ),
                     Expanded(
                       child: _buildFooterStat(
@@ -225,10 +225,10 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppColors.ink(0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
+          color: AppColors.ink(0.10),
           width: 0.9,
         ),
       ),
@@ -249,12 +249,12 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4.5),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withValues(alpha: 0.15)
+                    ? AppColors.ink(0.15)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.16)
+                      ? AppColors.ink(0.16)
                       : Colors.transparent,
                   width: 0.85,
                 ),
@@ -288,7 +288,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
         const SizedBox(width: 5.5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: AppColors.textSecondary,
@@ -308,21 +308,21 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.ink(0.05),
               shape: BoxShape.circle,
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.10),
+                color: AppColors.ink(0.10),
                 width: 1,
               ),
             ),
             child: Icon(
               _mode == 0 ? Icons.bar_chart_rounded : Icons.show_chart_rounded,
               size: 20,
-              color: Colors.white.withValues(alpha: 0.45),
+              color: AppColors.ink(0.45),
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'No cashflow data for this period',
             style: TextStyle(
               color: AppColors.textMuted,
@@ -365,7 +365,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
               tooltipMargin: 10,
               getTooltipColor: (_) => const Color(0xF011151E),
               tooltipBorder: BorderSide(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: AppColors.ink(0.16),
                 width: 0.9,
               ),
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
@@ -378,7 +378,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                     : AppColors.coralText;
                 return BarTooltipItem(
                   '${item.monthName}\n',
-                  const TextStyle(
+                  TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
@@ -388,7 +388,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                   children: [
                     TextSpan(
                       text: 'In  ${CurrencyFormatter.formatCents(item.incomeCents, showSign: item.incomeCents > 0)}\n',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.emerald,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -398,7 +398,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                     ),
                     TextSpan(
                       text: 'Out ${item.expenseCents > 0 ? CurrencyFormatter.formatCents(-item.expenseCents) : CurrencyFormatter.formatCents(0)}\n',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.coralText,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -464,7 +464,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                           (value * 100).round(),
                           compact: true,
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
@@ -488,7 +488,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             drawVerticalLine: false,
             horizontalInterval: interval,
             getDrawingHorizontalLine: (_) => FlLine(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.ink(0.06),
               strokeWidth: 0.8,
             ),
           ),
@@ -496,7 +496,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             show: true,
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppColors.ink(0.12),
                 width: 1,
               ),
             ),
@@ -575,7 +575,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
         ? LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: const [
+            colors: [
               Color(0xFF34D399),
               AppColors.emerald,
               AppColors.coralText,
@@ -605,7 +605,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                     val >= 0 ? AppColors.emerald : AppColors.coralText;
                 return TouchedSpotIndicatorData(
                   FlLine(
-                    color: Colors.white.withValues(alpha: 0.24),
+                    color: AppColors.ink(0.24),
                     strokeWidth: 1,
                     dashArray: const [4, 3],
                   ),
@@ -615,7 +615,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                       radius: 4.5,
                       color: dotColor,
                       strokeWidth: 2,
-                      strokeColor: const Color(0xFF0B0E14),
+                      strokeColor: AppColors.background,
                     ),
                   ),
                 );
@@ -632,7 +632,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
               tooltipMargin: 12,
               getTooltipColor: (_) => const Color(0xF011151E),
               tooltipBorder: BorderSide(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: AppColors.ink(0.16),
                 width: 0.9,
               ),
               getTooltipItems: (touchedSpots) {
@@ -645,7 +645,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                       : AppColors.coralText;
                   return LineTooltipItem(
                     '${item.monthName}\n',
-                    const TextStyle(
+                    TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -665,7 +665,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                       ),
                       TextSpan(
                         text: 'In ${CurrencyFormatter.formatCents(item.incomeCents, compact: true)} · Out ${CurrencyFormatter.formatCents(item.expenseCents, compact: true)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
@@ -683,7 +683,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             horizontalLines: [
               HorizontalLine(
                 y: 0,
-                color: Colors.white.withValues(alpha: 0.22),
+                color: AppColors.ink(0.22),
                 strokeWidth: 1.0,
                 dashArray: const [4, 4],
               ),
@@ -694,7 +694,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             drawVerticalLine: false,
             horizontalInterval: interval,
             getDrawingHorizontalLine: (_) => FlLine(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.ink(0.06),
               strokeWidth: 0.8,
             ),
           ),
@@ -702,7 +702,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
             show: true,
             border: Border(
               bottom: BorderSide(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppColors.ink(0.12),
                 width: 1,
               ),
             ),
@@ -753,7 +753,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                           (value * 100).round(),
                           compact: true,
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
@@ -791,7 +791,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
                     radius: isSinglePoint ? 4.5 : 2.8,
                     color: dotColor,
                     strokeWidth: 1.5,
-                    strokeColor: const Color(0xFF0B0E14),
+                    strokeColor: AppColors.background,
                   );
                 },
               ),
@@ -850,7 +850,7 @@ class _CashflowTrendCardState extends State<CashflowTrendCard> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 9.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.9,

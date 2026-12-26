@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -40,7 +41,7 @@ class DateTimeSelectorBar extends StatelessWidget {
               surface: Color(0xFF11141B),
               onSurface: Colors.white,
             ),
-            dialogBackgroundColor: const Color(0xFF11141B),
+            dialogBackgroundColor: AppColors.sheetSurface,
           ),
           child: child!,
         );
@@ -74,7 +75,7 @@ class DateTimeSelectorBar extends StatelessWidget {
               surface: Color(0xFF11141B),
               onSurface: Colors.white,
             ),
-            dialogBackgroundColor: const Color(0xFF11141B),
+            dialogBackgroundColor: AppColors.sheetSurface,
           ),
           child: child!,
         );
@@ -142,10 +143,10 @@ class DateTimeSelectorBar extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: AppColors.ink(0.06),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.white.withOpacity(0.12),
+                color: AppColors.ink(0.12),
                 width: 0.8,
               ),
             ),
@@ -155,13 +156,13 @@ class DateTimeSelectorBar extends StatelessWidget {
                 Icon(
                   Icons.access_time_rounded,
                   size: 13,
-                  color: Colors.white.withOpacity(0.80),
+                  color: AppColors.ink(0.80),
                 ),
                 const SizedBox(width: 5),
                 Text(
                   timeStr,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.90),
+                    color: AppColors.ink(0.90),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     fontFamily: 'PlusJakartaSans',
@@ -193,19 +194,19 @@ class DateTimeSelectorBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.white.withOpacity(0.16)
-              : Colors.white.withOpacity(0.06),
+              ? AppColors.ink(0.16)
+              : AppColors.ink(0.06),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? Colors.white.withOpacity(0.42)
-                : Colors.white.withOpacity(0.12),
+                ? AppColors.ink(0.42)
+                : AppColors.ink(0.12),
             width: isSelected ? 1.0 : 0.8,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.12),
+                    color: AppColors.ink(0.12),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -222,14 +223,14 @@ class DateTimeSelectorBar extends StatelessWidget {
                 size: 12,
                 color: isSelected
                     ? Colors.white
-                    : Colors.white.withOpacity(0.65),
+                    : AppColors.ink(0.65),
               ),
               const SizedBox(width: 5),
             ],
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white.withOpacity(0.75),
+                color: isSelected ? Colors.white : AppColors.ink(0.75),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontFamily: 'PlusJakartaSans',

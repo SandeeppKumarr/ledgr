@@ -1,3 +1,4 @@
+import '../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -255,7 +256,7 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
         return Icon(
           Icons.backspace_outlined,
           size: 18,
-          color: Colors.white.withOpacity(0.92),
+          color: AppColors.ink(0.92),
         );
       case '+':
         return const Icon(Icons.add_rounded, size: 22, color: Colors.white);
@@ -284,7 +285,7 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
           ),
           style: TextStyle(
             height: 1.0,
-            color: Colors.white.withOpacity(0.95),
+            color: AppColors.ink(0.95),
             fontSize: (label == 'AC' || label == '00') ? 14 : 17.5,
             fontWeight: FontWeight.w600,
             fontFamily: 'PlusJakartaSans',
@@ -331,20 +332,20 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isEquals
-                ? Colors.white.withOpacity(isPressed ? 0.36 : 0.24)
-                : Colors.white.withOpacity(isPressed ? 0.22 : 0.08),
+                ? AppColors.ink(isPressed ? 0.36 : 0.24)
+                : AppColors.ink(isPressed ? 0.22 : 0.08),
             border: Border.all(
               color: isEquals
-                  ? Colors.white.withOpacity(0.80)
+                  ? AppColors.ink(0.80)
                   : isPressed
-                      ? Colors.white.withOpacity(0.65)
-                      : Colors.white.withOpacity(0.16),
+                      ? AppColors.ink(0.65)
+                      : AppColors.ink(0.16),
               width: isEquals || isPressed ? 1.3 : 0.9,
             ),
             boxShadow: isEquals
                 ? [
                     BoxShadow(
-                      color: Colors.white.withOpacity(0.26),
+                      color: AppColors.ink(0.26),
                       blurRadius: 12,
                       offset: const Offset(0, 2),
                     ),
@@ -371,8 +372,8 @@ class _ObsidianCalculatorKeypadState extends State<ObsidianCalculatorKeypad> {
                           ),
                           radius: 0.72,
                           colors: [
-                            Colors.white.withOpacity(0.48),
-                            Colors.white.withOpacity(0.12),
+                            AppColors.ink(0.48),
+                            AppColors.ink(0.12),
                             Colors.transparent,
                           ],
                           stops: const [0.0, 0.45, 1.0],

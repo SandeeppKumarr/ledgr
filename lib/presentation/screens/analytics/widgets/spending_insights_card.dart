@@ -130,7 +130,7 @@ class SpendingInsightsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'SPENDING INSIGHTS',
               style: TextStyle(
                 fontSize: 12,
@@ -151,21 +151,21 @@ class SpendingInsightsCard extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: AppColors.ink(0.05),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.10),
+                            color: AppColors.ink(0.10),
                             width: 1,
                           ),
                         ),
                         child: Icon(
                           Icons.insights_rounded,
                           size: 20,
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: AppColors.ink(0.45),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'Log entries to see spending insights',
                         style: TextStyle(
                           color: AppColors.textMuted,
@@ -181,10 +181,10 @@ class SpendingInsightsCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.045),
+                  color: AppColors.ink(0.045),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.09),
+                    color: AppColors.ink(0.09),
                     width: 0.9,
                   ),
                 ),
@@ -196,7 +196,7 @@ class SpendingInsightsCard extends StatelessWidget {
                         Divider(
                           height: 1,
                           thickness: 0.6,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.ink(0.06),
                           indent: 50,
                           endIndent: 6,
                         ),
@@ -238,7 +238,7 @@ class SpendingInsightsCard extends StatelessWidget {
                   entry.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -250,7 +250,7 @@ class SpendingInsightsCard extends StatelessWidget {
                   entry.subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.2,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textMuted,
@@ -275,7 +275,7 @@ class SpendingInsightsCard extends StatelessWidget {
             Icon(
               Icons.chevron_right_rounded,
               size: 16,
-              color: Colors.white.withValues(alpha: 0.28),
+              color: AppColors.ink(0.28),
             ),
           ],
         ],
@@ -288,8 +288,8 @@ class SpendingInsightsCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        splashColor: Colors.white.withValues(alpha: 0.06),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        splashColor: AppColors.ink(0.06),
+        highlightColor: AppColors.ink(0.04),
         onTap: entry.onTap,
         child: content,
       ),

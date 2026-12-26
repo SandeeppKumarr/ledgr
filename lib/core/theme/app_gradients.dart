@@ -35,4 +35,16 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+
+  /// Delicate light-catch + warm charcoal edge for paper vellum cards.
+  static const LinearGradient paperBorder = LinearGradient(
+    colors: [
+      Color(0xB8FFFFFF),
+      Color(0x141D1B18),
+      Color(0x241D1B18),
+    ],
+    stops: [0.0, 0.55, 1.0],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 }

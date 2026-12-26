@@ -88,7 +88,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -101,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.62),
+                        color: AppColors.ink(0.62),
                       ),
                     ),
                 ],
@@ -109,13 +109,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF11141B),
+        backgroundColor: AppColors.sheetSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.white.withValues(alpha: 0.14),
+            color: AppColors.ink(0.14),
             width: 1.0,
           ),
         ),
@@ -200,15 +200,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const BorderRadius.vertical(top: Radius.circular(28)),
                   border: Border(
                     top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: AppColors.ink(0.14),
                       width: 1.0,
                     ),
                     left: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.10),
+                      color: AppColors.ink(0.10),
                       width: 1.0,
                     ),
                     right: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.10),
+                      color: AppColors.ink(0.10),
                       width: 1.0,
                     ),
                   ),
@@ -222,13 +222,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         width: 40,
                         height: 4.5,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.28),
+                          color: AppColors.ink(0.28),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
+                    Text(
                       'Reset Demo Data?',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
@@ -245,7 +245,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13.5,
                         height: 1.45,
-                        color: Colors.white.withValues(alpha: 0.68),
+                        color: AppColors.ink(0.68),
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -253,11 +253,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Expanded(
                           child: Material(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.ink(0.08),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.ink(0.14),
                                 width: 0.9,
                               ),
                             ),
@@ -267,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 _hapticLight();
                                 Navigator.of(ctx).pop();
                               },
-                              child: const SizedBox(
+                              child: SizedBox(
                                 height: 46,
                                 child: Center(
                                   child: Text(
@@ -372,10 +372,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Row(
                         children: [
                           Material(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.ink(0.06),
                             shape: CircleBorder(
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.ink(0.14),
                                 width: 1.0,
                               ),
                             ),
@@ -385,7 +385,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 _hapticLight();
                                 Navigator.of(context).pop();
                               },
-                              child: const SizedBox(
+                              child: SizedBox(
                                 width: 40,
                                 height: 40,
                                 child: Center(
@@ -399,7 +399,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Text(
+                          Text(
                             'SETTINGS',
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
@@ -444,6 +444,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      _SwitchRow(
+                                        icon: vs.isLightMode
+                                            ? Icons.light_mode_rounded
+                                            : Icons.dark_mode_rounded,
+                                        title: 'Paper Light Mode',
+                                        subtitle: vs.isLightMode
+                                            ? 'Warm off-white archival paper & ink'
+                                            : 'Neutral Anodized Titanium dark vault',
+                                        value: vs.isLightMode,
+                                        onChanged: (val) {
+                                          _hapticSelection();
+                                          vs.updatePreferences(
+                                            isLightMode: val,
+                                          );
+                                        },
+                                      ),
+                                      _rowDivider(),
                                       _SwitchRow(
                                         icon: Icons.visibility_off_outlined,
                                         title: 'Start in Hidden Mode',
@@ -509,7 +526,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
-                                                      const Text(
+                                                      Text(
                                                         'Currency',
                                                         style: TextStyle(
                                                           fontFamily:
@@ -675,7 +692,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                       .monitor_heart_outlined,
                                                 ),
                                                 const SizedBox(width: 12),
-                                                const Expanded(
+                                                Expanded(
                                                   child: Text(
                                                     'Vault Diagnostics',
                                                     style: TextStyle(
@@ -815,13 +832,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 width: 5,
                                                 height: 5,
                                                 decoration:
-                                                    const BoxDecoration(
+                                                    BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   color: AppColors.emerald,
                                                 ),
                                               ),
                                               const SizedBox(width: 5),
-                                              const Text(
+                                              Text(
                                                 'Active',
                                                 style: TextStyle(
                                                   fontFamily: 'PlusJakartaSans',
@@ -857,7 +874,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                               width: 0.8,
                                             ),
                                           ),
-                                          child: const Text(
+                                          child: Text(
                                             'Coming Soon',
                                             style: TextStyle(
                                               fontFamily: 'PlusJakartaSans',
@@ -927,7 +944,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _rowDivider() {
     return Divider(
-      color: Colors.white.withValues(alpha: 0.07),
+      color: AppColors.ink(0.07),
       height: 1,
       indent: 48,
       endIndent: 2,
@@ -950,7 +967,7 @@ class _SectionLabel extends StatelessWidget {
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
-          color: Colors.white.withValues(alpha: 0.44),
+          color: AppColors.ink(0.44),
         ),
       ),
     );
@@ -976,10 +993,10 @@ class _IconBadge extends StatelessWidget {
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        color: bgColor ?? Colors.white.withValues(alpha: 0.06),
+        color: bgColor ?? AppColors.ink(0.06),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: borderColor ?? Colors.white.withValues(alpha: 0.10),
+          color: borderColor ?? AppColors.ink(0.10),
           width: 0.85,
         ),
       ),
@@ -1024,7 +1041,7 @@ class _SwitchRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -1037,7 +1054,7 @@ class _SwitchRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.5,
-                      color: Colors.white.withValues(alpha: 0.48),
+                      color: AppColors.ink(0.48),
                     ),
                   ),
                 ],
@@ -1112,7 +1129,7 @@ class _ActionRow extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11.5,
-                    color: Colors.white.withValues(alpha: 0.48),
+                    color: AppColors.ink(0.48),
                   ),
                 ),
               ],
@@ -1123,7 +1140,7 @@ class _ActionRow extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: Colors.white.withValues(alpha: 0.30),
+                color: AppColors.ink(0.30),
               ),
         ],
       ),
@@ -1161,13 +1178,13 @@ class _DiagnosticRow extends StatelessWidget {
             fontFamily: 'PlusJakartaSans',
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
-            color: Colors.white.withValues(alpha: 0.50),
+            color: AppColors.ink(0.50),
           ),
         ),
         const Spacer(),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 11.8,
             fontWeight: FontWeight.w600,

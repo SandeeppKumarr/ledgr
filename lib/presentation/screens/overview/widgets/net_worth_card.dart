@@ -212,10 +212,10 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                     Icon(
                       Icons.auto_awesome,
                       size: 13,
-                      color: Colors.white.withOpacity(0.65),
+                      color: AppColors.ink(0.65),
                     ),
                     const SizedBox(width: 5),
-                    const Text(
+                    Text(
                       'NET WORTH',
                       style: TextStyle(
                         fontSize: 12.0,
@@ -234,12 +234,12 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                   padding: const EdgeInsets.symmetric(horizontal: 8.5, vertical: 3.5),
                   decoration: BoxDecoration(
                     color: _effectivePrivacyMode
-                        ? Colors.white.withOpacity(0.06)
+                        ? AppColors.ink(0.06)
                         : (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.16),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: _effectivePrivacyMode
-                          ? Colors.white.withOpacity(0.18)
+                          ? AppColors.ink(0.18)
                           : (isPositive ? const Color(0xFF10B981) : maroonLiquid).withOpacity(0.35),
                       width: 0.8,
                     ),
@@ -314,7 +314,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
             const SizedBox(height: 4),
             MorphingPrivacyAmount(
               cents: widget.totalNetBalanceCents,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -1.0,
@@ -342,7 +342,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
         color: const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: Colors.white.withOpacity(0.10),
+          color: AppColors.ink(0.10),
           width: 0.8,
         ),
       ),
@@ -422,10 +422,10 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.045),
+        color: AppColors.ink(0.045),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.12),
+          color: AppColors.ink(0.12),
           width: 0.85,
         ),
       ),
@@ -436,7 +436,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
+              Text(
                 'CASH FLOW',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
@@ -524,10 +524,10 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                 height: 20.0,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B0E14),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.14),
+                    color: AppColors.ink(0.14),
                     width: 0.9,
                   ),
                   boxShadow: [
@@ -596,14 +596,14 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                     width: dividerWidth,
                                     height: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0B0E14),
+                                      color: AppColors.background,
                                       border: Border(
                                         left: BorderSide(
-                                          color: Colors.white.withOpacity(0.35),
+                                          color: AppColors.ink(0.35),
                                           width: 0.8,
                                         ),
                                         right: BorderSide(
-                                          color: Colors.white.withOpacity(0.35),
+                                          color: AppColors.ink(0.35),
                                           width: 0.8,
                                         ),
                                       ),
@@ -627,7 +627,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                                   fontFamily: 'PlusJakartaSans',
                                                   fontSize: 10.5,
                                                   fontWeight: FontWeight.w800,
-                                                  color: Colors.white.withOpacity(textOpacity),
+                                                  color: AppColors.ink(textOpacity),
                                                   letterSpacing: -0.2,
                                                 ),
                                               ),
@@ -655,8 +655,8 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.white.withOpacity(0.20),
-                                  Colors.white.withOpacity(0.0),
+                                  AppColors.ink(0.20),
+                                  AppColors.ink(0.0),
                                 ],
                               ),
                             ),
@@ -674,7 +674,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(100)),
-                              color: Colors.white.withOpacity(0.06),
+                              color: AppColors.ink(0.06),
                             ),
                           ),
                         ),

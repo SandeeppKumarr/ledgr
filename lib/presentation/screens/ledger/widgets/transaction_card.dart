@@ -55,7 +55,7 @@ class TransactionCard extends StatelessWidget {
                   children: [
                     Text(
                       transaction.payee,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -67,7 +67,7 @@ class TransactionCard extends StatelessWidget {
                       children: [
                         Text(
                           transaction.category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
                             color: AppColors.textMuted,
@@ -75,14 +75,14 @@ class TransactionCard extends StatelessWidget {
                           ),
                         ),
                         if (transaction.notes.isNotEmpty) ...[
-                          const Text(
+                          Text(
                             '  •  ',
                             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                           ),
                           Expanded(
                             child: Text(
                               transaction.notes,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textMuted,
                                 letterSpacing: -0.1,

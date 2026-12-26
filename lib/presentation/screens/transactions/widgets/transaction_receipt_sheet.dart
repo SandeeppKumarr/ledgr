@@ -95,7 +95,7 @@ class TransactionReceiptSheet extends StatelessWidget {
               height: 4.5,
               margin: const EdgeInsets.only(top: 4, bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.60),
+                color: AppColors.ink(0.60),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -108,7 +108,7 @@ class TransactionReceiptSheet extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppColors.ink(0.06),
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(18),
                 ),
@@ -166,7 +166,7 @@ class TransactionReceiptSheet extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -203,12 +203,12 @@ class TransactionReceiptSheet extends StatelessWidget {
                         fontSize: 11.0,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: AppColors.ink(0.72),
                       ),
                       ),
                       Text(
                         '#${sequenceNumber ?? 1}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.4,
@@ -238,10 +238,10 @@ class TransactionReceiptSheet extends StatelessWidget {
                   child: Container(
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.ink(0.08),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.14),
+                        color: AppColors.ink(0.14),
                         width: 0.8,
                       ),
                     ),
@@ -313,7 +313,7 @@ class TransactionReceiptSheet extends StatelessWidget {
                         fontSize: 11.0,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: AppColors.ink(0.72),
                       ),
         ),
         const SizedBox(width: 12),
@@ -323,7 +323,7 @@ class TransactionReceiptSheet extends StatelessWidget {
             textAlign: TextAlign.right,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
@@ -344,7 +344,7 @@ class TransactionReceiptSheet extends StatelessWidget {
                         fontSize: 11.0,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.6,
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: AppColors.ink(0.72),
                       ),
         ),
         const SizedBox(width: 12),
@@ -358,7 +358,7 @@ class TransactionReceiptSheet extends StatelessWidget {
                   textAlign: TextAlign.right,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -373,14 +373,14 @@ class TransactionReceiptSheet extends StatelessWidget {
                     vertical: 1.5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.ink(0.08),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.ink(0.16),
                       width: 0.6,
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Archived',
                     style: TextStyle(
                       fontSize: 9.5,
@@ -415,7 +415,7 @@ class _DashedLinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.16)
+      ..color = AppColors.ink(0.16)
       ..strokeWidth = 1.0;
     const dashWidth = 5.0;
     const dashSpace = 4.0;
