@@ -17,6 +17,7 @@ import 'presentation/screens/transactions/widgets/transaction_receipt_sheet.dart
 import 'presentation/screens/overview/overview_screen.dart';
 import 'presentation/screens/overview/widgets/add_account_sheet.dart';
 import 'presentation/screens/overview/widgets/delete_confirm_sheet.dart';
+import 'presentation/widgets/ledgr_drawer.dart';
 import 'state/vault_state.dart';
 
 enum MorphCardMode {
@@ -107,6 +108,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell>
     with TickerProviderStateMixin {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late AnimationController _dialController;
   late AnimationController _morphController;
   late AnimationController _heightTransitionController;
@@ -832,7 +834,13 @@ class _MainShellState extends State<MainShell>
             }
           },
           child: Scaffold(
+          key: _scaffoldKey,
           backgroundColor: AppColors.background,
+          drawerEnableOpenDragGesture: !_isNavbarMorphed && !_isDialOpen,
+          drawer: LedgrDrawer(
+            vaultState: widget.vaultState,
+            onClose: () => _scaffoldKey.currentState?.closeDrawer(),
+          ),
           body: Stack(
             children: [
               // 1. Screens IndexedStack (TickerMode + RepaintBoundary = 0 visual change, huge battery win!)
@@ -852,6 +860,8 @@ class _MainShellState extends State<MainShell>
                         onEditTransactionPressed: (tx) => _onEditTransaction(tx),
                         onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                         onNavigateTab: (index) => widget.vaultState.switchTab(index),
+                        onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                        onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
                       ),
                     ),
                   ),

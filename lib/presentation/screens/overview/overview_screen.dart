@@ -21,6 +21,8 @@ class OverviewScreen extends StatefulWidget {
   final Function(Transaction)? onEditTransactionPressed;
   final Function(Transaction)? onDeleteTransactionPressed;
   final Function(int) onNavigateTab;
+  final VoidCallback? onMenuPressed;
+  final VoidCallback? onAvatarPressed;
 
   const OverviewScreen({
     super.key,
@@ -33,6 +35,8 @@ class OverviewScreen extends StatefulWidget {
     this.onEditTransactionPressed,
     this.onDeleteTransactionPressed,
     required this.onNavigateTab,
+    this.onMenuPressed,
+    this.onAvatarPressed,
   });
 
   @override
@@ -153,7 +157,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. Fixed Top Section (Header + Net Worth Card)
-              const AppHeader(),
+              AppHeader(
+                onMenuPressed: widget.onMenuPressed,
+                onAvatarPressed: widget.onAvatarPressed,
+              ),
               const SizedBox(height: 4),
               NetWorthCard(
                 totalNetBalanceCents: totalBalance,
