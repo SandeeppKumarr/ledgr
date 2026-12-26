@@ -272,11 +272,39 @@ class CategoryBreakdown {
   final String category;
   final int totalCents;
   final double percentage;
+  final int txCount;
 
   const CategoryBreakdown({
     required this.category,
     required this.totalCents,
     required this.percentage,
+    this.txCount = 0,
+  });
+}
+
+class MerchantSummary {
+  final String name;
+  final int totalCents;
+  final int txCount;
+  final double percentage;
+  final String category;
+
+  const MerchantSummary({
+    required this.name,
+    required this.totalCents,
+    required this.txCount,
+    required this.percentage,
+    required this.category,
+  });
+}
+
+class UnbudgetedCategorySpend {
+  final String category;
+  final int spentCents;
+
+  const UnbudgetedCategorySpend({
+    required this.category,
+    required this.spentCents,
   });
 }
 
@@ -284,6 +312,8 @@ class MonthlyCashflow {
   final String monthName;
   final int incomeCents;
   final int expenseCents;
+
+  int get netCents => incomeCents - expenseCents;
 
   const MonthlyCashflow({
     required this.monthName,
@@ -295,14 +325,28 @@ class MonthlyCashflow {
 class AnalyticsSummary {
   final int totalExpensesCents;
   final int totalIncomeCents;
+  final int txCount;
+  final int avgDailySpendCents;
+  final int avgMonthlyExpenseCents;
+  final int savingsRatePct;
   final List<CategoryBreakdown> categoryBreakdown;
   final List<MonthlyCashflow> monthlyCashflow;
+  final List<MerchantSummary> topMerchants;
+  final Transaction? largestExpense;
+
+  int get netCashflowCents => totalIncomeCents - totalExpensesCents;
 
   const AnalyticsSummary({
     required this.totalExpensesCents,
     required this.totalIncomeCents,
+    this.txCount = 0,
+    this.avgDailySpendCents = 0,
+    this.avgMonthlyExpenseCents = 0,
+    this.savingsRatePct = 0,
     required this.categoryBreakdown,
     required this.monthlyCashflow,
+    this.topMerchants = const [],
+    this.largestExpense,
   });
 }
 
@@ -323,6 +367,7 @@ class FinancialSummary {
   final Map<String, int> accountBalances; // accountId -> derived balanceCents
   final List<Transaction> recentTransactions;
   final List<Budget> budgets;
+  final List<UnbudgetedCategorySpend> unbudgetedSpends;
   final AnalyticsSummary analytics;
 
   const FinancialSummary({
@@ -342,6 +387,7 @@ class FinancialSummary {
     required this.accountBalances,
     required this.recentTransactions,
     required this.budgets,
+    this.unbudgetedSpends = const [],
     required this.analytics,
   });
 
@@ -362,6 +408,7 @@ class FinancialSummary {
     Map<String, int>? accountBalances,
     List<Transaction>? recentTransactions,
     List<Budget>? budgets,
+    List<UnbudgetedCategorySpend>? unbudgetedSpends,
     AnalyticsSummary? analytics,
   }) {
     return FinancialSummary(
@@ -381,6 +428,7 @@ class FinancialSummary {
       accountBalances: accountBalances ?? this.accountBalances,
       recentTransactions: recentTransactions ?? this.recentTransactions,
       budgets: budgets ?? this.budgets,
+      unbudgetedSpends: unbudgetedSpends ?? this.unbudgetedSpends,
       analytics: analytics ?? this.analytics,
     );
   }

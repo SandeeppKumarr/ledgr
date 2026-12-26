@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../widgets/ledgr_avatar.dart';
 
 /// Clean top title bar matching the Obsidian Liquid Glass design language:
-/// Left: 3-line menu button (opens left drawer) + typed-out LEDGR wordmark.
-/// Right: Fixed circular avatar button (placeholder for the 10 custom avatars).
+/// Left: staggered 3-line menu button (opens left drawer) + typed-out LEDGR wordmark.
+/// Right: Fixed circular avatar button (live-synced to user's selected emblem /
+/// future Nano Banana 3 avatar).
 ///
 /// NOTE: Swap the [Text('LEDGR')] wordmark with the final Nano Banana 3
 /// transparent PNG lockup under `assets/images/` once generated.
 class AppHeader extends StatelessWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onAvatarPressed;
+  final int? avatarIndex;
+
+  /// Reactive default synced from VaultState so every screen header stays
+  /// updated instantly even when no explicit [avatarIndex] is passed.
+  static final ValueNotifier<int> globalAvatarIndex = ValueNotifier<int>(0);
 
   const AppHeader({
     super.key,
     this.onMenuPressed,
     this.onAvatarPressed,
+    this.avatarIndex,
   });
 
   @override
@@ -77,36 +85,12 @@ class AppHeader extends StatelessWidget {
                 onAvatarPressed?.call();
               },
               customBorder: const CircleBorder(),
-              child: Container(
-                width: 40,
-                height: 40,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.22),
-                    width: 1.2,
-                  ),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withOpacity(0.14),
-                        const Color(0xFF1A2232),
-                      ],
+              child: avatarIndex != null
+                  ? LedgrAvatar(index: avatarIndex!, size: 40)
+                  : ValueListenableBuilder<int>(
+                      valueListenable: globalAvatarIndex,
+                      builder: (_, idx, __) => LedgrAvatar(index: idx, size: 40),
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.person_outline_rounded,
-                    size: 19,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
             ),
           ),
         ],

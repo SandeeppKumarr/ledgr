@@ -29,7 +29,6 @@ class TimeframeSelector extends StatelessWidget {
           ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: List.generate(periods.length, (index) {
             final isSelected = selectedIndex == index;
             return Expanded(
@@ -45,15 +44,24 @@ class TimeframeSelector extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.16)
+                        ? Colors.white.withValues(alpha: 0.15)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isSelected
-                          ? Colors.white.withValues(alpha: 0.14)
+                          ? Colors.white.withValues(alpha: 0.16)
                           : Colors.transparent,
                       width: 1,
                     ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 6,
+                              offset: const Offset(0, 1),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Center(
                     child: Text(
@@ -62,10 +70,10 @@ class TimeframeSelector extends StatelessWidget {
                         fontSize: 12,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
-                        letterSpacing: 0.1,
+                        letterSpacing: 0.15,
                         color: isSelected
                             ? AppColors.textPrimary
-                            : const Color(0xFF8E93A2),
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),

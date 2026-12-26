@@ -43,6 +43,21 @@ class VaultRepository {
   final List<String> _incomeCategories = [];
   final Map<String, int> _categoryColors = {};
 
+  // Offline user profile & app preferences (persisted inside ledgr_vault.json)
+  String _displayName = 'Ledgr Vault';
+  int _avatarIndex = 0;
+  bool _defaultHiddenMode = true;
+  bool _showCents = true;
+  bool _hapticsEnabled = true;
+  String _currencyCode = 'USD';
+
+  String get displayName => _displayName;
+  int get avatarIndex => _avatarIndex;
+  bool get defaultHiddenMode => _defaultHiddenMode;
+  bool get showCents => _showCents;
+  bool get hapticsEnabled => _hapticsEnabled;
+  String get currencyCode => _currencyCode;
+
   List<String> get expenseCategories => List.unmodifiable(_expenseCategories);
   List<String> get incomeCategories => List.unmodifiable(_incomeCategories);
   List<String> get categories => List.unmodifiable(_expenseCategories);
@@ -138,6 +153,27 @@ class VaultRepository {
                   _categoryColors[k] = v;
                 }
               });
+            }
+            if (data['preferences'] is Map) {
+              final prefs = data['preferences'] as Map;
+              if (prefs['displayName'] is String && (prefs['displayName'] as String).trim().isNotEmpty) {
+                _displayName = (prefs['displayName'] as String).trim();
+              }
+              if (prefs['avatarIndex'] is int) {
+                _avatarIndex = (prefs['avatarIndex'] as int).clamp(0, 9);
+              }
+              if (prefs['defaultHiddenMode'] is bool) {
+                _defaultHiddenMode = prefs['defaultHiddenMode'] as bool;
+              }
+              if (prefs['showCents'] is bool) {
+                _showCents = prefs['showCents'] as bool;
+              }
+              if (prefs['hapticsEnabled'] is bool) {
+                _hapticsEnabled = prefs['hapticsEnabled'] as bool;
+              }
+              if (prefs['currencyCode'] is String && (prefs['currencyCode'] as String).isNotEmpty) {
+                _currencyCode = prefs['currencyCode'] as String;
+              }
             }
           } else {
             // Delete old pre-Phase-1 dummy vault file and reseed cleanly
@@ -609,6 +645,14 @@ class VaultRepository {
       'expenseCategories': _expenseCategories,
       'incomeCategories': _incomeCategories,
       'categoryColors': _categoryColors,
+      'preferences': {
+        'displayName': _displayName,
+        'avatarIndex': _avatarIndex,
+        'defaultHiddenMode': _defaultHiddenMode,
+        'showCents': _showCents,
+        'hapticsEnabled': _hapticsEnabled,
+        'currencyCode': _currencyCode,
+      },
     });
 
     // Serialize atomic write (.tmp -> rename) so rapid edits never corrupt the vault file.
@@ -686,7 +730,13 @@ class VaultRepository {
 
     int totalExpenses = 0;
     int totalIncome = 0;
+    int txCount = 0;
     final categoryTotals = <String, int>{};
+    final categoryCounts = <String, int>{};
+    final merchantTotals = <String, int>{};
+    final merchantCounts = <String, int>{};
+    final merchantCategory = <String, String>{};
+    Transaction? largestExpense;
 
     // Prepare chronological month buckets
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -706,6 +756,7 @@ class VaultRepository {
 
     for (final tx in _transactions) {
       if (tx.timestampMs < startMs || tx.timestampMs > endMs) continue;
+      txCount++;
       final txDate = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs);
       final mKey = '${txDate.year}-${txDate.month}';
 
@@ -713,8 +764,18 @@ class VaultRepository {
         totalExpenses += tx.amountCents;
         final cat = tx.category.isEmpty ? 'General' : tx.category;
         categoryTotals[cat] = (categoryTotals[cat] ?? 0) + tx.amountCents;
+        categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
         if (monthExpense.containsKey(mKey)) {
           monthExpense[mKey] = monthExpense[mKey]! + tx.amountCents;
+        }
+        final merchant = tx.payee.trim().isNotEmpty
+            ? tx.payee.trim()
+            : stripLeadingEmoji(cat);
+        merchantTotals[merchant] = (merchantTotals[merchant] ?? 0) + tx.amountCents;
+        merchantCounts[merchant] = (merchantCounts[merchant] ?? 0) + 1;
+        merchantCategory.putIfAbsent(merchant, () => cat);
+        if (largestExpense == null || tx.amountCents > largestExpense.amountCents) {
+          largestExpense = tx;
         }
       } else if (tx.txType == 'INCOME') {
         totalIncome += tx.amountCents;
@@ -731,10 +792,38 @@ class VaultRepository {
           category: cat,
           totalCents: total,
           percentage: (total / totalExpenses) * 100.0,
+          txCount: categoryCounts[cat] ?? 0,
         ));
       });
       breakdown.sort((a, b) => b.totalCents.compareTo(a.totalCents));
     }
+
+    final topMerchants = <MerchantSummary>[];
+    if (totalExpenses > 0 && merchantTotals.isNotEmpty) {
+      merchantTotals.forEach((name, total) {
+        topMerchants.add(MerchantSummary(
+          name: name,
+          totalCents: total,
+          txCount: merchantCounts[name] ?? 0,
+          percentage: (total / totalExpenses) * 100.0,
+          category: merchantCategory[name] ?? 'General',
+        ));
+      });
+      topMerchants.sort((a, b) => b.totalCents.compareTo(a.totalCents));
+      if (topMerchants.length > 5) {
+        topMerchants.removeRange(5, topMerchants.length);
+      }
+    }
+
+    final elapsedDays =
+        ((endMs - startMs) / 86400000.0).ceil().clamp(1, 366);
+    final avgDailySpend = (totalExpenses / elapsedDays).round();
+    final avgMonthlyExpense = (totalExpenses / monthCount).round();
+    final savingsRate = totalIncome > 0
+        ? (((totalIncome - totalExpenses) / totalIncome) * 100)
+            .round()
+            .clamp(-100, 100)
+        : 0;
 
     final cashflow = monthKeys.map((key) {
       return MonthlyCashflow(
@@ -747,8 +836,14 @@ class VaultRepository {
     return AnalyticsSummary(
       totalExpensesCents: totalExpenses,
       totalIncomeCents: totalIncome,
+      txCount: txCount,
+      avgDailySpendCents: avgDailySpend,
+      avgMonthlyExpenseCents: avgMonthlyExpense,
+      savingsRatePct: savingsRate,
       categoryBreakdown: breakdown,
       monthlyCashflow: cashflow,
+      topMerchants: topMerchants,
+      largestExpense: largestExpense,
     );
   }
 
@@ -815,6 +910,7 @@ class VaultRepository {
     int todayExpenses = 0;
     int allTimeIncome = 0;
     int allTimeExpenses = 0;
+    final unbudgetedMonthlyTotals = <String, int>{};
 
     for (final tx in _transactions) {
       final ts = tx.timestampMs;
@@ -826,13 +922,15 @@ class VaultRepository {
           balances[tx.accountId] = balances[tx.accountId]! - amt;
         }
         allTimeExpenses += amt;
-        if (ts >= monthStartMs && ts < nextMonthStartMs) {
+        final isCurrMonth = ts >= monthStartMs && ts < nextMonthStartMs;
+        if (isCurrMonth) {
           monthlyExpenses += amt;
         }
         if (ts >= todayStartMs && ts <= todayEndMs) {
           todayExpenses += amt;
         }
-        final indices = budgetIndicesByCat[normCat(tx.category)];
+        final norm = normCat(tx.category);
+        final indices = budgetIndicesByCat[norm];
         if (indices != null) {
           for (final bi in indices) {
             final period = _budgets[bi].period.toUpperCase();
@@ -840,11 +938,15 @@ class VaultRepository {
                 ? (ts >= weekStartMs && ts < weekEndMs)
                 : (period == 'YEARLY'
                     ? (ts >= yearStartMs && ts < nextYearStartMs)
-                    : (ts >= monthStartMs && ts < nextMonthStartMs));
+                    : isCurrMonth);
             if (inPeriod) {
               budgetSpent[bi] += amt;
             }
           }
+        } else if (isCurrMonth && tx.category.trim().isNotEmpty) {
+          final label = stripLeadingEmoji(tx.category);
+          unbudgetedMonthlyTotals[label] =
+              (unbudgetedMonthlyTotals[label] ?? 0) + amt;
         }
       } else if (type == 'INCOME') {
         if (balances.containsKey(tx.accountId)) {
@@ -916,6 +1018,11 @@ class VaultRepository {
             computeAnalytics(analyticsPeriod, nowOverride: now))
         : computeAnalytics(analyticsPeriod, nowOverride: now);
 
+    final unbudgetedSpends = unbudgetedMonthlyTotals.entries
+        .map((e) => UnbudgetedCategorySpend(category: e.key, spentCents: e.value))
+        .toList()
+      ..sort((a, b) => b.spentCents.compareTo(a.spentCents));
+
     final summary = FinancialSummary(
       totalAssetsCents: totalAssets,
       totalLiabilitiesCents: totalLiabilities,
@@ -933,6 +1040,11 @@ class VaultRepository {
       accountBalances: Map<String, int>.unmodifiable(balances),
       recentTransactions: List<Transaction>.unmodifiable(sortedTx),
       budgets: List<Budget>.unmodifiable(updatedBudgets),
+      unbudgetedSpends: List<UnbudgetedCategorySpend>.unmodifiable(
+        unbudgetedSpends.length > 4
+            ? unbudgetedSpends.sublist(0, 4)
+            : unbudgetedSpends,
+      ),
       analytics: analytics,
     );
 
@@ -1163,6 +1275,98 @@ class VaultRepository {
     }
     await _persist();
     return true;
+  }
+
+  Future<void> updatePreferences({
+    String? displayName,
+    int? avatarIndex,
+    bool? defaultHiddenMode,
+    bool? showCents,
+    bool? hapticsEnabled,
+    String? currencyCode,
+  }) async {
+    if (displayName != null && displayName.trim().isNotEmpty) {
+      _displayName = displayName.trim();
+    }
+    if (avatarIndex != null) {
+      _avatarIndex = avatarIndex.clamp(0, 9);
+    }
+    if (defaultHiddenMode != null) {
+      _defaultHiddenMode = defaultHiddenMode;
+    }
+    if (showCents != null) {
+      _showCents = showCents;
+    }
+    if (hapticsEnabled != null) {
+      _hapticsEnabled = hapticsEnabled;
+    }
+    if (currencyCode != null && currencyCode.isNotEmpty) {
+      _currencyCode = currencyCode;
+    }
+    await _persist();
+  }
+
+  String exportJsonBackup() {
+    return const JsonEncoder.withIndent('  ').convert({
+      'coreV2': true,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'preferences': {
+        'displayName': _displayName,
+        'avatarIndex': _avatarIndex,
+        'defaultHiddenMode': _defaultHiddenMode,
+        'showCents': _showCents,
+        'hapticsEnabled': _hapticsEnabled,
+        'currencyCode': _currencyCode,
+      },
+      'accounts': _accounts.map((a) => a.toJson()).toList(),
+      'transactions': _transactions.map((t) => t.toJson()).toList(),
+      'budgets': _budgets.map((b) => b.toJson()).toList(),
+      'expenseCategories': _expenseCategories,
+      'incomeCategories': _incomeCategories,
+      'categoryColors': _categoryColors,
+    });
+  }
+
+  String exportCsvTransactions() {
+    String esc(String v) => '"${v.replaceAll('"', '""')}"';
+    final accountNames = <String, String>{
+      for (final a in _accounts) a.id: a.name,
+    };
+    final buf = StringBuffer();
+    buf.writeln('Date,Type,Account,ToAccount,Category,Payee,Amount,Notes');
+    final sorted = List<Transaction>.from(_transactions)
+      ..sort((a, b) => b.timestampMs.compareTo(a.timestampMs));
+    for (final tx in sorted) {
+      final iso = DateTime.fromMillisecondsSinceEpoch(tx.timestampMs).toIso8601String();
+      final acc = accountNames[tx.accountId] ?? 'Archived';
+      final toAcc = tx.toAccountId == null ? '' : (accountNames[tx.toAccountId!] ?? 'Archived');
+      final amount = (tx.amountCents / 100.0).toStringAsFixed(2);
+      buf.writeln(
+        '${esc(iso)},${esc(tx.txType)},${esc(acc)},${esc(toAcc)},${esc(tx.category)},${esc(tx.payee)},$amount,${esc(tx.notes)}',
+      );
+    }
+    return buf.toString();
+  }
+
+  Future<int> getVaultFileSizeBytes() async {
+    try {
+      final file = _dataFile;
+      if (file == null || !await file.exists()) return 0;
+      return await file.length();
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  Future<void> resetDemoData() async {
+    _accounts.clear();
+    _transactions.clear();
+    _budgets.clear();
+    _expenseCategories.clear();
+    _incomeCategories.clear();
+    _categoryColors.clear();
+    _seedStarterData();
+    await _persist();
   }
 
   Future<bool> removeBudget(String id) async {

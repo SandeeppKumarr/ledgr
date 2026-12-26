@@ -4,10 +4,14 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../state/vault_state.dart';
 import '../screens/overview/manage_accounts_screen.dart';
+import '../screens/settings/profile_screen.dart';
+import '../screens/settings/settings_screen.dart';
+import '../screens/settings/widgets/edit_profile_sheet.dart';
 import '../screens/transactions/manage_categories_screen.dart';
+import 'ledgr_avatar.dart';
 
-/// Slide-in Obsidian Liquid Glass drawer opened from the top-left 3-line menu
-/// (or by swiping from the left edge of the screen).
+/// Slide-in Anodized Titanium frosted obsidian drawer opened from the top-left
+/// menu button (or by swiping from the left edge).
 class LedgrDrawer extends StatelessWidget {
   final VaultState vaultState;
   final VoidCallback onClose;
@@ -18,172 +22,36 @@ class LedgrDrawer extends StatelessWidget {
     required this.onClose,
   });
 
-  void _showProvisionSheet(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String message,
-    String? badge,
-  }) {
-    HapticFeedback.lightImpact();
-    onClose();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.65),
-      builder: (ctx) {
-        final bottomSafe = MediaQuery.of(ctx).viewPadding.bottom;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: Container(
-                padding: EdgeInsets.fromLTRB(22, 14, 22, (bottomSafe > 16 ? bottomSafe : 16) + 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xE60E1117),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                  border: Border.all(color: Colors.white.withOpacity(0.14), width: 1.0),
-                ),
-                child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.22),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.12),
-                        width: 1,
-                      ),
-                    ),
-                    child: Icon(icon, size: 20, color: AppColors.textPrimary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (badge != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(100),
-                        border: Border.all(
-                          color: AppColors.emerald.withOpacity(0.35),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        badge,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.emerald,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                message,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 13.5,
-                  height: 1.5,
-                  color: Colors.white.withOpacity(0.72),
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: Material(
-                  color: Colors.white.withOpacity(0.12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: Colors.white.withOpacity(0.18), width: 1),
-                  ),
-                  child: InkWell(
-                    onTap: () => Navigator.of(ctx).pop(),
-                    borderRadius: BorderRadius.circular(14),
-                    child: const Center(
-                      child: Text(
-                        'Got it',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  void _hapticLight() {
+    if (vaultState.hapticsEnabled) {
+      HapticFeedback.lightImpact();
+    }
   }
 
-  void _openManageAccounts(BuildContext context) {
-    HapticFeedback.lightImpact();
-    onClose();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ManageAccountsScreen(vaultState: vaultState),
-      ),
-    );
+  void _hapticSelection() {
+    if (vaultState.hapticsEnabled) {
+      HapticFeedback.selectionClick();
+    }
   }
 
-  void _openManageCategories(BuildContext context, {required bool isIncome}) {
-    HapticFeedback.lightImpact();
+  void _pushScreen(BuildContext context, Widget screen) {
+    _hapticLight();
+    final navigator = Navigator.of(context);
     onClose();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ManageCategoriesScreen(
-          vaultState: vaultState,
-          isIncome: isIncome,
-        ),
-      ),
-    );
+    navigator.push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  void _openEditProfile(BuildContext context) {
+    _hapticLight();
+    final navigator = Navigator.of(context);
+    final rootContext = navigator.context;
+    onClose();
+    EditProfileSheet.show(rootContext, vaultState);
   }
 
   @override
   Widget build(BuildContext context) {
     final width = (MediaQuery.of(context).size.width * 0.80).clamp(270.0, 324.0);
-    final isPrivate = vaultState.isPrivacyMode;
 
     return RepaintBoundary(
       child: Drawer(
@@ -194,7 +62,8 @@ class LedgrDrawer extends StatelessWidget {
           borderRadius: BorderRadius.horizontal(right: Radius.circular(28)),
         ),
         child: ClipRRect(
-          borderRadius: const BorderRadius.horizontal(right: Radius.circular(28)),
+          borderRadius:
+              const BorderRadius.horizontal(right: Radius.circular(28)),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
             child: Container(
@@ -204,7 +73,7 @@ class LedgrDrawer extends StatelessWidget {
                 ),
                 border: Border(
                   right: BorderSide(
-                    color: Colors.white.withOpacity(0.14),
+                    color: Colors.white.withValues(alpha: 0.14),
                     width: 1.0,
                   ),
                 ),
@@ -220,227 +89,365 @@ class LedgrDrawer extends StatelessWidget {
                 ),
               ),
               child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Drawer Profile Header (ready for future avatar picker & online mode)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            padding: const EdgeInsets.all(2.5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.22),
-                                width: 1.2,
+                child: AnimatedBuilder(
+                  animation: vaultState,
+                  builder: (context, _) {
+                    final isPrivate = vaultState.isPrivacyMode;
+                    final safeAvatar = vaultState.avatarIndex
+                        .clamp(0, LedgrAvatar.count - 1);
+                    final emblemName = LedgrAvatar.names[safeAvatar];
+                    final activeAccounts = vaultState.accounts.length;
+                    final entryCount =
+                        vaultState.summary?.recentTransactions.length ?? 0;
+                    final budgetCount = vaultState.summary?.budgets.length ?? 0;
+                    final expCount = vaultState.expenseCategories.length;
+                    final incCount = vaultState.incomeCategories.length;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Top Profile Card
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                          child: Material(
+                            color: Colors.white.withValues(alpha: 0.04),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.09),
+                                width: 0.9,
                               ),
                             ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.white.withOpacity(0.12),
-                                    const Color(0xFF151921),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => _pushScreen(
+                                context,
+                                ProfileScreen(vaultState: vaultState),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  12,
+                                  10,
+                                  12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    LedgrAvatar(
+                                      index: safeAvatar,
+                                      size: 50,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            vaultState.displayName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontFamily: 'PlusJakartaSans',
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: -0.2,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.06),
+                                              borderRadius:
+                                                  BorderRadius.circular(100),
+                                              border: Border.all(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.11),
+                                                width: 0.8,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Container(
+                                                  width: 5.5,
+                                                  height: 5.5,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: AppColors.emerald,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 5.5),
+                                                const Text(
+                                                  'Offline Vault',
+                                                  style: TextStyle(
+                                                    fontFamily:
+                                                        'PlusJakartaSans',
+                                                    fontSize: 10.2,
+                                                    fontWeight: FontWeight.w600,
+                                                    color:
+                                                        AppColors.textSecondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 18,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.34),
+                                    ),
                                   ],
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.person_outline_rounded,
-                                size: 22,
-                                color: AppColors.textPrimary,
-                              ),
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+
+                        // Compact Vault Pulse Strip
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.045),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.09),
+                                width: 0.85,
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                const Text(
-                                  'Ledgr Vault',
-                                  style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
-                                    fontSize: 16.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                                Expanded(
+                                  child: _PulseStat(
+                                    label: 'Accounts',
+                                    value: '$activeAccounts',
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2.5,
+                                _PulseDivider(),
+                                Expanded(
+                                  child: _PulseStat(
+                                    label: 'Entries',
+                                    value: '$entryCount',
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.07),
-                                    borderRadius: BorderRadius.circular(100),
-                                    border: Border.all(
-                                      color: Colors.white.withOpacity(0.12),
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Offline mode',
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.textSecondary,
-                                    ),
+                                ),
+                                _PulseDivider(),
+                                Expanded(
+                                  child: _PulseStat(
+                                    label: 'Budgets',
+                                    value: '$budgetCount',
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                    Divider(
-                      color: Colors.white.withOpacity(0.08),
-                      height: 1,
-                      indent: 20,
-                      endIndent: 20,
-                    ),
+                        Divider(
+                          color: Colors.white.withValues(alpha: 0.07),
+                          height: 1,
+                          indent: 18,
+                          endIndent: 18,
+                        ),
 
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-                        physics: const ClampingScrollPhysics(),
-                        children: [
-                          const _DrawerSectionLabel('ACCOUNT'),
-                          _DrawerTile(
-                            icon: Icons.account_circle_outlined,
-                            label: 'View Account',
-                            subtitle: 'Profile & sync status',
-                            onTap: () => _showProvisionSheet(
-                              context,
-                              icon: Icons.account_circle_outlined,
-                              title: 'View Account',
-                              badge: 'Offline',
-                              message:
-                                  'You are currently using Ledgr in Offline Vault mode — all data stays on this device.\n\nA future Online Mode switch will appear here for cloud backup and cross-device sync.',
-                            ),
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                            physics: const ClampingScrollPhysics(),
+                            children: [
+                              const _DrawerSectionLabel('ACCOUNT'),
+                              _DrawerTile(
+                                icon: Icons.account_circle_outlined,
+                                label: 'View Account',
+                                subtitle: 'Profile, mode & vault stats',
+                                onTap: () => _pushScreen(
+                                  context,
+                                  ProfileScreen(vaultState: vaultState),
+                                ),
+                              ),
+                              _DrawerTile(
+                                icon: Icons.badge_outlined,
+                                label: 'Edit Profile & Avatar',
+                                subtitle: '$emblemName · 10 emblem styles',
+                                onTap: () => _openEditProfile(context),
+                              ),
+                              const SizedBox(height: 14),
+                              const _DrawerSectionLabel('VAULT'),
+                              _DrawerTile(
+                                icon: Icons.account_balance_wallet_outlined,
+                                label: 'Manage Accounts',
+                                subtitle: '$activeAccounts/20 active',
+                                onTap: () => _pushScreen(
+                                  context,
+                                  ManageAccountsScreen(vaultState: vaultState),
+                                ),
+                              ),
+                              _DrawerTile(
+                                icon: Icons.label_outline_rounded,
+                                label: 'Expense Categories',
+                                subtitle: '$expCount/20 used',
+                                onTap: () => _pushScreen(
+                                  context,
+                                  ManageCategoriesScreen(
+                                    vaultState: vaultState,
+                                    isIncome: false,
+                                  ),
+                                ),
+                              ),
+                              _DrawerTile(
+                                icon: Icons.savings_outlined,
+                                label: 'Income Categories',
+                                subtitle: '$incCount/20 used',
+                                onTap: () => _pushScreen(
+                                  context,
+                                  ManageCategoriesScreen(
+                                    vaultState: vaultState,
+                                    isIncome: true,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              const _DrawerSectionLabel('PREFERENCES'),
+                              _DrawerTile(
+                                icon: isPrivate
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                label: 'Hidden Mode',
+                                subtitle: isPrivate
+                                    ? 'Balances masked'
+                                    : 'Balances visible',
+                                trailing: Switch.adaptive(
+                                  value: isPrivate,
+                                  activeTrackColor:
+                                      AppColors.emerald.withValues(alpha: 0.45),
+                                  activeThumbColor: AppColors.emerald,
+                                  onChanged: (_) {
+                                    _hapticSelection();
+                                    vaultState.togglePrivacyMode();
+                                  },
+                                ),
+                                onTap: () {
+                                  _hapticSelection();
+                                  vaultState.togglePrivacyMode();
+                                },
+                              ),
+                              _DrawerTile(
+                                icon: Icons.settings_outlined,
+                                label: 'Settings',
+                                subtitle: 'Display, currency, backup & mode',
+                                onTap: () => _pushScreen(
+                                  context,
+                                  SettingsScreen(vaultState: vaultState),
+                                ),
+                              ),
+                            ],
                           ),
-                          _DrawerTile(
-                            icon: Icons.badge_outlined,
-                            label: 'Edit Account',
-                            subtitle: 'Name & 10 avatar styles',
-                            onTap: () => _showProvisionSheet(
-                              context,
-                              icon: Icons.badge_outlined,
-                              title: 'Edit Account',
-                              badge: 'Coming next',
-                              message:
-                                  'Customize your display name and choose from 10 aesthetic generated avatars for the top-right slot.\n\nReady to hook up as soon as your Nano Banana 3 avatars are added to assets/images/.',
-                            ),
-                          ),
+                        ),
 
-                          const SizedBox(height: 14),
-                          const _DrawerSectionLabel('VAULT'),
-                          _DrawerTile(
-                            icon: Icons.account_balance_wallet_outlined,
-                            label: 'Manage Accounts',
-                            subtitle: '${vaultState.accounts.length}/20 active',
-                            onTap: () => _openManageAccounts(context),
+                        // Quiet Footer
+                        Divider(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          height: 1,
+                          indent: 18,
+                          endIndent: 18,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.emerald,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'LEDGR · LOCAL VAULT · v1.0.0',
+                                style: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 1.0,
+                                  color: Colors.white.withValues(alpha: 0.44),
+                                ),
+                              ),
+                            ],
                           ),
-                          _DrawerTile(
-                            icon: Icons.label_outline_rounded,
-                            label: 'Expense Categories',
-                            subtitle: '${vaultState.expenseCategories.length}/20 used',
-                            onTap: () => _openManageCategories(
-                              context,
-                              isIncome: false,
-                            ),
-                          ),
-                          _DrawerTile(
-                            icon: Icons.savings_outlined,
-                            label: 'Income Categories',
-                            subtitle: '${vaultState.incomeCategories.length}/20 used',
-                            onTap: () => _openManageCategories(
-                              context,
-                              isIncome: true,
-                            ),
-                          ),
-
-                          const SizedBox(height: 14),
-                          const _DrawerSectionLabel('PREFERENCES'),
-                          _DrawerTile(
-                            icon: isPrivate
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            label: 'Hidden Mode',
-                            subtitle: isPrivate ? 'Balances masked' : 'Balances visible',
-                            trailing: Switch.adaptive(
-                              value: isPrivate,
-                              activeColor: AppColors.emerald,
-                              onChanged: (_) {
-                                HapticFeedback.selectionClick();
-                                vaultState.togglePrivacyMode();
-                              },
-                            ),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              vaultState.togglePrivacyMode();
-                            },
-                          ),
-                          _DrawerTile(
-                            icon: Icons.settings_outlined,
-                            label: 'Settings',
-                            subtitle: 'Currency, backup, offline/online mode',
-                            onTap: () => _showProvisionSheet(
-                              context,
-                              icon: Icons.settings_outlined,
-                              title: 'Settings',
-                              badge: 'Provision',
-                              message:
-                                  'This screen will hold Currency, Export / Backup, App Lock, and the optional Offline ↔ Online Mode toggle.',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Quiet Footer
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.emerald,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'LEDGR · LOCAL VAULT',
-                            style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 1.0,
-                              color: Colors.white.withOpacity(0.45),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PulseStat extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _PulseStat({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 1.5),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: Colors.white.withValues(alpha: 0.48),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PulseDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 24,
+      color: Colors.white.withValues(alpha: 0.08),
     );
   }
 }
@@ -460,7 +467,7 @@ class _DrawerSectionLabel extends StatelessWidget {
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
-          color: Colors.white.withOpacity(0.38),
+          color: Colors.white.withValues(alpha: 0.38),
         ),
       ),
     );
@@ -493,18 +500,18 @@ class _DrawerTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9.5),
             child: Row(
               children: [
                 Container(
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.09),
-                      width: 0.8,
+                      color: Colors.white.withValues(alpha: 0.10),
+                      width: 0.85,
                     ),
                   ),
                   child: Icon(
@@ -522,7 +529,7 @@ class _DrawerTile extends StatelessWidget {
                         label,
                         style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
-                          fontSize: 14,
+                          fontSize: 13.8,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
@@ -530,10 +537,12 @@ class _DrawerTile extends StatelessWidget {
                       if (subtitle != null)
                         Text(
                           subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
-                            fontSize: 11.5,
-                            color: Colors.white.withOpacity(0.50),
+                            fontSize: 11.3,
+                            color: Colors.white.withValues(alpha: 0.48),
                           ),
                         ),
                     ],
@@ -543,7 +552,7 @@ class _DrawerTile extends StatelessWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
-                      color: Colors.white.withOpacity(0.28),
+                      color: Colors.white.withValues(alpha: 0.28),
                     ),
               ],
             ),

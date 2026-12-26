@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/utils/currency_formatter.dart';
 import '../data/repositories/vault_repository.dart';
 import '../domain/models/models.dart';
+import '../presentation/screens/overview/widgets/app_header.dart';
 
 class VaultState extends ChangeNotifier {
   final VaultRepository _repository;
@@ -20,6 +21,56 @@ class VaultState extends ChangeNotifier {
   bool get isPrivacyMode => _isPrivacyMode;
   String get analyticsPeriod => _analyticsPeriod;
 
+  // Offline profile & preferences
+  String get displayName => _repository.displayName;
+  int get avatarIndex => _repository.avatarIndex;
+  bool get defaultHiddenMode => _repository.defaultHiddenMode;
+  bool get showCents => _repository.showCents;
+  bool get hapticsEnabled => _repository.hapticsEnabled;
+  String get currencyCode => _repository.currencyCode;
+
+  void _syncGlobalsFromRepository() {
+    CurrencyFormatter.showCents = _repository.showCents;
+    CurrencyFormatter.currencyCode = _repository.currencyCode;
+    AppHeader.globalAvatarIndex.value = _repository.avatarIndex;
+  }
+
+  Future<void> updatePreferences({
+    String? displayName,
+    int? avatarIndex,
+    bool? defaultHiddenMode,
+    bool? showCents,
+    bool? hapticsEnabled,
+    String? currencyCode,
+  }) async {
+    await _repository.updatePreferences(
+      displayName: displayName,
+      avatarIndex: avatarIndex,
+      defaultHiddenMode: defaultHiddenMode,
+      showCents: showCents,
+      hapticsEnabled: hapticsEnabled,
+      currencyCode: currencyCode,
+    );
+    _syncGlobalsFromRepository();
+    notifyListeners();
+  }
+
+  String exportJsonBackup() => _repository.exportJsonBackup();
+  String exportCsvTransactions() => _repository.exportCsvTransactions();
+  Future<int> getVaultFileSizeBytes() => _repository.getVaultFileSizeBytes();
+
+  Future<void> resetDemoData() async {
+    await _repository.resetDemoData();
+    await refresh();
+  }
+
+  void openLedgerWithSearch(String query) {
+    _searchQuery = query;
+    _selectedFilter = 'Expenses';
+    _currentTabIndex = 1;
+    notifyListeners();
+  }
+
   void togglePrivacyMode() {
     _isPrivacyMode = !_isPrivacyMode;
     CurrencyFormatter.overviewPrivacyMode = _isPrivacyMode;
@@ -37,6 +88,9 @@ class VaultState extends ChangeNotifier {
     notifyListeners();
 
     await _repository.init();
+    _isPrivacyMode = _repository.defaultHiddenMode;
+    CurrencyFormatter.overviewPrivacyMode = _isPrivacyMode;
+    _syncGlobalsFromRepository();
     await refresh();
 
     _isLoading = false;
