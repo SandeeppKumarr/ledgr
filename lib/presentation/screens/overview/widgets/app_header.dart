@@ -42,10 +42,10 @@ class AppHeader extends StatelessWidget {
               child: const SizedBox(
                 width: 40,
                 height: 40,
-                child: Icon(
-                  Icons.menu_rounded,
-                  size: 21,
-                  color: AppColors.textPrimary,
+                child: Center(
+                  child: _StaggeredMenuIcon(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -112,5 +112,59 @@ class AppHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Crisp unequal-length 3-line menu glyph (top full, middle shorter, bottom full).
+class _StaggeredMenuIcon extends StatelessWidget {
+  final Color color;
+
+  const _StaggeredMenuIcon({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size(18, 14),
+      painter: _StaggeredMenuPainter(color),
+    );
+  }
+}
+
+class _StaggeredMenuPainter extends CustomPainter {
+  final Color color;
+
+  const _StaggeredMenuPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.9
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    // Top line: full width
+    canvas.drawLine(
+      Offset(1, size.height * 0.14),
+      Offset(size.width - 1, size.height * 0.14),
+      paint,
+    );
+    // Middle line: shorter (matches the HTML preview proportions)
+    canvas.drawLine(
+      Offset(1, size.height * 0.50),
+      Offset(size.width * 0.64, size.height * 0.50),
+      paint,
+    );
+    // Bottom line: full width
+    canvas.drawLine(
+      Offset(1, size.height * 0.86),
+      Offset(size.width - 1, size.height * 0.86),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _StaggeredMenuPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }
