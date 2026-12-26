@@ -132,29 +132,31 @@ class _MorphingShapeDotsRowState extends State<MorphingShapeDotsRow>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final globalProgress = _controller.value;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: List.generate(widget.count, (index) {
-            // Asynchronous stagger: each dot is offset by a fraction of the cycle
-            final phase = (globalProgress + (index * 0.17)) % 1.0;
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: widget.spacing / 2),
-              child: CustomPaint(
-                size: Size(widget.size, widget.size),
-                painter: _M3MorphingShapePainter(
-                  progress: phase,
-                  color: widget.color,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final globalProgress = _controller.value;
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: List.generate(widget.count, (index) {
+              // Asynchronous stagger: each dot is offset by a fraction of the cycle
+              final phase = (globalProgress + (index * 0.17)) % 1.0;
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: widget.spacing / 2),
+                child: CustomPaint(
+                  size: Size(widget.size, widget.size),
+                  painter: _M3MorphingShapePainter(
+                    progress: phase,
+                    color: widget.color,
+                  ),
                 ),
-              ),
-            );
-          }),
-        );
-      },
+              );
+            }),
+          );
+        },
+      ),
     );
   }
 }
@@ -172,6 +174,18 @@ class _M3MorphingShapePainter extends CustomPainter {
 
   // Precomputed radius profiles for the 4 M3 shapes (normalized to unit radius 1.0)
   static final List<List<double>> _shapeRadii = _generateShapeProfiles();
+  static final List<double> _cosTable = List<double>.generate(
+    _sampleCount,
+    (i) => math.cos((i * 2.0 * math.pi) / _sampleCount),
+  );
+  static final List<double> _sinTable = List<double>.generate(
+    _sampleCount,
+    (i) => math.sin((i * 2.0 * math.pi) / _sampleCount),
+  );
+  static final Path _sharedPath = Path();
+  static final Paint _sharedPaint = Paint()
+    ..style = PaintingStyle.fill
+    ..isAntiAlias = true;
 
   static List<List<double>> _generateShapeProfiles() {
     final profiles = List.generate(4, (_) => List<double>.filled(_sampleCount, 0.0));
@@ -239,30 +253,28 @@ class _M3MorphingShapePainter extends CustomPainter {
 
     final rA = _shapeRadii[stageIndex];
     final rB = _shapeRadii[nextStageIndex];
+    final cosR = math.cos(rotation);
+    final sinR = math.sin(rotation);
 
-    final path = Path();
+    // Zero-allocation reuse with trig angle-addition (cos/sin lookup tables)
+    _sharedPath.reset();
     for (int i = 0; i < _sampleCount; i++) {
-      final baseTheta = (i * 2.0 * math.pi) / _sampleCount;
-      final theta = baseTheta + rotation;
+      final cb = _cosTable[i];
+      final sb = _sinTable[i];
       final currentRadius = (rA[i] + (rB[i] - rA[i]) * morphT) * radius * scale;
-
-      final x = center.dx + currentRadius * math.cos(theta);
-      final y = center.dy + currentRadius * math.sin(theta);
+      final x = center.dx + currentRadius * (cb * cosR - sb * sinR);
+      final y = center.dy + currentRadius * (sb * cosR + cb * sinR);
 
       if (i == 0) {
-        path.moveTo(x, y);
+        _sharedPath.moveTo(x, y);
       } else {
-        path.lineTo(x, y);
+        _sharedPath.lineTo(x, y);
       }
     }
-    path.close();
+    _sharedPath.close();
 
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    canvas.drawPath(path, paint);
+    _sharedPaint.color = color;
+    canvas.drawPath(_sharedPath, _sharedPaint);
   }
 
   @override

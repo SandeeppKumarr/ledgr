@@ -252,9 +252,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                 ),
                 quality: GlassQuality.premium,
                 backgroundQuality: GlassQuality.premium,
-                springDescription: GlassSpring.snappy(
-                  duration: const Duration(milliseconds: 550),
-                ),
                 selectedIconColor: Colors.white,
                 unselectedIconColor: const Color(0xFF8E93A2),
                 selectedLabelColor: Colors.white,

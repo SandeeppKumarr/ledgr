@@ -835,40 +835,60 @@ class _MainShellState extends State<MainShell>
           backgroundColor: AppColors.background,
           body: Stack(
             children: [
-              // 1. Screens IndexedStack
+              // 1. Screens IndexedStack (TickerMode + RepaintBoundary = 0 visual change, huge battery win!)
               IndexedStack(
                 index: currentTab,
                 children: [
-                  OverviewScreen(
-                    vaultState: widget.vaultState,
-                    onLogEntryPressed: () => _openLogExpenseSheet(),
-                    onAddAccountPressed: () => _openAddAccountSheet(),
-                    onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
-                    onDeleteAccountPressed: (acc) => _openDeleteAccountConfirmation(acc),
-                    onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
-                    onEditTransactionPressed: (tx) => _onEditTransaction(tx),
-                    onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
-                    onNavigateTab: (index) => widget.vaultState.switchTab(index),
+                  RepaintBoundary(
+                    child: TickerMode(
+                      enabled: currentTab == 0,
+                      child: OverviewScreen(
+                        vaultState: widget.vaultState,
+                        onLogEntryPressed: () => _openLogExpenseSheet(),
+                        onAddAccountPressed: () => _openAddAccountSheet(),
+                        onEditAccountPressed: (acc) => _openAddAccountSheet(account: acc),
+                        onDeleteAccountPressed: (acc) => _openDeleteAccountConfirmation(acc),
+                        onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
+                        onEditTransactionPressed: (tx) => _onEditTransaction(tx),
+                        onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
+                        onNavigateTab: (index) => widget.vaultState.switchTab(index),
+                      ),
+                    ),
                   ),
-                  LedgerScreen(
-                    vaultState: widget.vaultState,
-                    onLogEntryPressed: () => _openLogExpenseSheet(),
-                    onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
-                    onEditTransactionPressed: (tx) => _onEditTransaction(tx),
-                    onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
-                    onDeleteMultiplePressed: _openDeleteMultipleTransactionsConfirmation,
-                    onSelectionModeChanged: (active) {
-                      if (_isLedgerSelectionMode != active) {
-                        setState(() => _isLedgerSelectionMode = active);
-                      }
-                    },
-                    clearSelectionSignal: _clearLedgerSelectionSignal,
+                  RepaintBoundary(
+                    child: TickerMode(
+                      enabled: currentTab == 1,
+                      child: LedgerScreen(
+                        vaultState: widget.vaultState,
+                        onLogEntryPressed: () => _openLogExpenseSheet(),
+                        onTapTransactionPressed: (tx) => _openReceiptSheet(tx),
+                        onEditTransactionPressed: (tx) => _onEditTransaction(tx),
+                        onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
+                        onDeleteMultiplePressed: _openDeleteMultipleTransactionsConfirmation,
+                        onSelectionModeChanged: (active) {
+                          if (_isLedgerSelectionMode != active) {
+                            setState(() => _isLedgerSelectionMode = active);
+                          }
+                        },
+                        clearSelectionSignal: _clearLedgerSelectionSignal,
+                      ),
+                    ),
                   ),
-                  AnalyticsScreen(
-                    vaultState: widget.vaultState,
+                  RepaintBoundary(
+                    child: TickerMode(
+                      enabled: currentTab == 2,
+                      child: AnalyticsScreen(
+                        vaultState: widget.vaultState,
+                      ),
+                    ),
                   ),
-                  BudgetsScreen(
-                    vaultState: widget.vaultState,
+                  RepaintBoundary(
+                    child: TickerMode(
+                      enabled: currentTab == 3,
+                      child: BudgetsScreen(
+                        vaultState: widget.vaultState,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -925,7 +945,8 @@ class _MainShellState extends State<MainShell>
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: GlassTabBar.bottom(
+                    child: RepaintBoundary(
+                      child: GlassTabBar.bottom(
                       selectedIndex: currentTab,
                       onTabSelected: (index) {
                         if (_isDialOpen) _closeDial();
@@ -958,10 +979,6 @@ class _MainShellState extends State<MainShell>
                       // Lock quality to premium so it never degrades to minimal during drag/hold
                       quality: GlassQuality.premium,
                       backgroundQuality: GlassQuality.premium,
-                      // Slower, smoother, more luxurious spring transition
-                      springDescription: GlassSpring.snappy(
-                        duration: const Duration(milliseconds: 550),
-                      ),
                       selectedIconColor: Colors.white,
                       unselectedIconColor: const Color(0xFF8E93A2),
                       selectedLabelColor: Colors.white,
@@ -1020,6 +1037,7 @@ class _MainShellState extends State<MainShell>
                           label: 'Budgets',
                         ),
                       ],
+                    ),
                     ),
                   );
                 },

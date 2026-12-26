@@ -381,9 +381,6 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
         ),
         quality: GlassQuality.premium,
         backgroundQuality: GlassQuality.premium,
-        springDescription: GlassSpring.snappy(
-          duration: const Duration(milliseconds: 550),
-        ),
         selectedLabelColor: Colors.white,
         unselectedLabelColor: const Color(0xFF8E93A2),
         labelFontSize: 9.5,
@@ -484,8 +481,9 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
 
           const SizedBox(height: 8),
 
-          // 3. Liquid in a Glass Tube Gauge with Smooth Fluid Split & Settle
-          AnimatedBuilder(
+          // 3. Liquid in a Glass Tube Gauge with Smooth Fluid Split & Settle (isolated repaint!)
+          RepaintBoundary(
+            child: AnimatedBuilder(
             animation: Listenable.merge([
               _fluidController,
               _settleController,
@@ -683,6 +681,7 @@ class _NetWorthCardState extends State<NetWorthCard> with TickerProviderStateMix
                 ),
               );
             },
+          ),
           ),
         ],
       ),
