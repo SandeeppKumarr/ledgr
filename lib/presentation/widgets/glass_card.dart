@@ -48,7 +48,7 @@ class GlassCard extends StatefulWidget {
     this.backgroundColor,
     this.border,
     this.onTap,
-    this.blurSigma = 2.5,
+    this.blurSigma = 0.0,
     this.shadows,
     this.borderGradient,
   });
@@ -165,13 +165,15 @@ class _GlassCardState extends State<GlassCard> {
           child: ClipRRect(
             borderRadius:
                 BorderRadius.circular(math.max(0.0, widget.borderRadius - 1.0)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: widget.blurSigma,
-                sigmaY: widget.blurSigma,
-              ),
-              child: _buildInnerContent(),
-            ),
+            child: widget.blurSigma > 0
+                ? BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: widget.blurSigma,
+                      sigmaY: widget.blurSigma,
+                    ),
+                    child: _buildInnerContent(),
+                  )
+                : _buildInnerContent(),
           ),
         ),
       );
@@ -199,13 +201,15 @@ class _GlassCardState extends State<GlassCard> {
             controller: boundary.controller,
             rrectBuilder: (size) => _buildPinnedRRect(boundary, size, inset: 1.0),
           ),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: widget.blurSigma,
-              sigmaY: widget.blurSigma,
-            ),
-            child: _buildInnerContent(),
-          ),
+          child: widget.blurSigma > 0
+              ? BackdropFilter(
+                  filter: ImageFilter.blur(
+                    sigmaX: widget.blurSigma,
+                    sigmaY: widget.blurSigma,
+                  ),
+                  child: _buildInnerContent(),
+                )
+              : _buildInnerContent(),
         ),
       ),
     );

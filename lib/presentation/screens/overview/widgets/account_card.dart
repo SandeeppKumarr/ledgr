@@ -147,18 +147,18 @@ class AccountCard extends StatelessWidget {
                   ],
                 ),
 
-                // Fluid Glass Menu with Navbar Optics & Full Word Visibility
+                // Compact Fluid Glass Menu (tight, sleek proportions)
                 GlassMenu(
-                  menuWidth: 145,
-                  menuBorderRadius: 16,
-                  itemBorderRadius: 10,
+                  menuWidth: 108,
+                  menuBorderRadius: 12,
+                  itemBorderRadius: 8,
                   menuAlignment: GlassMenuAlignment.topRight,
                   settings: const LiquidGlassSettings(
                     glassColor: Color(0x0AFFFFFF),
-                    thickness: 24,
-                    blur: 1.5,
+                    thickness: 22,
+                    blur: 1.2,
                     chromaticAberration: 0.015,
-                    saturation: 1.6,
+                    saturation: 1.4,
                     lightIntensity: 0.15,
                     ambientStrength: 0.2,
                   ),
@@ -171,8 +171,8 @@ class AccountCard extends StatelessWidget {
                       },
                       behavior: HitTestBehavior.opaque,
                       child: Container(
-                        width: 28,
-                        height: 28,
+                        width: 26,
+                        height: 26,
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.08),
                           shape: BoxShape.circle,
@@ -184,7 +184,7 @@ class AccountCard extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Icon(
                           Icons.more_horiz_rounded,
-                          size: 16,
+                          size: 15,
                           color: Colors.white.withOpacity(0.85),
                         ),
                       ),
@@ -193,10 +193,10 @@ class AccountCard extends StatelessWidget {
                   items: [
                     GlassMenuItem(
                       title: 'Edit',
-                      icon: const Icon(Icons.edit_rounded, size: 16, color: Colors.white),
-                      height: 38,
+                      icon: const Icon(Icons.edit_rounded, size: 13.5, color: Colors.white),
+                      height: 30,
                       titleStyle: const TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 12.0,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
                       ),
@@ -209,14 +209,14 @@ class AccountCard extends StatelessWidget {
                         }
                       },
                     ),
-                    const GlassMenuDivider(height: 4),
+                    const GlassMenuDivider(height: 2),
                     GlassMenuItem(
                       title: 'Delete',
-                      icon: const Icon(Icons.delete_rounded, size: 16, color: Color(0xFFEF4444)),
-                      height: 38,
+                      icon: const Icon(Icons.delete_rounded, size: 13.5, color: Color(0xFFEF4444)),
+                      height: 30,
                       isDestructive: true,
                       titleStyle: const TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 12.0,
                         fontWeight: FontWeight.w500,
                       ),
                       onTap: () {
