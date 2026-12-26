@@ -63,10 +63,10 @@ class _AmbientGlowOrbsState extends State<AmbientGlowOrbs> {
     final pixels = Uint8List(size * size * 4);
     final rng = math.Random(11);
     for (int i = 0; i < size * size; i++) {
-      // Opaque neutral mid-gray noise (114..142, centered at exact 128).
-      // Always valid premultiplied alpha (A = 255) and a true color-neutral
-      // identity under BlendMode.softLight — zero warm/cool shift, zero lift.
-      final v = 128 + (rng.nextInt(29) - 14);
+      // Opaque neutral mid-gray noise (100..156, centered at exact 128).
+      // Valid premultiplied alpha (A = 255) and color-neutral under softLight —
+      // crisp anodized micro-grain visible both naked and through translucent glass.
+      final v = 128 + (rng.nextInt(57) - 28);
       final idx = i * 4;
       pixels[idx] = v;
       pixels[idx + 1] = v;

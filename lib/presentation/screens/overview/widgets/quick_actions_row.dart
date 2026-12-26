@@ -26,13 +26,13 @@ class QuickActionsRow extends StatelessWidget {
   });
 
   static const _glassSettings = LiquidGlassSettings(
-    glassColor: Color(0x0AFFFFFF),
+    glassColor: Color(0x06FFFFFF),
     thickness: 24,
-    blur: 1.5,
+    blur: 0.55,
     chromaticAberration: 0.015,
-    saturation: 1.6,
-    lightIntensity: 0.15,
-    ambientStrength: 0.2,
+    saturation: 1.35,
+    lightIntensity: 0.16,
+    ambientStrength: 0.22,
   );
 
   @override

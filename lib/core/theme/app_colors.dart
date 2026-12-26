@@ -17,9 +17,9 @@ class AppColors {
   static const Color coralText = Color(0xFFD63B59); // Legible maroon text tone
   static const Color amber = Color(0xFFFFB800);
   
-  // Glassmorphic Overlays
-  static final Color glassBackground = const Color(0xFF161A26).withOpacity(0.65);
-  static final Color glassCard = const Color(0xFF171B26).withOpacity(0.55);
+  // Glassmorphic Overlays (translucent smoked titanium glass — lets backdrop grain breathe through)
+  static final Color glassBackground = const Color(0xFF161A26).withOpacity(0.38);
+  static final Color glassCard = const Color(0xFF151924).withOpacity(0.22);
   static final Color glassBorder = Colors.white.withOpacity(0.12);
   static final Color glassBorderLight = Colors.white.withOpacity(0.22);
   

@@ -48,7 +48,7 @@ class GlassCard extends StatefulWidget {
     this.backgroundColor,
     this.border,
     this.onTap,
-    this.blurSigma = 16.0,
+    this.blurSigma = 2.5,
     this.shadows,
     this.borderGradient,
   });
@@ -258,13 +258,19 @@ class _PinnedShadowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = rrectBuilder(size);
+    // Clip out the card interior so the drop shadow only radiates OUTSIDE —
+    // never darkening the translucent smoked-glass background behind the card.
+    canvas.save();
+    final outer = Path()
+      ..addRect(Rect.fromLTRB(-80, -80, size.width + 80, size.height + 80));
+    final hole = Path()..addRRect(rrect);
+    canvas.clipPath(Path.combine(PathOperation.difference, outer, hole));
     for (final shadow in shadows) {
       final paint = shadow.toPaint();
-      final shifted = rrect
-          .shift(shadow.offset)
-          .inflate(shadow.spreadRadius);
+      final shifted = rrect.shift(shadow.offset).inflate(shadow.spreadRadius);
       canvas.drawRRect(shifted, paint);
     }
+    canvas.restore();
   }
 
   @override
