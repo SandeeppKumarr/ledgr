@@ -18,12 +18,16 @@ class BudgetsScreen extends StatefulWidget {
   final VaultState vaultState;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onAvatarPressed;
+  final ValueChanged<Budget>? onEditBudget;
+  final ValueChanged<String>? onAddBudgetForCategory;
 
   const BudgetsScreen({
     super.key,
     required this.vaultState,
     this.onMenuPressed,
     this.onAvatarPressed,
+    this.onEditBudget,
+    this.onAddBudgetForCategory,
   });
 
   @override
@@ -43,6 +47,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
 
   void _openBudgetSheet({Budget? initialBudget, String? initialCategory}) {
     VaultHaptics.light();
+    if (initialBudget != null && widget.onEditBudget != null) {
+      widget.onEditBudget!(initialBudget);
+      return;
+    }
+    if (initialCategory != null && widget.onAddBudgetForCategory != null) {
+      widget.onAddBudgetForCategory!(initialCategory);
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -268,47 +280,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                     ),
                                   ),
                                 ),
-                                const Spacer(),
-                                GestureDetector(
-                                  onTap: () => _openBudgetSheet(),
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.06),
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.14),
-                                        width: 0.85,
-                                      ),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.add_rounded,
-                                          size: 13.5,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                        SizedBox(width: 3),
-                                        Text(
-                                          'New',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textPrimary,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -341,55 +312,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                   );
                                 },
                                 childCount: filteredBudgets.length,
-                              ),
-                            ),
-                          ),
-
-                          // 5. Subtle Bottom Inline Add Pill
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                              child: Center(
-                                child: GestureDetector(
-                                  onTap: () => _openBudgetSheet(),
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.045),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.11),
-                                        width: 0.9,
-                                      ),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.add_rounded,
-                                          size: 16,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          'Add Category Limit',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textSecondary,
-                                            letterSpacing: -0.1,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                               ),
                             ),
                           ),
@@ -446,50 +368,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ),
             const SizedBox(height: 5),
             const Text(
-              'Set monthly, weekly, or yearly limits to see real-time daily pacing.',
+              'Tap + in the bar below to set your first limit.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 12.5,
                 height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 16),
-            GestureDetector(
-              onTap: () => _openBudgetSheet(),
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 9.5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.emerald.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: AppColors.emerald.withValues(alpha: 0.36),
-                    width: 0.9,
-                  ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.add_rounded,
-                      size: 16,
-                      color: AppColors.emerald,
-                    ),
-                    SizedBox(width: 5),
-                    Text(
-                      'Add Category Limit',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],

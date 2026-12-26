@@ -122,6 +122,8 @@ class _MainShellState extends State<MainShell>
   MorphCardMode _morphCardMode = MorphCardMode.accountForm;
   ConfirmDeleteConfig? _deleteConfig;
   Account? _editingAccount;
+  Budget? _editingBudget;
+  String? _prefillBudgetCategory;
   Transaction? _editingTransaction;
   Transaction? _receiptTransaction;
   Transaction? _returnToReceiptTx;
@@ -684,7 +686,7 @@ class _MainShellState extends State<MainShell>
     }
   }
 
-  void _openAddBudgetSheet() {
+  void _openAddBudgetSheet({Budget? budget, String? initialCategory}) {
     HapticFeedback.lightImpact();
     if (_isDialOpen) {
       _closeDial();
@@ -695,9 +697,11 @@ class _MainShellState extends State<MainShell>
     _dragHeight = math.min(314.0, screenH - 72.0);
     setState(() {
       _editingAccount = null;
+      _editingBudget = budget;
+      _prefillBudgetCategory = initialCategory;
       _editingTransaction = null;
-          _receiptTransaction = null;
-          _returnToReceiptTx = null;
+      _receiptTransaction = null;
+      _returnToReceiptTx = null;
       _deleteConfig = null;
       _isNavbarMorphed = true;
     });
@@ -993,6 +997,9 @@ class _MainShellState extends State<MainShell>
                               vaultState: widget.vaultState,
                               onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
                               onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                              onEditBudget: (b) => _openAddBudgetSheet(budget: b),
+                              onAddBudgetForCategory: (cat) =>
+                                  _openAddBudgetSheet(initialCategory: cat),
                             )
                           : const SizedBox.shrink(),
                     ),
@@ -1523,16 +1530,41 @@ class _MainShellState extends State<MainShell>
           initialAccount: _editingAccount,
         );
       case MorphCardMode.budgetForm:
+        final editingBudget = _editingBudget;
         return AddBudgetSheet(
-          key: const ValueKey('add_budget'),
+          key: ValueKey(
+            editingBudget?.id ?? _prefillBudgetCategory ?? 'add_budget',
+          ),
           vaultState: widget.vaultState,
           isEmbedded: true,
+          initialBudget: editingBudget,
+          initialCategory: _prefillBudgetCategory,
           onClose: _closeNavbarMorph,
           onSave: (name, cat, limit) => widget.vaultState.updateBudget(
             name: name,
             category: cat,
             limitCents: limit,
           ),
+          onDelete: editingBudget == null
+              ? null
+              : () {
+                  final label = editingBudget.name.trim().isNotEmpty
+                      ? editingBudget.name.trim()
+                      : editingBudget.category;
+                  _switchMorphedMode(
+                    mode: MorphCardMode.confirmDelete,
+                    deleteConfig: ConfirmDeleteConfig(
+                      title: 'Delete "$label"?',
+                      message:
+                          'This removes the budget limit. Past transactions stay untouched.',
+                      cardHeight: 176.0,
+                      onConfirm: () async {
+                        HapticFeedback.heavyImpact();
+                        await widget.vaultState.removeBudget(editingBudget.id);
+                      },
+                    ),
+                  );
+                },
         );
     }
   }
