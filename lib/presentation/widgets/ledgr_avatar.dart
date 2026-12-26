@@ -1,27 +1,24 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// 10 selectable non-human obsidian-titanium emblem avatars for Offline Vault users.
+/// 10 selectable cute modern 2D avatars for Offline Vault users.
 ///
-/// NOTE (Nano Banana 3 Asset Rule): These vector geometric placeholders render
-/// cleanly today with zero binary bloat. Once the 10 generated square PNG avatars
-/// are saved under `expense_app/assets/images/avatar_01.png` .. `avatar_10.png`,
-/// flip [useGeneratedPngs] to `true` to load them seamlessly.
+/// Assets live under `expense_app/assets/images/avatar_01.png` .. `avatar_10.png`.
 class LedgrAvatar extends StatelessWidget {
-  static const bool useGeneratedPngs = false;
+  static const bool useGeneratedPngs = true;
   static const int count = 10;
 
   static const List<String> names = [
-    'Monolith',
-    'Eclipse',
-    'Prism',
-    'Meridian',
-    'Horizon',
-    'Zenith',
-    'Lattice',
-    'Helix',
-    'Orbit',
-    'Apex',
+    'Cozy',
+    'Glasses',
+    'Beanie',
+    'Afro',
+    'Headphones',
+    'Buns',
+    'Bucket',
+    'Scarf',
+    'Mochi',
+    'Biscuit',
   ];
 
   final int index;

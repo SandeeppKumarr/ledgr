@@ -367,22 +367,30 @@ class LedgrDrawer extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
                           child: Row(
                             children: [
+                              Image.asset(
+                                'assets/images/ledgr_lockup_dark_mode.png',
+                                height: 15,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.medium,
+                                semanticLabel: 'Ledgr',
+                              ),
+                              const SizedBox(width: 8),
                               Container(
-                                width: 6,
-                                height: 6,
+                                width: 5,
+                                height: 5,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: AppColors.emerald,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 6),
                               Text(
-                                'LEDGR · LOCAL VAULT · v1.0.0',
+                                'LOCAL VAULT · v1.0.0',
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  letterSpacing: 1.0,
+                                  letterSpacing: 0.9,
                                   color: Colors.white.withValues(alpha: 0.44),
                                 ),
                               ),

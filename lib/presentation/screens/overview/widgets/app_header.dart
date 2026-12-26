@@ -5,12 +5,8 @@ import '../../../../core/utils/vault_haptics.dart';
 import '../../../widgets/ledgr_avatar.dart';
 
 /// Clean top title bar matching the Obsidian Liquid Glass design language:
-/// Left: staggered 3-line menu button (opens left drawer) + typed-out LEDGR wordmark.
-/// Right: Fixed circular avatar button (live-synced to user's selected emblem /
-/// future Nano Banana 3 avatar).
-///
-/// NOTE: Swap the [Text('LEDGR')] wordmark with the final Nano Banana 3
-/// transparent PNG lockup under `assets/images/` once generated.
+/// Left: staggered 3-line menu button (opens left drawer) + LEDGR wordmark PNG.
+/// Right: Fixed circular avatar button (live-synced to user's selected avatar).
 class AppHeader extends StatelessWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onAvatarPressed;
@@ -61,17 +57,13 @@ class AppHeader extends StatelessWidget {
           ),
           const SizedBox(width: 14),
 
-          // 2. Typed-out LEDGR wordmark (clean replacement slot for Nano Banana 3 logo)
-          const Text(
-            'LEDGR',
-            style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 3.4,
-              color: AppColors.textPrimary,
-              height: 1.0,
-            ),
+          // 2. Ledgr transparent wordmark (Nano Banana 3)
+          Image.asset(
+            'assets/images/ledgr_wordmark_dark_mode.png',
+            height: 21,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            semanticLabel: 'Ledgr',
           ),
 
           const Spacer(),
