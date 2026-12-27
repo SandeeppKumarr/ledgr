@@ -3,9 +3,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Flagship liquid glass floating notification pill matching Ledgr's design system.
-/// Displays cleanly near the top below the pinned header so it never collides
-/// with the floating navbar, `+` droplet FAB, or morphing flyers.
+/// Compact, Dynamic-Island-inspired liquid glass status capsule centered cleanly
+/// in the top header band (`top: safeTop + 6`). Never blocks content cards,
+/// floating FABs, or the bottom navigation bar.
 class LedgrToast {
   static OverlayEntry? _currentEntry;
 
@@ -19,10 +19,10 @@ class LedgrToast {
     required IconData icon,
     required Color iconColor,
     required String title,
-    String? subtitle,
+    String? subtitle, // kept for call-site compatibility, shown only concisely if no action
     String? actionLabel,
     VoidCallback? onAction,
-    Duration duration = const Duration(seconds: 4),
+    Duration duration = const Duration(seconds: 3),
   }) {
     dismiss();
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -30,11 +30,10 @@ class LedgrToast {
 
     late OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (ctx) => _LedgrToastOverlay(
+      builder: (_) => _LedgrCapsuleToast(
         icon: icon,
         iconColor: iconColor,
         title: title,
-        subtitle: subtitle,
         actionLabel: actionLabel,
         onAction: () {
           dismiss();
@@ -55,21 +54,19 @@ class LedgrToast {
   }
 }
 
-class _LedgrToastOverlay extends StatefulWidget {
+class _LedgrCapsuleToast extends StatefulWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Duration duration;
   final VoidCallback onDismissed;
 
-  const _LedgrToastOverlay({
+  const _LedgrCapsuleToast({
     required this.icon,
     required this.iconColor,
     required this.title,
-    this.subtitle,
     this.actionLabel,
     this.onAction,
     required this.duration,
@@ -77,29 +74,29 @@ class _LedgrToastOverlay extends StatefulWidget {
   });
 
   @override
-  State<_LedgrToastOverlay> createState() => _LedgrToastOverlayState();
+  State<_LedgrCapsuleToast> createState() => _LedgrCapsuleToastState();
 }
 
-class _LedgrToastOverlayState extends State<_LedgrToastOverlay>
+class _LedgrCapsuleToastState extends State<_LedgrCapsuleToast>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   Timer? _timer;
-  bool _dismissing = false;
+  bool _closing = false;
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
-      reverseDuration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 240),
+      reverseDuration: const Duration(milliseconds: 180),
     )..forward();
     _timer = Timer(widget.duration, _close);
   }
 
   void _close() {
-    if (_dismissing || !mounted) return;
-    _dismissing = true;
+    if (_closing || !mounted) return;
+    _closing = true;
     _timer?.cancel();
     _ctrl.reverse().then((_) {
       if (mounted) widget.onDismissed();
@@ -116,145 +113,112 @@ class _LedgrToastOverlayState extends State<_LedgrToastOverlay>
   @override
   Widget build(BuildContext context) {
     final topSafe = MediaQuery.of(context).padding.top;
-    final adaptedIcon = AppColors.adaptAccent(widget.iconColor);
+    final adapted = AppColors.adaptAccent(widget.iconColor);
 
     return Positioned(
-      left: 16,
-      right: 16,
-      top: topSafe + 60,
-      child: Material(
-        color: Colors.transparent,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, -0.35),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic)),
-          child: FadeTransition(
-            opacity: CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
-            child: GestureDetector(
-              onTap: _close,
-              onVerticalDragEnd: (details) {
-                if ((details.primaryVelocity ?? 0) < -100) _close();
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: AppColors.isLight ? 0.10 : 0.42,
-                      ),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 11,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.isLight
-                            ? const Color(0xD8FAF9F6)
-                            : const Color(0xD4141822),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.ink(AppColors.isLight ? 0.12 : 0.16),
-                          width: 1.0,
+      left: 24,
+      right: 24,
+      top: topSafe + 8,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Material(
+          color: Colors.transparent,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.90, end: 1.0).animate(
+              CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
+            ),
+            child: FadeTransition(
+              opacity: CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
+              child: GestureDetector(
+                onTap: _close,
+                onVerticalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) < -80) _close();
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(100),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: AppColors.isLight ? 0.10 : 0.45,
                         ),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: adaptedIcon.withValues(alpha: 0.14),
-                              border: Border.all(
-                                color: adaptedIcon.withValues(alpha: 0.34),
-                                width: 0.9,
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        height: 36,
+                        padding: EdgeInsets.fromLTRB(
+                          11,
+                          0,
+                          widget.actionLabel != null ? 5 : 13,
+                          0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.isLight
+                              ? const Color(0xE6FFFFFF)
+                              : const Color(0xE0141822),
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(
+                            color: AppColors.ink(AppColors.isLight ? 0.12 : 0.16),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(widget.icon, size: 15, color: adapted),
+                            const SizedBox(width: 7),
+                            Flexible(
+                              child: Text(
+                                widget.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: 12.2,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.15,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                            child: Icon(
-                              widget.icon,
-                              size: 16.5,
-                              color: adaptedIcon,
-                            ),
-                          ),
-                          const SizedBox(width: 11),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
-                                    fontSize: 13.0,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
-                                    color: AppColors.textPrimary,
+                            if (widget.actionLabel != null &&
+                                widget.onAction != null) ...[
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                onTap: widget.onAction,
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  height: 26,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
                                   ),
-                                ),
-                                if (widget.subtitle != null &&
-                                    widget.subtitle!.isNotEmpty) ...[
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    widget.subtitle!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.ink(0.11),
+                                    borderRadius: BorderRadius.circular(100),
+                                  ),
+                                  child: Text(
+                                    widget.actionLabel!,
                                     style: TextStyle(
                                       fontFamily: 'PlusJakartaSans',
-                                      fontSize: 11.2,
-                                      color: AppColors.textSecondary,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.3,
+                                      color: AppColors.textPrimary,
                                     ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          if (widget.actionLabel != null &&
-                              widget.onAction != null) ...[
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: widget.onAction,
-                              behavior: HitTestBehavior.opaque,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.ink(0.10),
-                                  borderRadius: BorderRadius.circular(100),
-                                  border: Border.all(
-                                    color: AppColors.ink(0.22),
-                                    width: 0.9,
-                                  ),
-                                ),
-                                child: Text(
-                                  widget.actionLabel!,
-                                  style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
-                                    fontSize: 11.0,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.3,
-                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

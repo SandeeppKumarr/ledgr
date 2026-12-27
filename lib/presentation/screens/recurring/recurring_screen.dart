@@ -19,7 +19,14 @@ import 'widgets/log_recurring_sheet.dart';
 
 enum _RecurringFilter { all, due, active, paused }
 
-enum _RecurringMorphMode { form, confirmMarkPaid, confirmUnmark, confirmDelete }
+enum _RecurringMorphMode {
+  form,
+  confirmMarkPaid,
+  confirmUnmark,
+  confirmSkip,
+  confirmTogglePause,
+  confirmDelete,
+}
 
 class RecurringScreen extends StatefulWidget {
   final VaultState vaultState;
@@ -152,6 +159,26 @@ class _RecurringScreenState extends State<RecurringScreen>
     _morphController.open();
   }
 
+  void _confirmSkip(RecurringRule rule) {
+    _closeDial();
+    VaultHaptics.light();
+    setState(() {
+      _morphMode = _RecurringMorphMode.confirmSkip;
+      _activeRule = rule;
+    });
+    _morphController.open();
+  }
+
+  void _confirmTogglePause(RecurringRule rule) {
+    _closeDial();
+    VaultHaptics.light();
+    setState(() {
+      _morphMode = _RecurringMorphMode.confirmTogglePause;
+      _activeRule = rule;
+    });
+    _morphController.open();
+  }
+
   void _confirmDelete(RecurringRule rule) {
     _closeDial();
     VaultHaptics.light();
@@ -225,6 +252,8 @@ class _RecurringScreenState extends State<RecurringScreen>
         return LogRecurringSheet.targetHeight;
       case _RecurringMorphMode.confirmMarkPaid:
       case _RecurringMorphMode.confirmUnmark:
+      case _RecurringMorphMode.confirmSkip:
+      case _RecurringMorphMode.confirmTogglePause:
       case _RecurringMorphMode.confirmDelete:
         return 178.0;
     }
@@ -678,14 +707,13 @@ class _RecurringScreenState extends State<RecurringScreen>
                                                       filtered[i],
                                                     ),
                                                     onSkip: () =>
-                                                        _skipCycle(filtered[i]),
-                                                    onToggleActive: () {
-                                                      VaultHaptics.light();
-                                                      widget.vaultState
-                                                          .toggleRecurringActive(
-                                                        filtered[i].id,
-                                                      );
-                                                    },
+                                                        _confirmSkip(
+                                                      filtered[i],
+                                                    ),
+                                                    onToggleActive: () =>
+                                                        _confirmTogglePause(
+                                                      filtered[i],
+                                                    ),
                                                     onEdit: () => _openEditForm(
                                                       filtered[i],
                                                     ),
@@ -716,7 +744,16 @@ class _RecurringScreenState extends State<RecurringScreen>
                             ],
                           ),
 
-                          // 3. Speed-Dial Scrim & 2 Glass Pills (Commitment | Income)
+                          // 3. Unified FloatingPlusMorph (Hosts '+' FAB + Form/Confirm flyers)
+                          FloatingPlusMorph(
+                            controller: _morphController,
+                            onFabTap: _toggleDial,
+                            cardHeight: _morphCardHeight,
+                            cardBuilder: (close) => _buildMorphCard(close),
+                          ),
+
+                          // 4. Speed-Dial Scrim, Exact Overview Liquid Glass Pills & Rotating '×'
+                          // Rendered ABOVE FloatingPlusMorph so taps are 100% responsive!
                           if (_isDialOpen && !isCardOpen) ...[
                             Positioned.fill(
                               child: GestureDetector(
@@ -729,37 +766,33 @@ class _RecurringScreenState extends State<RecurringScreen>
                                 ),
                               ),
                             ),
-                            _buildDialPill(
-                              animation: _pill2Anim,
-                              bottom: 148,
-                              label: 'Income',
-                              icon: Icons.arrow_downward_rounded,
-                              onTap: () => _openCreateForm(isIncome: true),
+                            Positioned(
+                              right: 16,
+                              bottom: 98,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildDialPill(
+                                    label: 'Income',
+                                    animation: _pill2Anim,
+                                    onTap: () => _openCreateForm(isIncome: true),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildDialPill(
+                                    label: 'Commitment',
+                                    animation: _pill1Anim,
+                                    onTap: () => _openCreateForm(isIncome: false),
+                                  ),
+                                ],
+                              ),
                             ),
-                            _buildDialPill(
-                              animation: _pill1Anim,
-                              bottom: 94,
-                              label: 'Commitment',
-                              icon: Icons.event_repeat_rounded,
-                              onTap: () => _openCreateForm(isIncome: false),
-                            ),
-                          ],
-
-                          // 4. Unified FloatingPlusMorph (Hosts rotating '+' dial trigger + Form/Confirm flyers!)
-                          FloatingPlusMorph(
-                            controller: _morphController,
-                            onFabTap: _toggleDial,
-                            cardHeight: _morphCardHeight,
-                            cardBuilder: (close) => _buildMorphCard(close),
-                          ),
-
-                          // Rotating '+' / '×' icon overlay on top of closed FAB when dial is open
-                          if (_isDialOpen && !isCardOpen)
                             Positioned(
                               right: 16,
                               bottom: 20,
                               child: GestureDetector(
                                 onTap: _toggleDial,
+                                behavior: HitTestBehavior.opaque,
                                 child: SizedBox(
                                   width: 64,
                                   height: 64,
@@ -772,7 +805,9 @@ class _RecurringScreenState extends State<RecurringScreen>
                                         child: Icon(
                                           Icons.add_rounded,
                                           size: 28,
-                                          color: AppColors.textPrimary,
+                                          color: AppColors.isLight
+                                              ? AppColors.textPrimary
+                                              : Colors.white,
                                         ),
                                       ),
                                     ),
@@ -780,6 +815,7 @@ class _RecurringScreenState extends State<RecurringScreen>
                                 ),
                               ),
                             ),
+                          ],
                         ],
                       );
                     },
@@ -793,72 +829,66 @@ class _RecurringScreenState extends State<RecurringScreen>
     );
   }
 
+  /// Exact copy of Overview's `_buildSpeedDialPill` (`main.dart`)!
   Widget _buildDialPill({
-    required Animation<double> animation,
-    required double bottom,
     required String label,
-    required IconData icon,
+    required Animation<double> animation,
     required VoidCallback onTap,
   }) {
-    return Positioned(
-      right: 16,
-      bottom: bottom,
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) {
-          final val = animation.value.clamp(0.0, 1.15);
-          return Opacity(
-            opacity: val.clamp(0.0, 1.0),
-            child: Transform.translate(
-              offset: Offset(0, (1.0 - val) * 18.0),
-              child: Transform.scale(
-                scale: (0.78 + 0.22 * val).clamp(0.0, 1.08),
-                alignment: Alignment.centerRight,
-                child: child,
-              ),
-            ),
-          );
-        },
-        child: GestureDetector(
-          onTap: onTap,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: Container(
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final val = animation.value;
+        if (val <= 0.001) return const SizedBox.shrink();
+
+        return Opacity(
+          opacity: val.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 24 * (1.0 - val)),
+            child: Transform.scale(
+              scale: 0.85 + (val * 0.15),
+              alignment: Alignment.centerRight,
+              child: GlassButton.custom(
+                onTap: onTap,
+                width: 126,
                 height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                decoration: BoxDecoration(
-                  color: AppColors.isLight
-                      ? const Color(0xCCF7F6F3)
-                      : const Color(0xC2141822),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: AppColors.ink(0.18),
-                    width: 1.0,
-                  ),
+                shape: const LiquidRoundedRectangle(borderRadius: 22.0),
+                ambientBaseLight: 0.0,
+                glowRadius: 0.0,
+                glowOpacity: 0.0,
+                settings: LiquidGlassSettings(
+                  glassColor: AppColors.isLight
+                      ? const Color(0x12FFFFFF)
+                      : const Color(0x06FFFFFF),
+                  thickness: 20,
+                  blur: 1.5,
+                  chromaticAberration: 0.012,
+                  saturation: AppColors.isLight ? 1.2 : 1.3,
+                  lightIntensity: AppColors.isLight ? 0.24 : 0.12,
+                  ambientStrength: AppColors.isLight ? 0.22 : 0.15,
+                  shadowElevation: 6.0,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 17, color: AppColors.textPrimary),
-                    const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
+                quality: GlassQuality.premium,
+                useOwnLayer: true,
+                child: Center(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: AppColors.isLight
+                          ? AppColors.textPrimary
+                          : Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'PlusJakartaSans',
+                      letterSpacing: 0.1,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -919,6 +949,51 @@ class _RecurringScreenState extends State<RecurringScreen>
           onConfirm: () {
             close();
             _executeUnmark(rule.id, rule.title);
+          },
+        );
+      case _RecurringMorphMode.confirmSkip:
+        if (rule == null) return const SizedBox.shrink();
+        final nextCycle = DateTime.fromMillisecondsSinceEpoch(
+          RecurringRule.advanceDueMs(rule.nextDueMs, rule.frequency),
+        );
+        return _ConfirmActionSheet(
+          title: 'Skip "${rule.title}"?',
+          message:
+              'Moves the due date to ${DateFormat('MMM d').format(nextCycle)} without logging a transaction.',
+          confirmLabel: 'Skip',
+          confirmColor: AppColors.textPrimary,
+          onCancel: close,
+          onConfirm: () {
+            close();
+            _skipCycle(rule);
+          },
+        );
+      case _RecurringMorphMode.confirmTogglePause:
+        if (rule == null) return const SizedBox.shrink();
+        final pausing = rule.isActive;
+        return _ConfirmActionSheet(
+          title: pausing
+              ? 'Pause "${rule.title}"?'
+              : 'Resume "${rule.title}"?',
+          message: pausing
+              ? 'Paused rules stay saved but won\'t count toward monthly totals or show as due.'
+              : 'Resumes tracking this rule toward your monthly commitments and due alerts.',
+          confirmLabel: pausing ? 'Pause' : 'Resume',
+          confirmColor: pausing ? AppColors.amber : AppColors.emerald,
+          onCancel: close,
+          onConfirm: () async {
+            close();
+            VaultHaptics.light();
+            await widget.vaultState.toggleRecurringActive(rule.id);
+            if (!mounted) return;
+            LedgrToast.show(
+              context,
+              icon: pausing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              iconColor: pausing ? AppColors.amber : AppColors.emerald,
+              title: pausing
+                  ? 'Paused "${rule.title}"'
+                  : 'Resumed "${rule.title}"',
+            );
           },
         );
       case _RecurringMorphMode.confirmDelete:

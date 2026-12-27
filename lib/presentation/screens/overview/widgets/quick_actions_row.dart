@@ -39,14 +39,6 @@ class QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recurringBadge = vaultState.recurringRules.where((r) {
-      if (!r.isActive) return false;
-      return r.daysUntilDue() <= 0;
-    }).length;
-    final splitBadge = vaultState.splitEntries
-        .where((s) => !s.isFullySettled)
-        .length;
-
     return RepaintBoundary(
       child: AdaptiveLiquidGlassLayer(
         settings: _glassSettings,
@@ -65,15 +57,11 @@ class QuickActionsRow extends StatelessWidget {
               _CircleGlassActionButton(
                 icon: Icons.event_repeat_rounded,
                 label: 'Recurring',
-                badgeCount: recurringBadge,
-                badgeColor: AppColors.amber,
                 onTap: onRecurring,
               ),
               _CircleGlassActionButton(
                 icon: Icons.call_split_rounded,
                 label: 'Split',
-                badgeCount: splitBadge,
-                badgeColor: AppColors.emerald,
                 onTap: onSplit,
               ),
               _CircleGlassActionButton(
@@ -93,15 +81,11 @@ class _CircleGlassActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final int badgeCount;
-  final Color? badgeColor;
 
   const _CircleGlassActionButton({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.badgeCount = 0,
-    this.badgeColor,
   });
 
   @override
@@ -164,23 +148,6 @@ class _CircleGlassActionButton extends StatelessWidget {
                 ),
               ),
             ),
-            if (badgeCount > 0)
-              Positioned(
-                right: 11,
-                top: 9,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: badgeColor ?? AppColors.emerald,
-                    border: Border.all(
-                      color: AppColors.background,
-                      width: 1.3,
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
