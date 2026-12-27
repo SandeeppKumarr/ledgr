@@ -43,6 +43,13 @@ class VaultRepository {
   final List<String> _expenseCategories = [];
   final List<String> _incomeCategories = [];
   final Map<String, int> _categoryColors = {};
+  final List<RecurringRule> _recurringRules = [];
+  final List<SplitEntry> _splitEntries = [];
+  final List<SavingsGoal> _savingsGoals = [];
+
+  List<RecurringRule> get recurringRules => List.unmodifiable(_recurringRules);
+  List<SplitEntry> get splitEntries => List.unmodifiable(_splitEntries);
+  List<SavingsGoal> get savingsGoals => List.unmodifiable(_savingsGoals);
 
   // Offline user profile & app preferences (persisted inside ledgr_vault.json)
   String _displayName = 'Ledgr Vault';
@@ -120,6 +127,25 @@ class VaultRepository {
             _expenseCategories.clear();
             _incomeCategories.clear();
             _categoryColors.clear();
+            _recurringRules.clear();
+            _splitEntries.clear();
+            _savingsGoals.clear();
+
+            if (data['recurringRules'] is List) {
+              for (final r in data['recurringRules']) {
+                _recurringRules.add(RecurringRule.fromJson(r as Map<String, dynamic>));
+              }
+            }
+            if (data['splitEntries'] is List) {
+              for (final s in data['splitEntries']) {
+                _splitEntries.add(SplitEntry.fromJson(s as Map<String, dynamic>));
+              }
+            }
+            if (data['savingsGoals'] is List) {
+              for (final g in data['savingsGoals']) {
+                _savingsGoals.add(SavingsGoal.fromJson(g as Map<String, dynamic>));
+              }
+            }
 
             if (data['accounts'] is List) {
               for (final a in data['accounts']) {
@@ -658,6 +684,9 @@ class VaultRepository {
       'expenseCategories': _expenseCategories,
       'incomeCategories': _incomeCategories,
       'categoryColors': _categoryColors,
+      'recurringRules': _recurringRules.map((r) => r.toJson()).toList(),
+      'splitEntries': _splitEntries.map((s) => s.toJson()).toList(),
+      'savingsGoals': _savingsGoals.map((g) => g.toJson()).toList(),
       'preferences': {
         'displayName': _displayName,
         'avatarIndex': _avatarIndex,
@@ -1361,6 +1390,9 @@ class VaultRepository {
       'expenseCategories': _expenseCategories,
       'incomeCategories': _incomeCategories,
       'categoryColors': _categoryColors,
+      'recurringRules': _recurringRules.map((r) => r.toJson()).toList(),
+      'splitEntries': _splitEntries.map((s) => s.toJson()).toList(),
+      'savingsGoals': _savingsGoals.map((g) => g.toJson()).toList(),
     });
   }
 
@@ -1402,8 +1434,310 @@ class VaultRepository {
     _expenseCategories.clear();
     _incomeCategories.clear();
     _categoryColors.clear();
+    _recurringRules.clear();
+    _splitEntries.clear();
+    _savingsGoals.clear();
     _seedStarterData();
     await _persist();
+  }
+
+  // ==========================================================================
+  // Recurring Rules CRUD & Actions
+  // ==========================================================================
+
+  Future<RecurringRule> insertRecurringRule(RecurringRule rule) async {
+    _recurringRules.add(rule);
+    await _persist();
+    return rule;
+  }
+
+  Future<bool> updateRecurringRule(RecurringRule updated) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == updated.id);
+    if (idx == -1) return false;
+    _recurringRules[idx] = updated;
+    await _persist();
+    return true;
+  }
+
+  Future<bool> removeRecurringRule(String id) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == id);
+    if (idx == -1) return false;
+    _recurringRules.removeAt(idx);
+    await _persist();
+    return true;
+  }
+
+  Future<bool> toggleRecurringActive(String id) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == id);
+    if (idx == -1) return false;
+    final r = _recurringRules[idx];
+    _recurringRules[idx] = r.copyWith(isActive: !r.isActive);
+    await _persist();
+    return true;
+  }
+
+  /// Marks a recurring rule paid: logs a REAL transaction in the vault,
+  /// updates lastPaidMs, and advances nextDueMs to the next calendar cycle.
+  Future<Transaction?> markRecurringPaid(String id, {DateTime? paidAt}) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == id);
+    if (idx == -1) return null;
+    final rule = _recurringRules[idx];
+    final nowMs = (paidAt ?? DateTime.now()).millisecondsSinceEpoch;
+
+    // Resolve valid account (fallback to first active account if original was archived)
+    String accountId = rule.accountId;
+    final hasValid = _accounts.any((a) => a.id == accountId && !a.isArchived);
+    if (!hasValid) {
+      final firstActive = _accounts.where((a) => !a.isArchived).toList();
+      if (firstActive.isEmpty) return null;
+      accountId = firstActive.first.id;
+    }
+
+    final tx = Transaction(
+      id: 'tx_${DateTime.now().microsecondsSinceEpoch}',
+      accountId: accountId,
+      txType: rule.txType,
+      amountCents: rule.amountCents,
+      category: rule.category,
+      payee: rule.title,
+      notes: rule.note.isNotEmpty
+          ? '${rule.note} (Recurring)'
+          : 'Recurring · ${rule.frequencyLabel}',
+      timestampMs: nowMs,
+    );
+    _transactions.add(tx);
+    _recurringRules[idx] = rule.copyWith(
+      lastPaidMs: nowMs,
+      nextDueMs: RecurringRule.advanceDueMs(rule.nextDueMs, rule.frequency),
+    );
+    _invalidateCaches();
+    await _persist();
+    return tx;
+  }
+
+  Future<bool> skipRecurringCycle(String id) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == id);
+    if (idx == -1) return false;
+    final rule = _recurringRules[idx];
+    _recurringRules[idx] = rule.copyWith(
+      nextDueMs: RecurringRule.advanceDueMs(rule.nextDueMs, rule.frequency),
+    );
+    await _persist();
+    return true;
+  }
+
+  // ==========================================================================
+  // Bill Splits & IOUs CRUD & Settlement
+  // ==========================================================================
+
+  Future<SplitEntry> insertSplitEntry(SplitEntry entry) async {
+    _splitEntries.add(entry);
+    await _persist();
+    return entry;
+  }
+
+  Future<bool> updateSplitEntry(SplitEntry updated) async {
+    final idx = _splitEntries.indexWhere((s) => s.id == updated.id);
+    if (idx == -1) return false;
+    _splitEntries[idx] = updated;
+    await _persist();
+    return true;
+  }
+
+  Future<bool> removeSplitEntry(String id) async {
+    final idx = _splitEntries.indexWhere((s) => s.id == id);
+    if (idx == -1) return false;
+    _splitEntries.removeAt(idx);
+    await _persist();
+    return true;
+  }
+
+  /// Settles one person's share in a split. Optionally posts a REAL vault
+  /// transaction (INCOME when someone pays you back, EXPENSE when you pay them).
+  Future<bool> settleSplitShare({
+    required String splitId,
+    required String personName,
+    bool recordTransaction = false,
+    String? accountId,
+  }) async {
+    final idx = _splitEntries.indexWhere((s) => s.id == splitId);
+    if (idx == -1) return false;
+    final entry = _splitEntries[idx];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    bool changed = false;
+    int settledAmount = 0;
+
+    final updatedShares = entry.shares.map((share) {
+      if (!share.isSettled && share.personName == personName) {
+        changed = true;
+        settledAmount = share.amountCents;
+        return share.copyWith(isSettled: true, settledAtMs: nowMs);
+      }
+      return share;
+    }).toList();
+
+    if (!changed) return false;
+
+    _splitEntries[idx] = entry.copyWith(shares: updatedShares);
+
+    if (recordTransaction && settledAmount > 0) {
+      final resolvedAcc = (accountId != null &&
+              _accounts.any((a) => a.id == accountId && !a.isArchived))
+          ? accountId
+          : _accounts.where((a) => !a.isArchived).map((a) => a.id).firstOrNull;
+      if (resolvedAcc != null) {
+        final tx = Transaction(
+          id: 'tx_${DateTime.now().microsecondsSinceEpoch}',
+          accountId: resolvedAcc,
+          txType: entry.paidByMe ? 'INCOME' : 'EXPENSE',
+          amountCents: settledAmount,
+          category: entry.paidByMe ? 'Reimbursement' : entry.category,
+          payee: entry.paidByMe
+              ? 'Split settled: $personName'
+              : 'Paid $personName (${entry.title})',
+          notes: 'Settlement for "${entry.title}"',
+          timestampMs: nowMs,
+        );
+        _transactions.add(tx);
+        _invalidateCaches();
+      }
+    }
+
+    await _persist();
+    return true;
+  }
+
+  Future<bool> settleAllSplitShares({
+    required String splitId,
+    bool recordTransaction = false,
+    String? accountId,
+  }) async {
+    final idx = _splitEntries.indexWhere((s) => s.id == splitId);
+    if (idx == -1) return false;
+    final entry = _splitEntries[idx];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final totalRemaining = entry.unsettledCents;
+    if (totalRemaining <= 0) return false;
+
+    final updatedShares = entry.shares
+        .map((s) => s.isSettled
+            ? s
+            : s.copyWith(isSettled: true, settledAtMs: nowMs))
+        .toList();
+    _splitEntries[idx] = entry.copyWith(shares: updatedShares);
+
+    if (recordTransaction && totalRemaining > 0) {
+      final resolvedAcc = (accountId != null &&
+              _accounts.any((a) => a.id == accountId && !a.isArchived))
+          ? accountId
+          : _accounts.where((a) => !a.isArchived).map((a) => a.id).firstOrNull;
+      if (resolvedAcc != null) {
+        final tx = Transaction(
+          id: 'tx_${DateTime.now().microsecondsSinceEpoch}',
+          accountId: resolvedAcc,
+          txType: entry.paidByMe ? 'INCOME' : 'EXPENSE',
+          amountCents: totalRemaining,
+          category: entry.paidByMe ? 'Reimbursement' : entry.category,
+          payee: entry.paidByMe
+              ? 'Settled: ${entry.title}'
+              : 'Paid ${entry.payerName.isNotEmpty ? entry.payerName : "Split"}',
+          notes: 'Full settlement for "${entry.title}"',
+          timestampMs: nowMs,
+        );
+        _transactions.add(tx);
+        _invalidateCaches();
+      }
+    }
+
+    await _persist();
+    return true;
+  }
+
+  // ==========================================================================
+  // Savings Goals CRUD & Contributions
+  // ==========================================================================
+
+  Future<SavingsGoal> insertSavingsGoal(SavingsGoal goal) async {
+    _savingsGoals.add(goal);
+    await _persist();
+    return goal;
+  }
+
+  Future<bool> updateSavingsGoal(SavingsGoal updated) async {
+    final idx = _savingsGoals.indexWhere((g) => g.id == updated.id);
+    if (idx == -1) return false;
+    _savingsGoals[idx] = updated;
+    await _persist();
+    return true;
+  }
+
+  Future<bool> removeSavingsGoal(String id) async {
+    final idx = _savingsGoals.indexWhere((g) => g.id == id);
+    if (idx == -1) return false;
+    _savingsGoals.removeAt(idx);
+    await _persist();
+    return true;
+  }
+
+  Future<bool> addGoalContribution({
+    required String goalId,
+    required int amountCents,
+    bool isWithdrawal = false,
+    String? accountId,
+    bool recordTransaction = false,
+    String note = '',
+  }) async {
+    if (amountCents <= 0) return false;
+    final idx = _savingsGoals.indexWhere((g) => g.id == goalId);
+    if (idx == -1) return false;
+    final goal = _savingsGoals[idx];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+
+    final nextCurrent = isWithdrawal
+        ? (goal.currentCents - amountCents).clamp(0, 1 << 50)
+        : (goal.currentCents + amountCents);
+
+    final contrib = GoalContribution(
+      id: 'gc_${DateTime.now().microsecondsSinceEpoch}',
+      amountCents: amountCents,
+      timestampMs: nowMs,
+      accountId: accountId,
+      note: note.trim(),
+      isWithdrawal: isWithdrawal,
+    );
+
+    _savingsGoals[idx] = goal.copyWith(
+      currentCents: nextCurrent,
+      contributions: [contrib, ...goal.contributions],
+    );
+
+    if (recordTransaction) {
+      final resolvedAcc = (accountId != null &&
+              _accounts.any((a) => a.id == accountId && !a.isArchived))
+          ? accountId
+          : _accounts.where((a) => !a.isArchived).map((a) => a.id).firstOrNull;
+      if (resolvedAcc != null) {
+        final tx = Transaction(
+          id: 'tx_${DateTime.now().microsecondsSinceEpoch}',
+          accountId: resolvedAcc,
+          txType: isWithdrawal ? 'INCOME' : 'EXPENSE',
+          amountCents: amountCents,
+          category: 'Savings',
+          payee: isWithdrawal
+              ? 'Withdrew: ${goal.name}'
+              : 'Goal: ${goal.name}',
+          notes: note.trim().isNotEmpty
+              ? note.trim()
+              : (isWithdrawal ? 'Goal withdrawal' : 'Goal deposit'),
+          timestampMs: nowMs,
+        );
+        _transactions.add(tx);
+        _invalidateCaches();
+      }
+    }
+
+    await _persist();
+    return true;
   }
 
   Future<bool> removeBudget(String id) async {

@@ -17,6 +17,7 @@ import 'presentation/screens/transactions/widgets/transaction_receipt_sheet.dart
 import 'presentation/screens/overview/overview_screen.dart';
 import 'presentation/screens/overview/widgets/add_account_sheet.dart';
 import 'presentation/screens/overview/widgets/delete_confirm_sheet.dart';
+import 'presentation/screens/overview/widgets/export_vault_sheet.dart';
 import 'presentation/widgets/ledgr_drawer.dart';
 import 'state/vault_state.dart';
 
@@ -25,6 +26,7 @@ enum MorphCardMode {
   budgetForm,
   confirmDelete,
   receipt,
+  exportVault,
   logExpense,
   logIncome,
   logTransfer,
@@ -166,6 +168,8 @@ class _MainShellState extends State<MainShell>
         return math.min(hasNote ? 380.0 : 354.0, maxAllowed);
       case MorphCardMode.accountForm:
         return math.min(396.0, maxAllowed);
+      case MorphCardMode.exportVault:
+        return math.min(268.0, maxAllowed);
       case MorphCardMode.budgetForm:
         return math.min(314.0, maxAllowed);
       case MorphCardMode.logExpense:
@@ -259,6 +263,28 @@ class _MainShellState extends State<MainShell>
     setState(() {
       _editingAccount = account;
       _deleteConfig = null;
+      _isNavbarMorphed = true;
+    });
+    _morphController.animateTo(
+      1.0,
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.linear,
+    );
+  }
+
+  void _openExportMorph() {
+    HapticFeedback.lightImpact();
+    if (_isDialOpen) {
+      _closeDial();
+    }
+    _isDragging = false;
+    _morphCardMode = MorphCardMode.exportVault;
+    _dragHeight = 268.0;
+    setState(() {
+      _editingAccount = null;
+      _editingBudget = null;
+      _receiptTransaction = null;
+      _returnToReceiptTx = null;
       _isNavbarMorphed = true;
     });
     _morphController.animateTo(
@@ -977,6 +1003,7 @@ class _MainShellState extends State<MainShell>
                         onEditTransactionPressed: (tx) => _onEditTransaction(tx),
                         onDeleteTransactionPressed: (tx) => _openDeleteTransactionConfirmation(tx),
                         onNavigateTab: (index) => widget.vaultState.switchTab(index),
+                        onExportPressed: _openExportMorph,
                         onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
                         onAvatarPressed: () => _scaffoldKey.currentState?.openDrawer(),
                       ),
@@ -1585,6 +1612,62 @@ class _MainShellState extends State<MainShell>
           onClose: _onFormSavedOrClose,
           isEmbedded: true,
           transaction: _editingTransaction,
+        );
+      case MorphCardMode.exportVault:
+        return ExportVaultSheet(
+          key: const ValueKey('export_vault'),
+          vaultState: widget.vaultState,
+          onClose: _closeNavbarMorph,
+          onToast: ({
+            required IconData icon,
+            required Color iconColor,
+            required String title,
+            required String subtitle,
+          }) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: AppColors.sheetSurface,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: AppColors.ink(0.14), width: 1),
+                  ),
+                  content: Row(
+                    children: [
+                      Icon(icon, color: iconColor, size: 19),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              subtitle,
+                              style: TextStyle(
+                                color: AppColors.ink(0.65),
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+          },
         );
       case MorphCardMode.accountForm:
         return AddAccountSheet(

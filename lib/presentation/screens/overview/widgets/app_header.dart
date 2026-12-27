@@ -11,6 +11,9 @@ class AppHeader extends StatelessWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onAvatarPressed;
   final int? avatarIndex;
+  final bool showPrivacyToggle;
+  final bool isPrivacyMode;
+  final VoidCallback? onPrivacyToggle;
 
   /// Reactive default synced from VaultState so every screen header stays
   /// updated instantly even when no explicit [avatarIndex] is passed.
@@ -21,6 +24,9 @@ class AppHeader extends StatelessWidget {
     this.onMenuPressed,
     this.onAvatarPressed,
     this.avatarIndex,
+    this.showPrivacyToggle = false,
+    this.isPrivacyMode = false,
+    this.onPrivacyToggle,
   });
 
   @override
@@ -70,7 +76,51 @@ class AppHeader extends StatelessWidget {
 
           const Spacer(),
 
-          // 3. Right avatar slot (permanent; will hold 10 selectable generated avatars)
+          // Optional Overview-only privacy eye toggle (matching 40dp frosted circle)
+          if (showPrivacyToggle) ...[
+            Material(
+              color: isPrivacyMode
+                  ? AppColors.ink(AppColors.isLight ? 0.11 : 0.14)
+                  : AppColors.pillFill,
+              shape: CircleBorder(
+                side: BorderSide(
+                  color: isPrivacyMode
+                      ? AppColors.ink(0.32)
+                      : AppColors.glassBorderLight,
+                  width: 1.0,
+                ),
+              ),
+              child: InkWell(
+                onTap: () {
+                  VaultHaptics.medium();
+                  onPrivacyToggle?.call();
+                },
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, anim) =>
+                          ScaleTransition(scale: anim, child: child),
+                      child: Icon(
+                        isPrivacyMode
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                        key: ValueKey<bool>(isPrivacyMode),
+                        size: 19,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+
+          // 3. Right avatar slot (permanent; holds 10 selectable cute 2D avatars)
           Material(
             color: Colors.transparent,
             shape: const CircleBorder(),

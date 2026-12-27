@@ -409,4 +409,159 @@ class VaultState extends ChangeNotifier {
     if (success) await refresh();
     return success;
   }
+
+  // ==========================================================================
+  // Recurring Rules
+  // ==========================================================================
+
+  List<RecurringRule> get recurringRules => _repository.recurringRules;
+
+  Future<void> addRecurringRule(RecurringRule rule) async {
+    await _repository.insertRecurringRule(rule);
+    notifyListeners();
+  }
+
+  Future<bool> updateRecurringRule(RecurringRule rule) async {
+    final ok = await _repository.updateRecurringRule(rule);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> deleteRecurringRule(String id) async {
+    final ok = await _repository.removeRecurringRule(id);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> toggleRecurringActive(String id) async {
+    final ok = await _repository.toggleRecurringActive(id);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<Transaction?> markRecurringPaid(String id, {DateTime? paidAt}) async {
+    final tx = await _repository.markRecurringPaid(id, paidAt: paidAt);
+    if (tx != null) await refresh();
+    return tx;
+  }
+
+  Future<bool> skipRecurringCycle(String id) async {
+    final ok = await _repository.skipRecurringCycle(id);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  // ==========================================================================
+  // Bill Splits & IOUs
+  // ==========================================================================
+
+  List<SplitEntry> get splitEntries => _repository.splitEntries;
+
+  Future<void> addSplitEntry(SplitEntry entry) async {
+    await _repository.insertSplitEntry(entry);
+    notifyListeners();
+  }
+
+  Future<bool> updateSplitEntry(SplitEntry entry) async {
+    final ok = await _repository.updateSplitEntry(entry);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> deleteSplitEntry(String id) async {
+    final ok = await _repository.removeSplitEntry(id);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> settleSplitShare({
+    required String splitId,
+    required String personName,
+    bool recordTransaction = false,
+    String? accountId,
+  }) async {
+    final ok = await _repository.settleSplitShare(
+      splitId: splitId,
+      personName: personName,
+      recordTransaction: recordTransaction,
+      accountId: accountId,
+    );
+    if (ok) {
+      if (recordTransaction) {
+        await refresh();
+      } else {
+        notifyListeners();
+      }
+    }
+    return ok;
+  }
+
+  Future<bool> settleAllSplitShares({
+    required String splitId,
+    bool recordTransaction = false,
+    String? accountId,
+  }) async {
+    final ok = await _repository.settleAllSplitShares(
+      splitId: splitId,
+      recordTransaction: recordTransaction,
+      accountId: accountId,
+    );
+    if (ok) {
+      if (recordTransaction) {
+        await refresh();
+      } else {
+        notifyListeners();
+      }
+    }
+    return ok;
+  }
+
+  // ==========================================================================
+  // Savings Goals
+  // ==========================================================================
+
+  List<SavingsGoal> get savingsGoals => _repository.savingsGoals;
+
+  Future<void> addSavingsGoal(SavingsGoal goal) async {
+    await _repository.insertSavingsGoal(goal);
+    notifyListeners();
+  }
+
+  Future<bool> updateSavingsGoal(SavingsGoal goal) async {
+    final ok = await _repository.updateSavingsGoal(goal);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> deleteSavingsGoal(String id) async {
+    final ok = await _repository.removeSavingsGoal(id);
+    if (ok) notifyListeners();
+    return ok;
+  }
+
+  Future<bool> addGoalContribution({
+    required String goalId,
+    required int amountCents,
+    bool isWithdrawal = false,
+    String? accountId,
+    bool recordTransaction = false,
+    String note = '',
+  }) async {
+    final ok = await _repository.addGoalContribution(
+      goalId: goalId,
+      amountCents: amountCents,
+      isWithdrawal: isWithdrawal,
+      accountId: accountId,
+      recordTransaction: recordTransaction,
+      note: note,
+    );
+    if (ok) {
+      if (recordTransaction) {
+        await refresh();
+      } else {
+        notifyListeners();
+      }
+    }
+    return ok;
+  }
 }

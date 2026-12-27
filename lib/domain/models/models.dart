@@ -433,3 +433,463 @@ class FinancialSummary {
     );
   }
 }
+
+// ============================================================================
+// Recurring Payments / Subscriptions
+// ============================================================================
+
+class RecurringRule {
+  final String id;
+  final String title;
+  final int amountCents;
+  final String txType; // "EXPENSE" | "INCOME"
+  final String category;
+  final String accountId;
+  final String frequency; // "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY"
+  final int nextDueMs;
+  final bool isActive;
+  final String note;
+  final int? lastPaidMs;
+
+  const RecurringRule({
+    required this.id,
+    required this.title,
+    required this.amountCents,
+    required this.txType,
+    required this.category,
+    required this.accountId,
+    required this.frequency,
+    required this.nextDueMs,
+    this.isActive = true,
+    this.note = '',
+    this.lastPaidMs,
+  });
+
+  bool get isIncome => txType.toUpperCase() == 'INCOME';
+
+  int get monthlyEquivalentCents {
+    switch (frequency.toUpperCase()) {
+      case 'DAILY':
+        return (amountCents * 30.4375).round();
+      case 'WEEKLY':
+        return (amountCents * 52 / 12).round();
+      case 'YEARLY':
+        return (amountCents / 12).round();
+      case 'MONTHLY':
+      default:
+        return amountCents;
+    }
+  }
+
+  int daysUntilDue([DateTime? now]) {
+    final ref = now ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final due = DateTime.fromMillisecondsSinceEpoch(nextDueMs);
+    final dueDay = DateTime(due.year, due.month, due.day);
+    return dueDay.difference(today).inDays;
+  }
+
+  String get frequencyLabel {
+    switch (frequency.toUpperCase()) {
+      case 'DAILY':
+        return 'Daily';
+      case 'WEEKLY':
+        return 'Weekly';
+      case 'YEARLY':
+        return 'Yearly';
+      case 'MONTHLY':
+      default:
+        return 'Monthly';
+    }
+  }
+
+  /// Calendar-safe next-cycle calculation (clamps Jan 31 -> Feb 28/29).
+  static int advanceDueMs(int currentMs, String frequency) {
+    final dt = DateTime.fromMillisecondsSinceEpoch(currentMs);
+    switch (frequency.toUpperCase()) {
+      case 'DAILY':
+        return DateTime(dt.year, dt.month, dt.day + 1, dt.hour, dt.minute)
+            .millisecondsSinceEpoch;
+      case 'WEEKLY':
+        return DateTime(dt.year, dt.month, dt.day + 7, dt.hour, dt.minute)
+            .millisecondsSinceEpoch;
+      case 'YEARLY':
+        final targetYear = dt.year + 1;
+        final maxDay = DateTime(targetYear, dt.month + 1, 0).day;
+        final clampedDay = dt.day > maxDay ? maxDay : dt.day;
+        return DateTime(targetYear, dt.month, clampedDay, dt.hour, dt.minute)
+            .millisecondsSinceEpoch;
+      case 'MONTHLY':
+      default:
+        final nextMonth = dt.month + 1;
+        final targetYear = dt.year + (nextMonth > 12 ? 1 : 0);
+        final targetMonth = nextMonth > 12 ? nextMonth - 12 : nextMonth;
+        final maxDay = DateTime(targetYear, targetMonth + 1, 0).day;
+        final clampedDay = dt.day > maxDay ? maxDay : dt.day;
+        return DateTime(targetYear, targetMonth, clampedDay, dt.hour, dt.minute)
+            .millisecondsSinceEpoch;
+    }
+  }
+
+  RecurringRule copyWith({
+    String? id,
+    String? title,
+    int? amountCents,
+    String? txType,
+    String? category,
+    String? accountId,
+    String? frequency,
+    int? nextDueMs,
+    bool? isActive,
+    String? note,
+    int? lastPaidMs,
+  }) {
+    return RecurringRule(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      amountCents: amountCents ?? this.amountCents,
+      txType: txType ?? this.txType,
+      category: category ?? this.category,
+      accountId: accountId ?? this.accountId,
+      frequency: frequency ?? this.frequency,
+      nextDueMs: nextDueMs ?? this.nextDueMs,
+      isActive: isActive ?? this.isActive,
+      note: note ?? this.note,
+      lastPaidMs: lastPaidMs ?? this.lastPaidMs,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'amountCents': amountCents,
+        'txType': txType,
+        'category': category,
+        'accountId': accountId,
+        'frequency': frequency,
+        'nextDueMs': nextDueMs,
+        'isActive': isActive,
+        'note': note,
+        'lastPaidMs': lastPaidMs,
+      };
+
+  factory RecurringRule.fromJson(Map<String, dynamic> json) => RecurringRule(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? 'Recurring Entry',
+        amountCents: json['amountCents'] as int? ?? 0,
+        txType: json['txType'] as String? ?? 'EXPENSE',
+        category: json['category'] as String? ?? 'General',
+        accountId: json['accountId'] as String? ?? '',
+        frequency: json['frequency'] as String? ?? 'MONTHLY',
+        nextDueMs: json['nextDueMs'] as int? ??
+            DateTime.now().millisecondsSinceEpoch,
+        isActive: json['isActive'] as bool? ?? true,
+        note: json['note'] as String? ?? '',
+        lastPaidMs: json['lastPaidMs'] as int?,
+      );
+}
+
+// ============================================================================
+// Bill Split & IOUs
+// ============================================================================
+
+class SplitShare {
+  final String personName;
+  final int amountCents;
+  final bool isSettled;
+  final int? settledAtMs;
+
+  const SplitShare({
+    required this.personName,
+    required this.amountCents,
+    this.isSettled = false,
+    this.settledAtMs,
+  });
+
+  SplitShare copyWith({
+    String? personName,
+    int? amountCents,
+    bool? isSettled,
+    int? settledAtMs,
+  }) {
+    return SplitShare(
+      personName: personName ?? this.personName,
+      amountCents: amountCents ?? this.amountCents,
+      isSettled: isSettled ?? this.isSettled,
+      settledAtMs: settledAtMs ?? this.settledAtMs,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'personName': personName,
+        'amountCents': amountCents,
+        'isSettled': isSettled,
+        'settledAtMs': settledAtMs,
+      };
+
+  factory SplitShare.fromJson(Map<String, dynamic> json) => SplitShare(
+        personName: json['personName'] as String? ?? 'Friend',
+        amountCents: json['amountCents'] as int? ?? 0,
+        isSettled: json['isSettled'] as bool? ?? false,
+        settledAtMs: json['settledAtMs'] as int?,
+      );
+}
+
+class SplitEntry {
+  final String id;
+  final String title;
+  final int totalCents;
+  final bool paidByMe;
+  final String payerName; // Used when paidByMe == false
+  final int dateMs;
+  final String category;
+  final String note;
+  final String? accountId;
+  final List<SplitShare> shares; // Only the counter-parties (who owes/is owed)
+
+  const SplitEntry({
+    required this.id,
+    required this.title,
+    required this.totalCents,
+    required this.paidByMe,
+    this.payerName = '',
+    required this.dateMs,
+    this.category = 'Dining',
+    this.note = '',
+    this.accountId,
+    required this.shares,
+  });
+
+  bool get isFullySettled =>
+      shares.isEmpty || shares.every((s) => s.isSettled);
+
+  int get settledCount => shares.where((s) => s.isSettled).length;
+
+  int get unsettledCents => shares
+      .where((s) => !s.isSettled)
+      .fold<int>(0, (sum, s) => sum + s.amountCents);
+
+  /// Penny-perfect equal split across [participantCount] (including "You").
+  /// Returns the share for each person, distributing remainder pennies cleanly.
+  static List<int> distributeEqual(int totalCents, int participantCount) {
+    if (participantCount <= 0) return const [];
+    final base = totalCents ~/ participantCount;
+    final remainder = totalCents % participantCount;
+    return List<int>.generate(
+      participantCount,
+      (i) => i < remainder ? base + 1 : base,
+    );
+  }
+
+  SplitEntry copyWith({
+    String? id,
+    String? title,
+    int? totalCents,
+    bool? paidByMe,
+    String? payerName,
+    int? dateMs,
+    String? category,
+    String? note,
+    String? accountId,
+    List<SplitShare>? shares,
+  }) {
+    return SplitEntry(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      totalCents: totalCents ?? this.totalCents,
+      paidByMe: paidByMe ?? this.paidByMe,
+      payerName: payerName ?? this.payerName,
+      dateMs: dateMs ?? this.dateMs,
+      category: category ?? this.category,
+      note: note ?? this.note,
+      accountId: accountId ?? this.accountId,
+      shares: shares ?? this.shares,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'totalCents': totalCents,
+        'paidByMe': paidByMe,
+        'payerName': payerName,
+        'dateMs': dateMs,
+        'category': category,
+        'note': note,
+        'accountId': accountId,
+        'shares': shares.map((s) => s.toJson()).toList(),
+      };
+
+  factory SplitEntry.fromJson(Map<String, dynamic> json) => SplitEntry(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? 'Shared Expense',
+        totalCents: json['totalCents'] as int? ?? 0,
+        paidByMe: json['paidByMe'] as bool? ?? true,
+        payerName: json['payerName'] as String? ?? '',
+        dateMs: json['dateMs'] as int? ??
+            DateTime.now().millisecondsSinceEpoch,
+        category: json['category'] as String? ?? 'Dining',
+        note: json['note'] as String? ?? '',
+        accountId: json['accountId'] as String?,
+        shares: (json['shares'] as List? ?? const [])
+            .map((e) => SplitShare.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+// ============================================================================
+// Savings Goals (integrated in Budgets tab)
+// ============================================================================
+
+class GoalContribution {
+  final String id;
+  final int amountCents;
+  final int timestampMs;
+  final String? accountId;
+  final String note;
+  final bool isWithdrawal;
+
+  const GoalContribution({
+    required this.id,
+    required this.amountCents,
+    required this.timestampMs,
+    this.accountId,
+    this.note = '',
+    this.isWithdrawal = false,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'amountCents': amountCents,
+        'timestampMs': timestampMs,
+        'accountId': accountId,
+        'note': note,
+        'isWithdrawal': isWithdrawal,
+      };
+
+  factory GoalContribution.fromJson(Map<String, dynamic> json) =>
+      GoalContribution(
+        id: json['id'] as String,
+        amountCents: json['amountCents'] as int? ?? 0,
+        timestampMs: json['timestampMs'] as int? ??
+            DateTime.now().millisecondsSinceEpoch,
+        accountId: json['accountId'] as String?,
+        note: json['note'] as String? ?? '',
+        isWithdrawal: json['isWithdrawal'] as bool? ?? false,
+      );
+}
+
+class SavingsGoal {
+  final String id;
+  final String name;
+  final int targetCents;
+  final int currentCents;
+  final int? targetDateMs;
+  final int colorValue;
+  final String iconKey; // "shield", "flight", "laptop", "home", "car", "school", "star", "savings"
+  final String? linkedAccountId;
+  final String note;
+  final int createdAtMs;
+  final List<GoalContribution> contributions;
+
+  const SavingsGoal({
+    required this.id,
+    required this.name,
+    required this.targetCents,
+    this.currentCents = 0,
+    this.targetDateMs,
+    this.colorValue = 0xFF10B981,
+    this.iconKey = 'savings',
+    this.linkedAccountId,
+    this.note = '',
+    required this.createdAtMs,
+    this.contributions = const [],
+  });
+
+  double get progress => targetCents <= 0
+      ? 0.0
+      : (currentCents / targetCents).clamp(0.0, 1.0);
+
+  int get remainingCents =>
+      targetCents > currentCents ? targetCents - currentCents : 0;
+
+  bool get isCompleted => targetCents > 0 && currentCents >= targetCents;
+
+  int? daysRemaining([DateTime? now]) {
+    if (targetDateMs == null) return null;
+    final ref = now ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final tgt = DateTime.fromMillisecondsSinceEpoch(targetDateMs!);
+    final tgtDay = DateTime(tgt.year, tgt.month, tgt.day);
+    return tgtDay.difference(today).inDays;
+  }
+
+  /// Monthly contribution required to reach [targetCents] by [targetDateMs].
+  int? requiredMonthlyCents([DateTime? now]) {
+    if (isCompleted || targetDateMs == null) return null;
+    final days = daysRemaining(now);
+    if (days == null || days <= 0) return remainingCents;
+    final months = (days / 30.4375).clamp(1.0 / 30.0, 1200.0);
+    return (remainingCents / (months < 1.0 ? 1.0 : months)).ceil();
+  }
+
+  SavingsGoal copyWith({
+    String? id,
+    String? name,
+    int? targetCents,
+    int? currentCents,
+    int? targetDateMs,
+    bool clearTargetDate = false,
+    int? colorValue,
+    String? iconKey,
+    String? linkedAccountId,
+    String? note,
+    int? createdAtMs,
+    List<GoalContribution>? contributions,
+  }) {
+    return SavingsGoal(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      targetCents: targetCents ?? this.targetCents,
+      currentCents: currentCents ?? this.currentCents,
+      targetDateMs: clearTargetDate ? null : (targetDateMs ?? this.targetDateMs),
+      colorValue: colorValue ?? this.colorValue,
+      iconKey: iconKey ?? this.iconKey,
+      linkedAccountId: linkedAccountId ?? this.linkedAccountId,
+      note: note ?? this.note,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      contributions: contributions ?? this.contributions,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'targetCents': targetCents,
+        'currentCents': currentCents,
+        'targetDateMs': targetDateMs,
+        'colorValue': colorValue,
+        'iconKey': iconKey,
+        'linkedAccountId': linkedAccountId,
+        'note': note,
+        'createdAtMs': createdAtMs,
+        'contributions': contributions.map((c) => c.toJson()).toList(),
+      };
+
+  factory SavingsGoal.fromJson(Map<String, dynamic> json) => SavingsGoal(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? 'Savings Goal',
+        targetCents: json['targetCents'] as int? ?? 0,
+        currentCents: json['currentCents'] as int? ?? 0,
+        targetDateMs: json['targetDateMs'] as int?,
+        colorValue: json['colorValue'] as int? ?? 0xFF10B981,
+        iconKey: json['iconKey'] as String? ?? 'savings',
+        linkedAccountId: json['linkedAccountId'] as String?,
+        note: json['note'] as String? ?? '',
+        createdAtMs: json['createdAtMs'] as int? ??
+            DateTime.now().millisecondsSinceEpoch,
+        contributions: (json['contributions'] as List? ?? const [])
+            .map((e) => GoalContribution.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}

@@ -8,6 +8,8 @@ import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
 import '../../widgets/glass_card.dart';
+import '../recurring/recurring_screen.dart';
+import '../split/split_screen.dart';
 import 'widgets/accounts_carousel.dart';
 import 'widgets/app_header.dart';
 import 'widgets/net_worth_card.dart';
@@ -24,6 +26,7 @@ class OverviewScreen extends StatefulWidget {
   final Function(Transaction)? onEditTransactionPressed;
   final Function(Transaction)? onDeleteTransactionPressed;
   final Function(int) onNavigateTab;
+  final VoidCallback? onExportPressed;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onAvatarPressed;
 
@@ -38,6 +41,7 @@ class OverviewScreen extends StatefulWidget {
     this.onEditTransactionPressed,
     this.onDeleteTransactionPressed,
     required this.onNavigateTab,
+    this.onExportPressed,
     this.onMenuPressed,
     this.onAvatarPressed,
   });
@@ -127,7 +131,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
             (bottomSafe > 16 ? bottomSafe : 16) + 8,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xEB0E1117),
+            color: AppColors.isLight
+                ? const Color(0xF0F7F6F3)
+                : const Color(0xEB0E1117),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(
               top: BorderSide(
@@ -340,10 +346,13 @@ class _OverviewScreenState extends State<OverviewScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Fixed Top Section (Header + Net Worth Card + 4 Circular Glass Buttons)
+              // 1. Fixed Top Section (Header w/ Privacy Toggle + Net Worth Card + 4 Circular Glass Buttons)
               AppHeader(
                 onMenuPressed: widget.onMenuPressed,
                 onAvatarPressed: widget.onAvatarPressed,
+                showPrivacyToggle: true,
+                isPrivacyMode: widget.vaultState.isPrivacyMode,
+                onPrivacyToggle: () => widget.vaultState.togglePrivacyMode(),
               ),
               const SizedBox(height: 4),
               NetWorthCard(
@@ -369,16 +378,30 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     subtitle: 'Offline OCR scanning is coming soon.',
                   );
                 },
-                onSearch: () {
+                onRecurring: () {
                   VaultHaptics.light();
-                  widget.onNavigateTab(1); // Jump to transactions search
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          RecurringScreen(vaultState: widget.vaultState),
+                    ),
+                  );
                 },
-                onPrivacy: () {
-                  VaultHaptics.medium();
-                  widget.vaultState.togglePrivacyMode();
+                onSplit: () {
+                  VaultHaptics.light();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          SplitScreen(vaultState: widget.vaultState),
+                    ),
+                  );
                 },
                 onExport: () {
-                  _showExportModal(context);
+                  if (widget.onExportPressed != null) {
+                    widget.onExportPressed!();
+                  } else {
+                    _showExportModal(context);
+                  }
                 },
               ),
               const SizedBox(height: 16),

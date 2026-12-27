@@ -10,8 +10,10 @@ import '../overview/widgets/app_header.dart';
 import 'widgets/add_budget_sheet.dart';
 import 'widgets/budget_alerts_strip.dart';
 import 'widgets/budget_category_item.dart';
+import 'widgets/goals_section.dart';
 import 'widgets/monthly_health_card.dart';
 
+enum _BudgetTab { limits, goals }
 enum _BudgetFilter { all, onTrack, atRisk, over }
 
 class BudgetsScreen extends StatefulWidget {
@@ -37,6 +39,7 @@ class BudgetsScreen extends StatefulWidget {
 class _BudgetsScreenState extends State<BudgetsScreen> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
+  _BudgetTab _activeSection = _BudgetTab.limits;
   _BudgetFilter _selectedFilter = _BudgetFilter.all;
 
   @override
@@ -188,8 +191,79 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     () => Scaffold.maybeOf(context)?.openDrawer(),
               ),
 
-              // Pinned Status Filter Strip (matches Ledger's FilterChipsRow)
-              _BudgetStatusFilterStrip(
+              // Pinned Section Switch: Limits | Goals
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: AppColors.pillFill,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.ink(0.10),
+                      width: 0.9,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final tab in _BudgetTab.values)
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              VaultHaptics.selection();
+                              setState(() => _activeSection = tab);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _activeSection == tab
+                                    ? AppColors.pillSelected
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                tab == _BudgetTab.limits
+                                    ? 'Spending Limits'
+                                    : 'Goals (${widget.vaultState.savingsGoals.length})',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: _activeSection == tab
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: _activeSection == tab
+                                      ? AppColors.textPrimary
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+
+              if (_activeSection == _BudgetTab.goals)
+                Expanded(
+                  child: ClipRect(
+                    key: _viewportKey,
+                    child: ScrollViewportBoundary(
+                      controller: _scrollController,
+                      viewportKey: _viewportKey,
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 100),
+                        child: GoalsSection(vaultState: widget.vaultState),
+                      ),
+                    ),
+                  ),
+                )
+              else ...[
+                // Pinned Status Filter Strip (matches Ledger's FilterChipsRow)
+                _BudgetStatusFilterStrip(
                 selected: _selectedFilter,
                 allCount: budgets.length,
                 onTrackCount: onTrackCount,
@@ -324,6 +398,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   ),
                 ),
               ),
+              ],
             ],
           ),
         ),

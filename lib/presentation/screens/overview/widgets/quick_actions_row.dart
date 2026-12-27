@@ -1,44 +1,51 @@
-import '../../../../core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
+import '../../../../core/theme/app_colors.dart';
 import '../../../../state/vault_state.dart';
 
-/// Fixed row of 4 true circular (68×68) REAL Liquid Glass buttons.
-/// Uses the exact genuine `AdaptiveLiquidGlassLayer` + `GlassButton.custom`
-/// (`LiquidOval`) shader look from the original app, completely static:
-/// - No scroll-linked morphing or pill shrinking
-/// - `blendAmount: 0.0` & `stretch: 0.0` (zero metaball/physics simulation)
-/// - Isolated in `RepaintBoundary` above a clipped scroll viewport so nothing
-///   moves behind the buttons while scrolling (renders once, stays idle!).
+/// Fixed row of 4 true circular (68×68) REAL Liquid Glass buttons:
+/// Scanner · Recurring · Split · Export
+///
+/// Uses genuine `AdaptiveLiquidGlassLayer` + `GlassButton.custom` (`LiquidOval`)
+/// shader look, completely static (`blendAmount: 0.0`, `stretch: 0.0`) inside
+/// a `RepaintBoundary` above a clipped scroll viewport.
 class QuickActionsRow extends StatelessWidget {
   final VaultState vaultState;
   final VoidCallback onScanner;
-  final VoidCallback onSearch;
-  final VoidCallback onPrivacy;
+  final VoidCallback onRecurring;
+  final VoidCallback onSplit;
   final VoidCallback onExport;
 
   const QuickActionsRow({
     super.key,
     required this.vaultState,
     required this.onScanner,
-    required this.onSearch,
-    required this.onPrivacy,
+    required this.onRecurring,
+    required this.onSplit,
     required this.onExport,
   });
 
-  static const _glassSettings = LiquidGlassSettings(
-    glassColor: Color(0x06FFFFFF),
-    thickness: 24,
-    blur: 0.55,
-    chromaticAberration: 0.015,
-    saturation: 1.35,
-    lightIntensity: 0.16,
-    ambientStrength: 0.22,
-  );
+  static LiquidGlassSettings get _glassSettings => LiquidGlassSettings(
+        glassColor: AppColors.isLight
+            ? const Color(0x18FFFFFF)
+            : const Color(0x06FFFFFF),
+        thickness: 24,
+        blur: 0.55,
+        chromaticAberration: 0.015,
+        saturation: AppColors.isLight ? 1.2 : 1.35,
+        lightIntensity: AppColors.isLight ? 0.22 : 0.16,
+        ambientStrength: AppColors.isLight ? 0.24 : 0.22,
+      );
 
   @override
   Widget build(BuildContext context) {
-    final isPrivacy = vaultState.isPrivacyMode;
+    final recurringBadge = vaultState.recurringRules.where((r) {
+      if (!r.isActive) return false;
+      return r.daysUntilDue() <= 0;
+    }).length;
+    final splitBadge = vaultState.splitEntries
+        .where((s) => !s.isFullySettled)
+        .length;
 
     return RepaintBoundary(
       child: AdaptiveLiquidGlassLayer(
@@ -56,17 +63,18 @@ class QuickActionsRow extends StatelessWidget {
                 onTap: onScanner,
               ),
               _CircleGlassActionButton(
-                icon: Icons.search_rounded,
-                label: 'Search',
-                onTap: onSearch,
+                icon: Icons.event_repeat_rounded,
+                label: 'Recurring',
+                badgeCount: recurringBadge,
+                badgeColor: AppColors.amber,
+                onTap: onRecurring,
               ),
               _CircleGlassActionButton(
-                icon: isPrivacy
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
-                label: isPrivacy ? 'Hidden' : 'Privacy',
-                isActive: isPrivacy,
-                onTap: onPrivacy,
+                icon: Icons.call_split_rounded,
+                label: 'Split',
+                badgeCount: splitBadge,
+                badgeColor: AppColors.emerald,
+                onTap: onSplit,
               ),
               _CircleGlassActionButton(
                 icon: Icons.ios_share_rounded,
@@ -85,24 +93,22 @@ class _CircleGlassActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool isActive;
+  final int badgeCount;
+  final Color? badgeColor;
 
   const _CircleGlassActionButton({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.isActive = false,
+    this.badgeCount = 0,
+    this.badgeColor,
   });
 
   @override
   Widget build(BuildContext context) {
     const size = 68.0;
-    final iconColor = isActive
-        ? AppColors.textPrimary
-        : AppColors.ink(0.92);
-    final labelColor = isActive
-        ? AppColors.textPrimary
-        : AppColors.ink(0.90);
+    final iconColor = AppColors.ink(0.92);
+    final labelColor = AppColors.ink(0.90);
 
     return GlassButton.custom(
       onTap: onTap,
@@ -124,27 +130,6 @@ class _CircleGlassActionButton extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            if (isActive)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.ink(0.55),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.ink(0.18),
-                          blurRadius: 10.0,
-                          spreadRadius: 1.0,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             Positioned(
               left: 0,
               right: 0,
@@ -168,8 +153,8 @@ class _CircleGlassActionButton extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
-                    fontSize: 10.5,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                    fontSize: 10.2,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                     color: labelColor,
                     height: 1.0,
@@ -179,6 +164,23 @@ class _CircleGlassActionButton extends StatelessWidget {
                 ),
               ),
             ),
+            if (badgeCount > 0)
+              Positioned(
+                right: 11,
+                top: 9,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: badgeColor ?? AppColors.emerald,
+                    border: Border.all(
+                      color: AppColors.background,
+                      width: 1.3,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
