@@ -2,12 +2,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/vault_haptics.dart';
 import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../../widgets/floating_plus_morph.dart';
 import '../../widgets/glass_card.dart';
 import '../transactions/widgets/category_selector_bar.dart';
 
@@ -28,7 +30,22 @@ class RecurringScreen extends StatefulWidget {
 class _RecurringScreenState extends State<RecurringScreen> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
+  final FloatingPlusMorphController _morphController =
+      FloatingPlusMorphController();
+  RecurringRule? _editingRule;
   _RecurringFilter _filter = _RecurringFilter.all;
+
+  static LiquidGlassSettings get _headerGlassSettings => LiquidGlassSettings(
+        glassColor: AppColors.isLight
+            ? const Color(0x14FFFFFF)
+            : const Color(0x0AFFFFFF),
+        thickness: 24,
+        blur: 1.5,
+        chromaticAberration: 0.015,
+        saturation: AppColors.isLight ? 1.25 : 1.6,
+        lightIntensity: AppColors.isLight ? 0.25 : 0.15,
+        ambientStrength: AppColors.isLight ? 0.22 : 0.2,
+      );
 
   @override
   void dispose() {
@@ -127,33 +144,8 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
   void _openRuleSheet({RecurringRule? existing}) {
     VaultHaptics.light();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: AppColors.sheetBackdrop,
-      builder: (_) => _RecurringFormSheet(
-        vaultState: widget.vaultState,
-        existing: existing,
-        onSaved: (isNew, rule) {
-          _showToast(
-            icon: Icons.event_repeat_rounded,
-            iconColor: AppColors.emerald,
-            title: isNew ? 'Added "${rule.title}"' : 'Updated "${rule.title}"',
-            subtitle:
-                '${CurrencyFormatter.formatCents(rule.amountCents)} · ${rule.frequencyLabel}',
-          );
-        },
-        onDeleted: (rule) {
-          _showToast(
-            icon: Icons.delete_outline_rounded,
-            iconColor: AppColors.coralText,
-            title: 'Deleted "${rule.title}"',
-            subtitle: 'Past logged transactions remain in your Ledger.',
-          );
-        },
-      ),
-    );
+    setState(() => _editingRule = existing);
+    _morphController.open();
   }
 
   @override
@@ -208,57 +200,98 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     return a.nextDueMs.compareTo(b.nextDueMs);
                   });
 
-                return Column(
+                return Stack(
                   children: [
-                    // Pinned Header
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                      child: Row(
-                        children: [
-                          _CircleHeaderButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            onTap: () {
-                              VaultHaptics.light();
-                              Navigator.of(context).pop();
-                            },
+                    Column(
+                      children: [
+                        // Pinned Header (exact Accounts screen style)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                          child: Row(
+                            children: [
+                              AdaptiveLiquidGlassLayer(
+                                settings: _headerGlassSettings,
+                                quality: GlassQuality.premium,
+                                child: GlassButton.custom(
+                                  onTap: () {
+                                    VaultHaptics.light();
+                                    Navigator.of(context).pop();
+                                  },
+                                  width: 40,
+                                  height: 40,
+                                  shape: const LiquidOval(),
+                                  settings: _headerGlassSettings,
+                                  quality: GlassQuality.premium,
+                                  ambientBaseLight: 0.0,
+                                  glowRadius: 0.0,
+                                  glowOpacity: 0.0,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: AppColors.textPrimary,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Recurring',
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: AppColors.textPrimary,
+                                    fontFamily: 'PlusJakartaSans',
+                                  ),
+                                ),
+                              ),
+                              AdaptiveLiquidGlassLayer(
+                                settings: _headerGlassSettings,
+                                quality: GlassQuality.premium,
+                                child: AdaptiveGlass.grouped(
+                                  shape: const LiquidRoundedRectangle(
+                                    borderRadius: 16,
+                                  ),
+                                  quality: GlassQuality.premium,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    child: Text(
+                                      '$activeCount active ${activeCount == 1 ? 'rule' : 'rules'}',
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'PlusJakartaSans',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 14),
-                          Text(
-                            'RECURRING',
-                            style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.6,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const Spacer(),
-                          _CircleHeaderButton(
-                            icon: Icons.add_rounded,
-                            iconSize: 22,
-                            onTap: () => _openRuleSheet(),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                    // Scrollable Content
-                    Expanded(
-                      child: ClipRect(
-                        key: _viewportKey,
-                        child: ScrollViewportBoundary(
-                          controller: _scrollController,
-                          viewportKey: _viewportKey,
-                          child: ListView(
-                            controller: _scrollController,
-                            physics: const BouncingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              16,
-                              4,
-                              16,
-                              MediaQuery.of(context).viewPadding.bottom + 28,
-                            ),
+                        // Scrollable Content
+                        Expanded(
+                          child: ClipRect(
+                            key: _viewportKey,
+                            child: ScrollViewportBoundary(
+                              controller: _scrollController,
+                              viewportKey: _viewportKey,
+                              child: ListView(
+                                controller: _scrollController,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  4,
+                                  16,
+                                  108,
+                                ),
                             children: [
                               // Hero Run-Rate Card
                               GlassCard(
@@ -427,6 +460,41 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         ),
                       ),
                     ),
+                      ],
+                    ),
+                    // Single Floating Bottom-Right '+' Droplet (exact Accounts screen style)
+                    FloatingPlusMorph(
+                      controller: _morphController,
+                      onFabTap: () => _openRuleSheet(),
+                      cardHeight: 540.0,
+                      cardBuilder: (close) => _RecurringFormSheet(
+                        key: ValueKey(_editingRule?.id ?? 'new_rec'),
+                        vaultState: widget.vaultState,
+                        existing: _editingRule,
+                        isEmbedded: true,
+                        onClose: close,
+                        onSaved: (isNew, rule) {
+                          _showToast(
+                            icon: Icons.event_repeat_rounded,
+                            iconColor: AppColors.emerald,
+                            title: isNew
+                                ? 'Added "${rule.title}"'
+                                : 'Updated "${rule.title}"',
+                            subtitle:
+                                '${CurrencyFormatter.formatCents(rule.amountCents)} · ${rule.frequencyLabel}',
+                          );
+                        },
+                        onDeleted: (rule) {
+                          _showToast(
+                            icon: Icons.delete_outline_rounded,
+                            iconColor: AppColors.coralText,
+                            title: 'Deleted "${rule.title}"',
+                            subtitle:
+                                'Past logged transactions remain in your Ledger.',
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 );
               },
@@ -469,7 +537,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
           const SizedBox(height: 6),
           Text(
             noRulesAtAll
-                ? 'Track subscriptions, rent, SIPs, or salary. Mark them paid in 1 tap to log straight into your Ledger.'
+                ? 'Track subscriptions, rent, SIPs, or salary. Tap + in the bottom-right to add your first rule.'
                 : 'Try switching filters above to see your other rules.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -478,14 +546,6 @@ class _RecurringScreenState extends State<RecurringScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-          if (noRulesAtAll) ...[
-            const SizedBox(height: 18),
-            _PrimaryPillButton(
-              icon: Icons.add_rounded,
-              label: 'Add Recurring Rule',
-              onTap: () => _openRuleSheet(),
-            ),
-          ],
         ],
       ),
     );
@@ -699,12 +759,17 @@ class _RecurringRuleCard extends StatelessWidget {
 class _RecurringFormSheet extends StatefulWidget {
   final VaultState vaultState;
   final RecurringRule? existing;
+  final bool isEmbedded;
+  final VoidCallback? onClose;
   final void Function(bool isNew, RecurringRule rule) onSaved;
   final void Function(RecurringRule rule) onDeleted;
 
   const _RecurringFormSheet({
+    super.key,
     required this.vaultState,
     this.existing,
+    this.isEmbedded = false,
+    this.onClose,
     required this.onSaved,
     required this.onDeleted,
   });
@@ -814,7 +879,11 @@ class _RecurringFormSheetState extends State<_RecurringFormSheet> {
       await widget.vaultState.updateRecurringRule(rule);
     }
     if (!mounted) return;
-    Navigator.of(context).pop();
+    if (widget.isEmbedded) {
+      widget.onClose?.call();
+    } else {
+      Navigator.of(context).pop();
+    }
     widget.onSaved(isNew, rule);
   }
 
@@ -827,24 +896,10 @@ class _RecurringFormSheetState extends State<_RecurringFormSheet> {
         : widget.vaultState.expenseCategories;
     final accounts = widget.vaultState.accounts;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.88,
-          ),
-          padding: EdgeInsets.only(bottom: bottomInset),
-          decoration: BoxDecoration(
-            color: AppColors.isLight
-                ? const Color(0xDCF7F6F3)
-                : const Color(0xDC11141B),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: AppColors.ink(0.16), width: 1)),
-          ),
+    final innerContent = Padding(
+      padding: EdgeInsets.only(bottom: widget.isEmbedded ? 0 : bottomInset),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: widget.isEmbedded ? MainAxisSize.max : MainAxisSize.min,
         children: [
           const SizedBox(height: 10),
           Container(
@@ -882,7 +937,11 @@ class _RecurringFormSheetState extends State<_RecurringFormSheet> {
                       final rule = widget.existing!;
                       await widget.vaultState.deleteRecurringRule(rule.id);
                       if (!mounted) return;
-                      Navigator.of(context).pop();
+                      if (widget.isEmbedded) {
+                        widget.onClose?.call();
+                      } else {
+                        Navigator.of(context).pop();
+                      }
                       widget.onDeleted(rule);
                     },
                   ),
@@ -1089,7 +1148,9 @@ class _RecurringFormSheetState extends State<_RecurringFormSheet> {
               20,
               8,
               20,
-              (bottomSafe > 16 ? bottomSafe : 16) + 6,
+              widget.isEmbedded
+                  ? 16
+                  : (bottomSafe > 16 ? bottomSafe : 16) + 6,
             ),
             child: SizedBox(
               width: double.infinity,
@@ -1118,6 +1179,25 @@ class _RecurringFormSheetState extends State<_RecurringFormSheet> {
           ),
         ],
       ),
+    );
+
+    if (widget.isEmbedded) return innerContent;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.88,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.isLight
+                ? const Color(0xDCF7F6F3)
+                : const Color(0xDC11141B),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.ink(0.16), width: 1)),
+          ),
+          child: innerContent,
         ),
       ),
     );

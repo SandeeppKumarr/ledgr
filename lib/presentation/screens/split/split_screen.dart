@@ -2,12 +2,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' hide GlassCard;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/vault_haptics.dart';
 import '../../../domain/models/models.dart';
 import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
+import '../../widgets/floating_plus_morph.dart';
 import '../../widgets/glass_card.dart';
 
 enum _SplitFilter { active, settled, all }
@@ -27,7 +29,22 @@ class SplitScreen extends StatefulWidget {
 class _SplitScreenState extends State<SplitScreen> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
+  final FloatingPlusMorphController _morphController =
+      FloatingPlusMorphController();
+  SplitEntry? _editingEntry;
   _SplitFilter _filter = _SplitFilter.active;
+
+  static LiquidGlassSettings get _headerGlassSettings => LiquidGlassSettings(
+        glassColor: AppColors.isLight
+            ? const Color(0x14FFFFFF)
+            : const Color(0x0AFFFFFF),
+        thickness: 24,
+        blur: 1.5,
+        chromaticAberration: 0.015,
+        saturation: AppColors.isLight ? 1.25 : 1.6,
+        lightIntensity: AppColors.isLight ? 0.25 : 0.15,
+        ambientStrength: AppColors.isLight ? 0.22 : 0.2,
+      );
 
   @override
   void dispose() {
@@ -163,32 +180,8 @@ class _SplitScreenState extends State<SplitScreen> {
 
   void _openSplitForm({SplitEntry? existing}) {
     VaultHaptics.light();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: AppColors.sheetBackdrop,
-      builder: (_) => _SplitFormSheet(
-        vaultState: widget.vaultState,
-        existing: existing,
-        onSaved: (isNew, entry) {
-          _showToast(
-            icon: Icons.call_split_rounded,
-            iconColor: AppColors.emerald,
-            title: isNew ? 'Added "${entry.title}"' : 'Updated "${entry.title}"',
-            subtitle:
-                '${CurrencyFormatter.formatCents(entry.totalCents)} split with ${entry.shares.length} ${entry.shares.length == 1 ? 'person' : 'people'}',
-          );
-        },
-        onDeleted: (entry) {
-          _showToast(
-            icon: Icons.delete_outline_rounded,
-            iconColor: AppColors.coralText,
-            title: 'Deleted "${entry.title}"',
-          );
-        },
-      ),
-    );
+    setState(() => _editingEntry = existing);
+    _morphController.open();
   }
 
   @override
@@ -235,56 +228,97 @@ class _SplitScreenState extends State<SplitScreen> {
                 final sortedPeople = personBalances.entries.toList()
                   ..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
 
-                return Column(
+                return Stack(
                   children: [
-                    // Pinned Header
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                      child: Row(
-                        children: [
-                          _SplitCircleBtn(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            onTap: () {
-                              VaultHaptics.light();
-                              Navigator.of(context).pop();
-                            },
+                    Column(
+                      children: [
+                        // Pinned Header (exact Accounts screen style)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                          child: Row(
+                            children: [
+                              AdaptiveLiquidGlassLayer(
+                                settings: _headerGlassSettings,
+                                quality: GlassQuality.premium,
+                                child: GlassButton.custom(
+                                  onTap: () {
+                                    VaultHaptics.light();
+                                    Navigator.of(context).pop();
+                                  },
+                                  width: 40,
+                                  height: 40,
+                                  shape: const LiquidOval(),
+                                  settings: _headerGlassSettings,
+                                  quality: GlassQuality.premium,
+                                  ambientBaseLight: 0.0,
+                                  glowRadius: 0.0,
+                                  glowOpacity: 0.0,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: AppColors.textPrimary,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Split & IOUs',
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: AppColors.textPrimary,
+                                    fontFamily: 'PlusJakartaSans',
+                                  ),
+                                ),
+                              ),
+                              AdaptiveLiquidGlassLayer(
+                                settings: _headerGlassSettings,
+                                quality: GlassQuality.premium,
+                                child: AdaptiveGlass.grouped(
+                                  shape: const LiquidRoundedRectangle(
+                                    borderRadius: 16,
+                                  ),
+                                  quality: GlassQuality.premium,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    child: Text(
+                                      '$activeCount open ${activeCount == 1 ? 'split' : 'splits'}',
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: 'PlusJakartaSans',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 14),
-                          Text(
-                            'SPLIT & IOUS',
-                            style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.4,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const Spacer(),
-                          _SplitCircleBtn(
-                            icon: Icons.add_rounded,
-                            iconSize: 22,
-                            onTap: () => _openSplitForm(),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                    Expanded(
-                      child: ClipRect(
-                        key: _viewportKey,
-                        child: ScrollViewportBoundary(
-                          controller: _scrollController,
-                          viewportKey: _viewportKey,
-                          child: ListView(
-                            controller: _scrollController,
-                            physics: const BouncingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              16,
-                              4,
-                              16,
-                              MediaQuery.of(context).viewPadding.bottom + 28,
-                            ),
+                        Expanded(
+                          child: ClipRect(
+                            key: _viewportKey,
+                            child: ScrollViewportBoundary(
+                              controller: _scrollController,
+                              viewportKey: _viewportKey,
+                              child: ListView(
+                                controller: _scrollController,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  4,
+                                  16,
+                                  108,
+                                ),
                             children: [
                               // Hero Net Balance Card
                               GlassCard(
@@ -504,6 +538,39 @@ class _SplitScreenState extends State<SplitScreen> {
                         ),
                       ),
                     ),
+                      ],
+                    ),
+                    // Single Floating Bottom-Right '+' Droplet (exact Accounts screen style)
+                    FloatingPlusMorph(
+                      controller: _morphController,
+                      onFabTap: () => _openSplitForm(),
+                      cardHeight: 520.0,
+                      cardBuilder: (close) => _SplitFormSheet(
+                        key: ValueKey(_editingEntry?.id ?? 'new_split'),
+                        vaultState: widget.vaultState,
+                        existing: _editingEntry,
+                        isEmbedded: true,
+                        onClose: close,
+                        onSaved: (isNew, entry) {
+                          _showToast(
+                            icon: Icons.call_split_rounded,
+                            iconColor: AppColors.emerald,
+                            title: isNew
+                                ? 'Added "${entry.title}"'
+                                : 'Updated "${entry.title}"',
+                            subtitle:
+                                '${CurrencyFormatter.formatCents(entry.totalCents)} split with ${entry.shares.length} ${entry.shares.length == 1 ? 'person' : 'people'}',
+                          );
+                        },
+                        onDeleted: (entry) {
+                          _showToast(
+                            icon: Icons.delete_outline_rounded,
+                            iconColor: AppColors.coralText,
+                            title: 'Deleted "${entry.title}"',
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 );
               },
@@ -546,7 +613,7 @@ class _SplitScreenState extends State<SplitScreen> {
           const SizedBox(height: 6),
           Text(
             noSplitsAtAll
-                ? 'Split dinners, trips, or rent equally (penny-exact) or with custom amounts, and settle with 1 tap.'
+                ? 'Split dinners, trips, or rent equally (penny-exact) or with custom amounts. Tap + in the bottom-right to start.'
                 : 'No splits match this filter right now.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -555,27 +622,6 @@ class _SplitScreenState extends State<SplitScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-          if (noSplitsAtAll) ...[
-            const SizedBox(height: 18),
-            ElevatedButton.icon(
-              onPressed: () => _openSplitForm(),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text(
-                'Split a Bill',
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emerald,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -1017,12 +1063,17 @@ class _SettleSheetState extends State<_SettleSheet> {
 class _SplitFormSheet extends StatefulWidget {
   final VaultState vaultState;
   final SplitEntry? existing;
+  final bool isEmbedded;
+  final VoidCallback? onClose;
   final void Function(bool isNew, SplitEntry entry) onSaved;
   final void Function(SplitEntry entry) onDeleted;
 
   const _SplitFormSheet({
+    super.key,
     required this.vaultState,
     this.existing,
+    this.isEmbedded = false,
+    this.onClose,
     required this.onSaved,
     required this.onDeleted,
   });
@@ -1204,7 +1255,11 @@ class _SplitFormSheetState extends State<_SplitFormSheet> {
       await widget.vaultState.updateSplitEntry(entry);
     }
     if (!mounted) return;
-    Navigator.of(context).pop();
+    if (widget.isEmbedded) {
+      widget.onClose?.call();
+    } else {
+      Navigator.of(context).pop();
+    }
     widget.onSaved(isNew, entry);
   }
 
@@ -1217,15 +1272,10 @@ class _SplitFormSheetState extends State<_SplitFormSheet> {
         ? SplitEntry.distributeEqual(total, _people.length + 1).first
         : 0;
 
-    return _FrostedGlassModalShell(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.88,
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    final innerContent = Padding(
+      padding: EdgeInsets.only(bottom: widget.isEmbedded ? 0 : bottomInset),
+      child: Column(
+        mainAxisSize: widget.isEmbedded ? MainAxisSize.max : MainAxisSize.min,
             children: [
               const SizedBox(height: 10),
               Container(
@@ -1260,7 +1310,11 @@ class _SplitFormSheetState extends State<_SplitFormSheet> {
                           final ex = widget.existing!;
                           await widget.vaultState.deleteSplitEntry(ex.id);
                           if (!mounted) return;
-                          Navigator.of(context).pop();
+                          if (widget.isEmbedded) {
+                            widget.onClose?.call();
+                          } else {
+                            Navigator.of(context).pop();
+                          }
                           widget.onDeleted(ex);
                         },
                       ),
@@ -1564,7 +1618,9 @@ class _SplitFormSheetState extends State<_SplitFormSheet> {
                   20,
                   8,
                   20,
-                  (bottomSafe > 16 ? bottomSafe : 16) + 6,
+                  widget.isEmbedded
+                      ? 16
+                      : (bottomSafe > 16 ? bottomSafe : 16) + 6,
                 ),
                 child: SizedBox(
                   width: double.infinity,
@@ -1591,7 +1647,15 @@ class _SplitFormSheetState extends State<_SplitFormSheet> {
               ),
             ],
           ),
+        );
+
+    if (widget.isEmbedded) return innerContent;
+    return _FrostedGlassModalShell(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.88,
         ),
+        child: innerContent,
       ),
     );
   }

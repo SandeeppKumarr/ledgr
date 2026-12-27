@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Reusable floating bottom-right '+' liquid glass droplet that morphs
 /// smoothly into a rounded-24 liquid glass card (matching Overview's FAB & morph card).
@@ -58,15 +59,17 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
   double _dragHeight = 64.0;
   double _dragTouchOffsetFromTop = 0.0;
 
-  static const LiquidGlassSettings _glassSettings = LiquidGlassSettings(
-    glassColor: Color(0x0AFFFFFF),
-    thickness: 24,
-    blur: 1.5,
-    chromaticAberration: 0.015,
-    saturation: 1.6,
-    lightIntensity: 0.15,
-    ambientStrength: 0.2,
-  );
+  static LiquidGlassSettings get _glassSettings => LiquidGlassSettings(
+        glassColor: AppColors.isLight
+            ? const Color(0x14FFFFFF)
+            : const Color(0x0AFFFFFF),
+        thickness: 24,
+        blur: 1.5,
+        chromaticAberration: 0.015,
+        saturation: AppColors.isLight ? 1.25 : 1.6,
+        lightIntensity: AppColors.isLight ? 0.28 : 0.15,
+        ambientStrength: AppColors.isLight ? 0.25 : 0.2,
+      );
 
   @override
   void initState() {
@@ -235,17 +238,17 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
                               ? Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.lock_outline_rounded,
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       size: 20,
                                     ),
                                     if (widget.limitBadgeText != null) ...[
                                       const SizedBox(height: 1),
                                       Text(
                                         widget.limitBadgeText!,
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w700,
                                           fontFamily: 'PlusJakartaSans',
@@ -254,9 +257,9 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
                                     ],
                                   ],
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.add_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   size: 28,
                                 ),
                         ),
@@ -271,9 +274,22 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
                   child: GestureDetector(
                     onTap: close,
                     behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.55 * t),
-                    ),
+                    child: AppColors.isLight
+                        ? ClipRect(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: 1.8 * t,
+                                sigmaY: 1.8 * t,
+                              ),
+                              child: Container(
+                                color: const Color(0xFFF3F2EE)
+                                    .withValues(alpha: 0.28 * t),
+                              ),
+                            ),
+                          )
+                        : Container(
+                            color: Colors.black.withValues(alpha: 0.55 * t),
+                          ),
                   ),
                 ),
                 Positioned(
@@ -286,7 +302,9 @@ class _FloatingPlusMorphState extends State<FloatingPlusMorph>
                       borderRadius: BorderRadius.circular(currentRadius),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.42 * t),
+                          color: Colors.black.withValues(
+                            alpha: (AppColors.isLight ? 0.14 : 0.42) * t,
+                          ),
                           blurRadius: 24,
                           offset: Offset(0, 6 * t),
                         ),

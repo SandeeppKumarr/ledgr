@@ -46,6 +46,7 @@ class VaultRepository {
   final List<RecurringRule> _recurringRules = [];
   final List<SplitEntry> _splitEntries = [];
   final List<SavingsGoal> _savingsGoals = [];
+  bool _extrasSeeded = false;
 
   List<RecurringRule> get recurringRules => List.unmodifiable(_recurringRules);
   List<SplitEntry> get splitEntries => List.unmodifiable(_splitEntries);
@@ -130,6 +131,7 @@ class VaultRepository {
             _recurringRules.clear();
             _splitEntries.clear();
             _savingsGoals.clear();
+            _extrasSeeded = data['extrasSeeded'] == true;
 
             if (data['recurringRules'] is List) {
               for (final r in data['recurringRules']) {
@@ -225,6 +227,12 @@ class VaultRepository {
         await _persist();
       } else if (_expenseCategories.isEmpty || _incomeCategories.isEmpty) {
         _seedDefaultCategories();
+        await _persist();
+      } else if (!_extrasSeeded &&
+          _recurringRules.isEmpty &&
+          _splitEntries.isEmpty &&
+          _savingsGoals.isEmpty) {
+        _seedSampleExtras();
         await _persist();
       }
 
@@ -578,6 +586,152 @@ class VaultRepository {
       'Refund': 0xFFA81D37,
       'Dividends': 0xFFA18CD1,
     });
+    _seedSampleExtras();
+  }
+
+  void _seedSampleExtras() {
+    if (_extrasSeeded) return;
+    _extrasSeeded = true;
+    final now = DateTime.now();
+    int dayOffset(int days, {int hour = 9}) =>
+        DateTime(now.year, now.month, now.day + days, hour)
+            .millisecondsSinceEpoch;
+
+    final checkingId = _accounts.any((a) => a.id == 'acc_1')
+        ? 'acc_1'
+        : (_accounts.isNotEmpty ? _accounts.first.id : 'acc_1');
+    final cardId = _accounts.any((a) => a.id == 'acc_3')
+        ? 'acc_3'
+        : checkingId;
+
+    _recurringRules
+      ..clear()
+      ..addAll([
+        RecurringRule(
+          id: 'rec_netflix',
+          title: 'Netflix Family',
+          amountCents: 2299,
+          txType: 'EXPENSE',
+          category: 'Entertainment',
+          accountId: cardId,
+          frequency: 'MONTHLY',
+          nextDueMs: dayOffset(0, hour: 10),
+          note: '4K plan auto-bill',
+        ),
+        RecurringRule(
+          id: 'rec_rent',
+          title: 'Apartment Rent',
+          amountCents: 185000,
+          txType: 'EXPENSE',
+          category: 'Housing',
+          accountId: checkingId,
+          frequency: 'MONTHLY',
+          nextDueMs: dayOffset(4, hour: 9),
+          note: 'Equinox Tower lease',
+        ),
+        RecurringRule(
+          id: 'rec_spotify',
+          title: 'Spotify Duo',
+          amountCents: 1499,
+          txType: 'EXPENSE',
+          category: 'Entertainment',
+          accountId: cardId,
+          frequency: 'MONTHLY',
+          nextDueMs: dayOffset(11, hour: 8),
+        ),
+        RecurringRule(
+          id: 'rec_salary',
+          title: 'Acme Tech Payroll',
+          amountCents: 422500,
+          txType: 'INCOME',
+          category: 'Salary',
+          accountId: checkingId,
+          frequency: 'MONTHLY',
+          nextDueMs: dayOffset(3, hour: 9),
+        ),
+      ]);
+
+    _splitEntries
+      ..clear()
+      ..addAll([
+        SplitEntry(
+          id: 'spl_nobu',
+          title: 'Friday Dinner at Nobu',
+          totalCents: 18600,
+          paidByMe: true,
+          dateMs: dayOffset(-1, hour: 21),
+          category: 'Dining',
+          accountId: cardId,
+          shares: [
+            const SplitShare(personName: 'Maya', amountCents: 6200),
+            SplitShare(
+              personName: 'Arjun',
+              amountCents: 6200,
+              isSettled: true,
+              settledAtMs: dayOffset(0, hour: 11),
+            ),
+          ],
+        ),
+        SplitEntry(
+          id: 'spl_uber',
+          title: 'Airport Uber',
+          totalCents: 5400,
+          paidByMe: true,
+          dateMs: dayOffset(-3, hour: 7),
+          category: 'Travel',
+          accountId: cardId,
+          shares: const [
+            SplitShare(personName: 'Sam', amountCents: 2700),
+          ],
+        ),
+        SplitEntry(
+          id: 'spl_cabin',
+          title: 'Weekend Cabin',
+          totalCents: 32000,
+          paidByMe: false,
+          payerName: 'Alex',
+          dateMs: dayOffset(-5, hour: 18),
+          category: 'Travel',
+          shares: const [
+            SplitShare(personName: 'You → Alex', amountCents: 8000),
+          ],
+        ),
+      ]);
+
+    _savingsGoals
+      ..clear()
+      ..addAll([
+        SavingsGoal(
+          id: 'goal_emergency',
+          name: 'Emergency Fund',
+          targetCents: 1000000,
+          currentCents: 650000,
+          targetDateMs: dayOffset(180),
+          colorValue: 0xFF10B981,
+          iconKey: 'shield',
+          createdAtMs: dayOffset(-90),
+        ),
+        SavingsGoal(
+          id: 'goal_japan',
+          name: 'Japan Trip',
+          targetCents: 450000,
+          currentCents: 180000,
+          targetDateMs: dayOffset(240),
+          colorValue: 0xFF00F2FE,
+          iconKey: 'flight',
+          createdAtMs: dayOffset(-60),
+        ),
+        SavingsGoal(
+          id: 'goal_laptop',
+          name: 'New Laptop',
+          targetCents: 220000,
+          currentCents: 95000,
+          targetDateMs: dayOffset(120),
+          colorValue: 0xFFA18CD1,
+          iconKey: 'laptop',
+          createdAtMs: dayOffset(-30),
+        ),
+      ]);
   }
 
   Future<bool> addCategory(String name) => addExpenseCategory(name);
@@ -687,6 +841,7 @@ class VaultRepository {
       'recurringRules': _recurringRules.map((r) => r.toJson()).toList(),
       'splitEntries': _splitEntries.map((s) => s.toJson()).toList(),
       'savingsGoals': _savingsGoals.map((g) => g.toJson()).toList(),
+      'extrasSeeded': _extrasSeeded,
       'preferences': {
         'displayName': _displayName,
         'avatarIndex': _avatarIndex,
@@ -1437,6 +1592,7 @@ class VaultRepository {
     _recurringRules.clear();
     _splitEntries.clear();
     _savingsGoals.clear();
+    _extrasSeeded = false;
     _seedStarterData();
     await _persist();
   }

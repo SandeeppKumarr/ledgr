@@ -39,12 +39,15 @@ class BudgetsScreen extends StatefulWidget {
 class _BudgetsScreenState extends State<BudgetsScreen> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
+  final ScrollController _goalsScrollController = ScrollController();
+  final GlobalKey _goalsViewportKey = GlobalKey();
   _BudgetTab _activeSection = _BudgetTab.limits;
   _BudgetFilter _selectedFilter = _BudgetFilter.all;
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _goalsScrollController.dispose();
     super.dispose();
   }
 
@@ -226,7 +229,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                               child: Text(
                                 tab == _BudgetTab.limits
                                     ? 'Spending Limits'
-                                    : 'Goals (${widget.vaultState.savingsGoals.length})',
+                                    : 'Saving Goals (${widget.vaultState.savingsGoals.length})',
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: _activeSection == tab
@@ -248,15 +251,19 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               if (_activeSection == _BudgetTab.goals)
                 Expanded(
                   child: ClipRect(
-                    key: _viewportKey,
+                    key: _goalsViewportKey,
                     child: ScrollViewportBoundary(
-                      controller: _scrollController,
-                      viewportKey: _viewportKey,
+                      controller: _goalsScrollController,
+                      viewportKey: _goalsViewportKey,
                       child: SingleChildScrollView(
-                        controller: _scrollController,
+                        controller: _goalsScrollController,
                         physics: const BouncingScrollPhysics(),
                         padding: const EdgeInsets.only(bottom: 100),
-                        child: GoalsSection(vaultState: widget.vaultState),
+                        child: AnimatedBuilder(
+                          animation: widget.vaultState,
+                          builder: (_, __) =>
+                              GoalsSection(vaultState: widget.vaultState),
+                        ),
                       ),
                     ),
                   ),
