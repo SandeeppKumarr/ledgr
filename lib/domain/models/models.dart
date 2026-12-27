@@ -450,6 +450,8 @@ class RecurringRule {
   final bool isActive;
   final String note;
   final int? lastPaidMs;
+  final String? lastPaidTxId;
+  final int? previousDueMs;
 
   const RecurringRule({
     required this.id,
@@ -463,7 +465,11 @@ class RecurringRule {
     this.isActive = true,
     this.note = '',
     this.lastPaidMs,
+    this.lastPaidTxId,
+    this.previousDueMs,
   });
+
+  bool get canUnmarkPaid => lastPaidTxId != null && previousDueMs != null;
 
   bool get isIncome => txType.toUpperCase() == 'INCOME';
 
@@ -543,6 +549,9 @@ class RecurringRule {
     bool? isActive,
     String? note,
     int? lastPaidMs,
+    String? lastPaidTxId,
+    int? previousDueMs,
+    bool clearLastPaid = false,
   }) {
     return RecurringRule(
       id: id ?? this.id,
@@ -555,7 +564,10 @@ class RecurringRule {
       nextDueMs: nextDueMs ?? this.nextDueMs,
       isActive: isActive ?? this.isActive,
       note: note ?? this.note,
-      lastPaidMs: lastPaidMs ?? this.lastPaidMs,
+      lastPaidMs: clearLastPaid ? null : (lastPaidMs ?? this.lastPaidMs),
+      lastPaidTxId: clearLastPaid ? null : (lastPaidTxId ?? this.lastPaidTxId),
+      previousDueMs:
+          clearLastPaid ? null : (previousDueMs ?? this.previousDueMs),
     );
   }
 
@@ -571,6 +583,8 @@ class RecurringRule {
         'isActive': isActive,
         'note': note,
         'lastPaidMs': lastPaidMs,
+        'lastPaidTxId': lastPaidTxId,
+        'previousDueMs': previousDueMs,
       };
 
   factory RecurringRule.fromJson(Map<String, dynamic> json) => RecurringRule(
@@ -586,6 +600,8 @@ class RecurringRule {
         isActive: json['isActive'] as bool? ?? true,
         note: json['note'] as String? ?? '',
         lastPaidMs: json['lastPaidMs'] as int?,
+        lastPaidTxId: json['lastPaidTxId'] as String?,
+        previousDueMs: json['previousDueMs'] as int?,
       );
 }
 

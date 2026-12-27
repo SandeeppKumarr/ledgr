@@ -445,6 +445,12 @@ class VaultState extends ChangeNotifier {
     return tx;
   }
 
+  Future<bool> unmarkRecurringPaid(String id) async {
+    final ok = await _repository.unmarkRecurringPaid(id);
+    if (ok) await refresh();
+    return ok;
+  }
+
   Future<bool> skipRecurringCycle(String id) async {
     final ok = await _repository.skipRecurringCycle(id);
     if (ok) notifyListeners();

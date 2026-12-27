@@ -1664,11 +1664,32 @@ class VaultRepository {
     _transactions.add(tx);
     _recurringRules[idx] = rule.copyWith(
       lastPaidMs: nowMs,
+      lastPaidTxId: tx.id,
+      previousDueMs: rule.nextDueMs,
       nextDueMs: RecurringRule.advanceDueMs(rule.nextDueMs, rule.frequency),
     );
     _invalidateCaches();
     await _persist();
     return tx;
+  }
+
+  /// Reverts the most recent Mark Paid action: deletes the auto-logged
+  /// transaction (restoring account balance) and restores previousDueMs.
+  Future<bool> unmarkRecurringPaid(String id) async {
+    final idx = _recurringRules.indexWhere((r) => r.id == id);
+    if (idx == -1) return false;
+    final rule = _recurringRules[idx];
+    if (!rule.canUnmarkPaid) return false;
+
+    final txId = rule.lastPaidTxId!;
+    _transactions.removeWhere((t) => t.id == txId);
+    _recurringRules[idx] = rule.copyWith(
+      nextDueMs: rule.previousDueMs!,
+      clearLastPaid: true,
+    );
+    _invalidateCaches();
+    await _persist();
+    return true;
   }
 
   Future<bool> skipRecurringCycle(String id) async {

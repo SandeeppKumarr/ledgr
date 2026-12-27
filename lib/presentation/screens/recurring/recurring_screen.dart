@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,9 +12,14 @@ import '../../../state/vault_state.dart';
 import '../../widgets/ambient_glow_orbs.dart';
 import '../../widgets/floating_plus_morph.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/ledgr_toast.dart';
+import '../overview/widgets/delete_confirm_sheet.dart';
 import '../transactions/widgets/category_selector_bar.dart';
+import 'widgets/log_recurring_sheet.dart';
 
 enum _RecurringFilter { all, due, active, paused }
+
+enum _RecurringMorphMode { form, confirmMarkPaid, confirmUnmark, confirmDelete }
 
 class RecurringScreen extends StatefulWidget {
   final VaultState vaultState;
@@ -27,15 +33,26 @@ class RecurringScreen extends StatefulWidget {
   State<RecurringScreen> createState() => _RecurringScreenState();
 }
 
-class _RecurringScreenState extends State<RecurringScreen> {
+class _RecurringScreenState extends State<RecurringScreen>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _viewportKey = GlobalKey();
   final FloatingPlusMorphController _morphController =
       FloatingPlusMorphController();
-  RecurringRule? _editingRule;
-  _RecurringFilter _filter = _RecurringFilter.all;
+  final ValueNotifier<String?> _openSwipeId = ValueNotifier<String?>(null);
 
-  static LiquidGlassSettings get _headerGlassSettings => LiquidGlassSettings(
+  late final AnimationController _dialController;
+  late final Animation<double> _dialRotation;
+  late final Animation<double> _pill1Anim;
+  late final Animation<double> _pill2Anim;
+  bool _isDialOpen = false;
+
+  _RecurringFilter _filter = _RecurringFilter.all;
+  _RecurringMorphMode _morphMode = _RecurringMorphMode.form;
+  RecurringRule? _activeRule;
+  bool _newIsIncome = false;
+
+  static LiquidGlassSettings get _glassSettings => LiquidGlassSettings(
         glassColor: AppColors.isLight
             ? const Color(0x14FFFFFF)
             : const Color(0x0AFFFFFF),
@@ -48,85 +65,143 @@ class _RecurringScreenState extends State<RecurringScreen> {
       );
 
   @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _showToast({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    String? subtitle,
-  }) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(icon, size: 18, color: iconColor),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 11.5,
-                        color: AppColors.ink(0.62),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: AppColors.sheetSurface,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: AppColors.ink(0.14), width: 1.0),
-        ),
-        duration: const Duration(seconds: 3),
-      ),
+  void initState() {
+    super.initState();
+    _dialController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 220),
+    );
+    _dialRotation = Tween<double>(begin: 0.0, end: 0.125).animate(
+      CurvedAnimation(parent: _dialController, curve: Curves.easeOutBack),
+    );
+    _pill1Anim = CurvedAnimation(
+      parent: _dialController,
+      curve: const Interval(0.0, 0.78, curve: Curves.easeOutBack),
+    );
+    _pill2Anim = CurvedAnimation(
+      parent: _dialController,
+      curve: const Interval(0.18, 1.0, curve: Curves.easeOutBack),
     );
   }
 
-  Future<void> _markPaid(RecurringRule rule) async {
+  @override
+  void dispose() {
+    _dialController.dispose();
+    _scrollController.dispose();
+    _openSwipeId.dispose();
+    super.dispose();
+  }
+
+  void _toggleDial() {
+    VaultHaptics.light();
+    setState(() {
+      _isDialOpen = !_isDialOpen;
+      if (_isDialOpen) {
+        _openSwipeId.value = null;
+        _dialController.forward();
+      } else {
+        _dialController.reverse();
+      }
+    });
+  }
+
+  void _closeDial() {
+    if (!_isDialOpen) return;
+    setState(() => _isDialOpen = false);
+    _dialController.reverse();
+  }
+
+  void _openCreateForm({required bool isIncome}) {
+    _closeDial();
+    setState(() {
+      _morphMode = _RecurringMorphMode.form;
+      _activeRule = null;
+      _newIsIncome = isIncome;
+    });
+    _morphController.open();
+  }
+
+  void _openEditForm(RecurringRule rule) {
+    _closeDial();
+    setState(() {
+      _morphMode = _RecurringMorphMode.form;
+      _activeRule = rule;
+      _newIsIncome = rule.isIncome;
+    });
+    _morphController.open();
+  }
+
+  void _confirmMarkPaid(RecurringRule rule) {
+    _closeDial();
+    VaultHaptics.light();
+    setState(() {
+      _morphMode = _RecurringMorphMode.confirmMarkPaid;
+      _activeRule = rule;
+    });
+    _morphController.open();
+  }
+
+  void _confirmUnmark(RecurringRule rule) {
+    _closeDial();
+    VaultHaptics.light();
+    setState(() {
+      _morphMode = _RecurringMorphMode.confirmUnmark;
+      _activeRule = rule;
+    });
+    _morphController.open();
+  }
+
+  void _confirmDelete(RecurringRule rule) {
+    _closeDial();
+    VaultHaptics.light();
+    setState(() {
+      _morphMode = _RecurringMorphMode.confirmDelete;
+      _activeRule = rule;
+    });
+    _morphController.open();
+  }
+
+  Future<void> _executeMarkPaid(RecurringRule rule) async {
     VaultHaptics.medium();
     final tx = await widget.vaultState.markRecurringPaid(rule.id);
     if (!mounted) return;
     if (tx == null) {
-      _showToast(
+      LedgrToast.show(
+        context,
         icon: Icons.error_outline_rounded,
         iconColor: AppColors.coralText,
         title: 'Add an active account first',
-        subtitle: 'Recurring entries need an account to post to.',
+        subtitle: 'Recurring entries need an account to log to.',
       );
       return;
     }
-    final accName = widget.vaultState.findAccountById(tx.accountId)?.name ?? 'Account';
-    _showToast(
+    final accName =
+        widget.vaultState.findAccountById(tx.accountId)?.name ?? 'Account';
+    LedgrToast.show(
+      context,
       icon: Icons.check_circle_rounded,
       iconColor: AppColors.emerald,
-      title: 'Marked "${rule.title}" Paid',
+      title: rule.isIncome
+          ? 'Recorded "${rule.title}"'
+          : 'Marked "${rule.title}" Paid',
       subtitle:
-          '${CurrencyFormatter.formatCents(rule.amountCents)} logged to $accName · next cycle scheduled',
+          '${CurrencyFormatter.formatCents(rule.amountCents)} → $accName',
+      actionLabel: 'UNMARK',
+      onAction: () => _executeUnmark(rule.id, rule.title),
+    );
+  }
+
+  Future<void> _executeUnmark(String ruleId, String title) async {
+    VaultHaptics.light();
+    final ok = await widget.vaultState.unmarkRecurringPaid(ruleId);
+    if (!mounted || !ok) return;
+    LedgrToast.show(
+      context,
+      icon: Icons.undo_rounded,
+      iconColor: AppColors.textPrimary,
+      title: 'Unmarked "$title"',
+      subtitle: 'Removed logged entry and restored previous due date.',
     );
   }
 
@@ -134,375 +209,741 @@ class _RecurringScreenState extends State<RecurringScreen> {
     VaultHaptics.light();
     await widget.vaultState.skipRecurringCycle(rule.id);
     if (!mounted) return;
-    _showToast(
+    LedgrToast.show(
+      context,
       icon: Icons.fast_forward_rounded,
       iconColor: AppColors.textSecondary,
       title: 'Skipped "${rule.title}"',
-      subtitle: 'Moved due date to next ${rule.frequencyLabel.toLowerCase()} cycle.',
+      subtitle:
+          'Moved due date to next ${rule.frequencyLabel.toLowerCase()} cycle.',
     );
   }
 
-  void _openRuleSheet({RecurringRule? existing}) {
-    VaultHaptics.light();
-    setState(() => _editingRule = existing);
-    _morphController.open();
+  double get _morphCardHeight {
+    switch (_morphMode) {
+      case _RecurringMorphMode.form:
+        return LogRecurringSheet.targetHeight;
+      case _RecurringMorphMode.confirmMarkPaid:
+      case _RecurringMorphMode.confirmUnmark:
+      case _RecurringMorphMode.confirmDelete:
+        return 178.0;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          const AmbientGlowOrbs(),
-          SafeArea(
-            bottom: false,
-            child: AnimatedBuilder(
-              animation: widget.vaultState,
-              builder: (context, _) {
-                final rules = widget.vaultState.recurringRules;
-                final now = DateTime.now();
+    return ValueListenableBuilder<bool>(
+      valueListenable: _morphController.isOpenNotifier,
+      builder: (context, isCardOpen, child) {
+        return PopScope(
+          canPop: !isCardOpen && !_isDialOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              if (isCardOpen) {
+                _morphController.close();
+              } else if (_isDialOpen) {
+                _closeDial();
+              }
+            }
+          },
+          child: child!,
+        );
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Stack(
+          children: [
+            const AmbientGlowOrbs(),
+            SafeArea(
+              bottom: false,
+              child: AnimatedBuilder(
+                animation: widget.vaultState,
+                builder: (context, _) {
+                  final rules = widget.vaultState.recurringRules;
+                  final now = DateTime.now();
 
-                int monthlyOutCents = 0;
-                int monthlyInCents = 0;
-                int dueNowCount = 0;
-                int activeCount = 0;
-                int pausedCount = 0;
+                  int monthlyOutCents = 0;
+                  int monthlyInCents = 0;
+                  int activeOutCount = 0;
+                  int activeInCount = 0;
+                  int dueNowCount = 0;
+                  int activeCount = 0;
+                  int pausedCount = 0;
 
-                for (final r in rules) {
-                  if (r.isActive) {
-                    activeCount++;
-                    if (r.isIncome) {
-                      monthlyInCents += r.monthlyEquivalentCents;
+                  for (final r in rules) {
+                    if (r.isActive) {
+                      activeCount++;
+                      if (r.isIncome) {
+                        monthlyInCents += r.monthlyEquivalentCents;
+                        activeInCount++;
+                      } else {
+                        monthlyOutCents += r.monthlyEquivalentCents;
+                        activeOutCount++;
+                      }
+                      if (r.daysUntilDue(now) <= 0) dueNowCount++;
                     } else {
-                      monthlyOutCents += r.monthlyEquivalentCents;
+                      pausedCount++;
                     }
-                    if (r.daysUntilDue(now) <= 0) dueNowCount++;
-                  } else {
-                    pausedCount++;
                   }
-                }
 
-                final filtered = rules.where((r) {
-                  switch (_filter) {
-                    case _RecurringFilter.all:
-                      return true;
-                    case _RecurringFilter.due:
-                      return r.isActive && r.daysUntilDue(now) <= 0;
-                    case _RecurringFilter.active:
-                      return r.isActive;
-                    case _RecurringFilter.paused:
-                      return !r.isActive;
-                  }
-                }).toList()
-                  ..sort((a, b) {
-                    if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-                    return a.nextDueMs.compareTo(b.nextDueMs);
-                  });
+                  final filtered = rules.where((r) {
+                    switch (_filter) {
+                      case _RecurringFilter.all:
+                        return true;
+                      case _RecurringFilter.due:
+                        return r.isActive && r.daysUntilDue(now) <= 0;
+                      case _RecurringFilter.active:
+                        return r.isActive;
+                      case _RecurringFilter.paused:
+                        return !r.isActive;
+                    }
+                  }).toList()
+                    ..sort((a, b) {
+                      if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
+                      return a.nextDueMs.compareTo(b.nextDueMs);
+                    });
 
-                return Stack(
-                  children: [
-                    Column(
-                      children: [
-                        // Pinned Header (exact Accounts screen style)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                          child: Row(
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: _morphController.isOpenNotifier,
+                    builder: (context, isCardOpen, _) {
+                      return Stack(
+                        children: [
+                          Column(
                             children: [
-                              AdaptiveLiquidGlassLayer(
-                                settings: _headerGlassSettings,
-                                quality: GlassQuality.premium,
-                                child: GlassButton.custom(
-                                  onTap: () {
-                                    VaultHaptics.light();
-                                    Navigator.of(context).pop();
-                                  },
-                                  width: 40,
-                                  height: 40,
-                                  shape: const LiquidOval(),
-                                  settings: _headerGlassSettings,
-                                  quality: GlassQuality.premium,
-                                  ambientBaseLight: 0.0,
-                                  glowRadius: 0.0,
-                                  glowOpacity: 0.0,
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.arrow_back_ios_new_rounded,
-                                      color: AppColors.textPrimary,
-                                      size: 16,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'Recurring',
-                                  style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                    color: AppColors.textPrimary,
-                                    fontFamily: 'PlusJakartaSans',
-                                  ),
-                                ),
-                              ),
-                              AdaptiveLiquidGlassLayer(
-                                settings: _headerGlassSettings,
-                                quality: GlassQuality.premium,
-                                child: AdaptiveGlass.grouped(
-                                  shape: const LiquidRoundedRectangle(
-                                    borderRadius: 16,
-                                  ),
-                                  quality: GlassQuality.premium,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    child: Text(
-                                      '$activeCount active ${activeCount == 1 ? 'rule' : 'rules'}',
-                                      style: TextStyle(
-                                        color: AppColors.textPrimary,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        fontFamily: 'PlusJakartaSans',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // Scrollable Content
-                        Expanded(
-                          child: ClipRect(
-                            key: _viewportKey,
-                            child: ScrollViewportBoundary(
-                              controller: _scrollController,
-                              viewportKey: _viewportKey,
-                              child: ListView(
-                                controller: _scrollController,
-                                physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  4,
-                                  16,
-                                  108,
-                                ),
-                            children: [
-                              // Hero Run-Rate Card
-                              GlassCard(
-                                borderRadius: 24,
-                                padding: const EdgeInsets.all(18),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'MONTHLY COMMITMENTS',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.2,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                        if (dueNowCount > 0)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 9,
-                                              vertical: 3.5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.amber
-                                                  .withValues(alpha: 0.14),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: AppColors.amber
-                                                    .withValues(alpha: 0.40),
-                                                width: 0.9,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              '$dueNowCount due now',
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.amber,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      CurrencyFormatter.formatCents(monthlyOutCents),
-                                      style: TextStyle(
-                                        fontSize: 30,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -1.0,
-                                        color: AppColors.textPrimary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Row(
-                                      children: [
-                                        _MiniMetric(
-                                          label: 'ACTIVE',
-                                          value: '$activeCount',
-                                        ),
-                                        const SizedBox(width: 18),
-                                        _MiniMetric(
-                                          label: 'INCOME / MO',
-                                          value: CurrencyFormatter.formatCents(
-                                            monthlyInCents,
-                                          ),
-                                          valueColor: monthlyInCents > 0
-                                              ? AppColors.emerald
-                                              : null,
-                                        ),
-                                        const SizedBox(width: 18),
-                                        _MiniMetric(
-                                          label: 'PAUSED',
-                                          value: '$pausedCount',
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: 14),
-
-                              // Filter Pills
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
+                              // 1. Pinned Header (Exact Accounts Screen Style)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 12, 16, 10),
                                 child: Row(
                                   children: [
-                                    _FilterPill(
-                                      label: 'All (${rules.length})',
-                                      selected: _filter == _RecurringFilter.all,
-                                      onTap: () => setState(
-                                        () => _filter = _RecurringFilter.all,
+                                    AdaptiveLiquidGlassLayer(
+                                      settings: _glassSettings,
+                                      quality: GlassQuality.premium,
+                                      child: GlassButton.custom(
+                                        onTap: () {
+                                          VaultHaptics.light();
+                                          Navigator.of(context).pop();
+                                        },
+                                        width: 40,
+                                        height: 40,
+                                        shape: const LiquidOval(),
+                                        settings: _glassSettings,
+                                        quality: GlassQuality.premium,
+                                        ambientBaseLight: 0.0,
+                                        glowRadius: 0.0,
+                                        glowOpacity: 0.0,
+                                        child: Center(
+                                          child: Icon(
+                                            Icons.arrow_back_ios_new_rounded,
+                                            color: AppColors.textPrimary,
+                                            size: 16,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    _FilterPill(
-                                      label: 'Due ($dueNowCount)',
-                                      selected: _filter == _RecurringFilter.due,
-                                      accent: AppColors.amber,
-                                      onTap: () => setState(
-                                        () => _filter = _RecurringFilter.due,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        'Recurring',
+                                        style: TextStyle(
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.4,
+                                          color: AppColors.textPrimary,
+                                          fontFamily: 'PlusJakartaSans',
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    _FilterPill(
-                                      label: 'Active ($activeCount)',
-                                      selected:
-                                          _filter == _RecurringFilter.active,
-                                      onTap: () => setState(
-                                        () => _filter = _RecurringFilter.active,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _FilterPill(
-                                      label: 'Paused ($pausedCount)',
-                                      selected:
-                                          _filter == _RecurringFilter.paused,
-                                      onTap: () => setState(
-                                        () => _filter = _RecurringFilter.paused,
+                                    AdaptiveLiquidGlassLayer(
+                                      settings: _glassSettings,
+                                      quality: GlassQuality.premium,
+                                      child: AdaptiveGlass.grouped(
+                                        shape: const LiquidRoundedRectangle(
+                                          borderRadius: 16,
+                                        ),
+                                        quality: GlassQuality.premium,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          child: Text(
+                                            '$activeCount active ${activeCount == 1 ? 'rule' : 'rules'}',
+                                            style: TextStyle(
+                                              color: AppColors.textPrimary,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              fontFamily: 'PlusJakartaSans',
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
 
-                              const SizedBox(height: 14),
+                              // 2. Scrollable Content
+                              Expanded(
+                                child: ClipRect(
+                                  key: _viewportKey,
+                                  child: ScrollViewportBoundary(
+                                    controller: _scrollController,
+                                    viewportKey: _viewportKey,
+                                    child: ListView(
+                                      controller: _scrollController,
+                                      physics: const BouncingScrollPhysics(),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        4,
+                                        16,
+                                        108,
+                                      ),
+                                      children: [
+                                        // Top 2-Column Summary Card (Committed Left | Income Right)
+                                        GlassCard(
+                                          borderRadius: 24,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 18,
+                                            vertical: 16,
+                                          ),
+                                          child: IntrinsicHeight(
+                                            child: Row(
+                                              children: [
+                                                // LEFT: Monthly Committed
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        'MONTHLY COMMITTED',
+                                                        style: TextStyle(
+                                                          fontSize: 9.8,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          letterSpacing: 1.0,
+                                                          color: AppColors
+                                                              .textSecondary,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 6),
+                                                      FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child: Text(
+                                                          CurrencyFormatter
+                                                              .formatCents(
+                                                            monthlyOutCents,
+                                                          ),
+                                                          style: TextStyle(
+                                                            fontSize: 22,
+                                                            fontWeight:
+                                                                FontWeight.w800,
+                                                            letterSpacing: -0.7,
+                                                            color: AppColors
+                                                                .textPrimary,
+                                                            fontFeatures: const [
+                                                              FontFeature
+                                                                  .tabularFigures(),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 5),
+                                                      Row(
+                                                        children: [
+                                                          Text(
+                                                            '$activeOutCount ${activeOutCount == 1 ? 'bill' : 'bills'}',
+                                                            style: TextStyle(
+                                                              fontSize: 11.2,
+                                                              color: AppColors
+                                                                  .textMuted,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                            ),
+                                                          ),
+                                                          if (dueNowCount >
+                                                              0) ...[
+                                                            const SizedBox(
+                                                              width: 6,
+                                                            ),
+                                                            Container(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                horizontal: 6,
+                                                                vertical: 1.5,
+                                                              ),
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: AppColors
+                                                                    .amber
+                                                                    .withValues(
+                                                                  alpha: 0.16,
+                                                                ),
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                  6,
+                                                                ),
+                                                              ),
+                                                              child: Text(
+                                                                '$dueNowCount due',
+                                                                style:
+                                                                    TextStyle(
+                                                                  fontSize: 9.8,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color: AppColors
+                                                                      .amber,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                // Hairline Divider
+                                                Container(
+                                                  width: 1,
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 4,
+                                                  ),
+                                                  color: AppColors.ink(0.10),
+                                                ),
+                                                // RIGHT: Monthly Income
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.end,
+                                                    children: [
+                                                      Text(
+                                                        'MONTHLY INCOME',
+                                                        style: TextStyle(
+                                                          fontSize: 9.8,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          letterSpacing: 1.0,
+                                                          color: AppColors
+                                                              .textSecondary,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 6),
+                                                      FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        alignment: Alignment
+                                                            .centerRight,
+                                                        child: Text(
+                                                          CurrencyFormatter
+                                                              .formatCents(
+                                                            monthlyInCents,
+                                                            showSign:
+                                                                monthlyInCents >
+                                                                    0,
+                                                          ),
+                                                          style: TextStyle(
+                                                            fontSize: 22,
+                                                            fontWeight:
+                                                                FontWeight.w800,
+                                                            letterSpacing: -0.7,
+                                                            color: monthlyInCents >
+                                                                    0
+                                                                ? AppColors
+                                                                    .emerald
+                                                                : AppColors
+                                                                    .textPrimary,
+                                                            fontFeatures: const [
+                                                              FontFeature
+                                                                  .tabularFigures(),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 5),
+                                                      Text(
+                                                        '$activeInCount recurring · $pausedCount paused',
+                                                        style: TextStyle(
+                                                          fontSize: 11.2,
+                                                          color: AppColors
+                                                              .textMuted,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
 
-                              if (filtered.isEmpty)
-                                _buildEmptyState(rules.isEmpty)
-                              else
-                                ...filtered.map(
-                                  (rule) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: _RecurringRuleCard(
-                                      rule: rule,
-                                      accountName: widget.vaultState
-                                              .findAccountById(rule.accountId)
-                                              ?.name ??
-                                          'Archived',
-                                      now: now,
-                                      onMarkPaid: () => _markPaid(rule),
-                                      onSkip: () => _skipCycle(rule),
-                                      onToggleActive: () {
-                                        VaultHaptics.light();
-                                        widget.vaultState
-                                            .toggleRecurringActive(rule.id);
-                                      },
-                                      onEdit: () =>
-                                          _openRuleSheet(existing: rule),
+                                        const SizedBox(height: 14),
+
+                                        // Filter Pills
+                                        SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          child: Row(
+                                            children: [
+                                              _FilterPill(
+                                                label: 'All (${rules.length})',
+                                                selected: _filter ==
+                                                    _RecurringFilter.all,
+                                                onTap: () => setState(
+                                                  () => _filter =
+                                                      _RecurringFilter.all,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              _FilterPill(
+                                                label: 'Due ($dueNowCount)',
+                                                selected: _filter ==
+                                                    _RecurringFilter.due,
+                                                accent: AppColors.amber,
+                                                onTap: () => setState(
+                                                  () => _filter =
+                                                      _RecurringFilter.due,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              _FilterPill(
+                                                label: 'Active ($activeCount)',
+                                                selected: _filter ==
+                                                    _RecurringFilter.active,
+                                                onTap: () => setState(
+                                                  () => _filter =
+                                                      _RecurringFilter.active,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              _FilterPill(
+                                                label: 'Paused ($pausedCount)',
+                                                selected: _filter ==
+                                                    _RecurringFilter.paused,
+                                                onTap: () => setState(
+                                                  () => _filter =
+                                                      _RecurringFilter.paused,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 14),
+
+                                        if (filtered.isEmpty)
+                                          _buildEmptyState(rules.isEmpty)
+                                        else
+                                          GlassCard(
+                                            borderRadius: 24,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 6,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                for (int i = 0;
+                                                    i < filtered.length;
+                                                    i++) ...[
+                                                  _SwipeableRecurringTile(
+                                                    rule: filtered[i],
+                                                    accountName: widget
+                                                            .vaultState
+                                                            .findAccountById(
+                                                              filtered[i]
+                                                                  .accountId,
+                                                            )
+                                                            ?.name ??
+                                                        'Archived',
+                                                    now: now,
+                                                    openIdNotifier:
+                                                        _openSwipeId,
+                                                    onMarkPaid: () =>
+                                                        _confirmMarkPaid(
+                                                      filtered[i],
+                                                    ),
+                                                    onUnmark: () =>
+                                                        _confirmUnmark(
+                                                      filtered[i],
+                                                    ),
+                                                    onSkip: () =>
+                                                        _skipCycle(filtered[i]),
+                                                    onToggleActive: () {
+                                                      VaultHaptics.light();
+                                                      widget.vaultState
+                                                          .toggleRecurringActive(
+                                                        filtered[i].id,
+                                                      );
+                                                    },
+                                                    onEdit: () => _openEditForm(
+                                                      filtered[i],
+                                                    ),
+                                                    onDelete: () =>
+                                                        _confirmDelete(
+                                                      filtered[i],
+                                                    ),
+                                                  ),
+                                                  if (i < filtered.length - 1)
+                                                    Divider(
+                                                      height: 1,
+                                                      thickness: 0.6,
+                                                      color: AppColors.ink(
+                                                        0.07,
+                                                      ),
+                                                      indent: 58,
+                                                      endIndent: 10,
+                                                    ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),
+                              ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
-                      ],
-                    ),
-                    // Single Floating Bottom-Right '+' Droplet (exact Accounts screen style)
-                    FloatingPlusMorph(
-                      controller: _morphController,
-                      onFabTap: () => _openRuleSheet(),
-                      cardHeight: 540.0,
-                      cardBuilder: (close) => _RecurringFormSheet(
-                        key: ValueKey(_editingRule?.id ?? 'new_rec'),
-                        vaultState: widget.vaultState,
-                        existing: _editingRule,
-                        isEmbedded: true,
-                        onClose: close,
-                        onSaved: (isNew, rule) {
-                          _showToast(
-                            icon: Icons.event_repeat_rounded,
-                            iconColor: AppColors.emerald,
-                            title: isNew
-                                ? 'Added "${rule.title}"'
-                                : 'Updated "${rule.title}"',
-                            subtitle:
-                                '${CurrencyFormatter.formatCents(rule.amountCents)} · ${rule.frequencyLabel}',
-                          );
-                        },
-                        onDeleted: (rule) {
-                          _showToast(
-                            icon: Icons.delete_outline_rounded,
-                            iconColor: AppColors.coralText,
-                            title: 'Deleted "${rule.title}"',
-                            subtitle:
-                                'Past logged transactions remain in your Ledger.',
-                          );
-                        },
+
+                          // 3. Speed-Dial Scrim & 2 Glass Pills (Commitment | Income)
+                          if (_isDialOpen && !isCardOpen) ...[
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: _closeDial,
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  color: Colors.black.withValues(
+                                    alpha: AppColors.isLight ? 0.14 : 0.36,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            _buildDialPill(
+                              animation: _pill2Anim,
+                              bottom: 148,
+                              label: 'Income',
+                              icon: Icons.arrow_downward_rounded,
+                              onTap: () => _openCreateForm(isIncome: true),
+                            ),
+                            _buildDialPill(
+                              animation: _pill1Anim,
+                              bottom: 94,
+                              label: 'Commitment',
+                              icon: Icons.event_repeat_rounded,
+                              onTap: () => _openCreateForm(isIncome: false),
+                            ),
+                          ],
+
+                          // 4. Unified FloatingPlusMorph (Hosts rotating '+' dial trigger + Form/Confirm flyers!)
+                          FloatingPlusMorph(
+                            controller: _morphController,
+                            onFabTap: _toggleDial,
+                            cardHeight: _morphCardHeight,
+                            cardBuilder: (close) => _buildMorphCard(close),
+                          ),
+
+                          // Rotating '+' / '×' icon overlay on top of closed FAB when dial is open
+                          if (_isDialOpen && !isCardOpen)
+                            Positioned(
+                              right: 16,
+                              bottom: 20,
+                              child: GestureDetector(
+                                onTap: _toggleDial,
+                                child: SizedBox(
+                                  width: 64,
+                                  height: 64,
+                                  child: Center(
+                                    child: AnimatedBuilder(
+                                      animation: _dialRotation,
+                                      builder: (_, __) => Transform.rotate(
+                                        angle:
+                                            _dialRotation.value * 2 * math.pi,
+                                        child: Icon(
+                                          Icons.add_rounded,
+                                          size: 28,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDialPill({
+    required Animation<double> animation,
+    required double bottom,
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Positioned(
+      right: 16,
+      bottom: bottom,
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (context, child) {
+          final val = animation.value.clamp(0.0, 1.15);
+          return Opacity(
+            opacity: val.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(0, (1.0 - val) * 18.0),
+              child: Transform.scale(
+                scale: (0.78 + 0.22 * val).clamp(0.0, 1.08),
+                alignment: Alignment.centerRight,
+                child: child,
+              ),
+            ),
+          );
+        },
+        child: GestureDetector(
+          onTap: onTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.isLight
+                      ? const Color(0xCCF7F6F3)
+                      : const Color(0xC2141822),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: AppColors.ink(0.18),
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 17, color: AppColors.textPrimary),
+                    const SizedBox(width: 8),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
-                );
-              },
+                ),
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  Widget _buildMorphCard(VoidCallback close) {
+    final rule = _activeRule;
+    switch (_morphMode) {
+      case _RecurringMorphMode.form:
+        return LogRecurringSheet(
+          key: ValueKey(rule?.id ?? 'new_rec_$_newIsIncome'),
+          vaultState: widget.vaultState,
+          isIncome: _newIsIncome,
+          existing: rule,
+          onClose: close,
+          onSaved: (isNew, saved) {
+            LedgrToast.show(
+              context,
+              icon: Icons.event_repeat_rounded,
+              iconColor: AppColors.emerald,
+              title: isNew
+                  ? 'Added "${saved.title}"'
+                  : 'Updated "${saved.title}"',
+              subtitle:
+                  '${CurrencyFormatter.formatCents(saved.amountCents)} · ${saved.frequencyLabel}',
+            );
+          },
+        );
+      case _RecurringMorphMode.confirmMarkPaid:
+        if (rule == null) return const SizedBox.shrink();
+        final accName =
+            widget.vaultState.findAccountById(rule.accountId)?.name ??
+                'active account';
+        final nextDue = DateTime.fromMillisecondsSinceEpoch(
+          RecurringRule.advanceDueMs(rule.nextDueMs, rule.frequency),
+        );
+        return _ConfirmActionSheet(
+          title: rule.isIncome
+              ? 'Record "${rule.title}"?'
+              : 'Mark "${rule.title}" paid?',
+          message:
+              'Logs ${CurrencyFormatter.formatCents(rule.amountCents)} to $accName and moves next due date to ${DateFormat('MMM d').format(nextDue)}.',
+          confirmLabel: rule.isIncome ? 'Record' : 'Mark Paid',
+          confirmColor: AppColors.emerald,
+          onCancel: close,
+          onConfirm: () {
+            close();
+            _executeMarkPaid(rule);
+          },
+        );
+      case _RecurringMorphMode.confirmUnmark:
+        if (rule == null) return const SizedBox.shrink();
+        return _ConfirmActionSheet(
+          title: 'Unmark "${rule.title}"?',
+          message:
+              'Removes the last auto-logged entry from your Ledger, restores the account balance, and reverts the due date.',
+          confirmLabel: 'Unmark',
+          confirmColor: AppColors.amber,
+          onCancel: close,
+          onConfirm: () {
+            close();
+            _executeUnmark(rule.id, rule.title);
+          },
+        );
+      case _RecurringMorphMode.confirmDelete:
+        if (rule == null) return const SizedBox.shrink();
+        return DeleteConfirmSheet(
+          key: ValueKey('del_rec_${rule.id}'),
+          title: 'Delete "${rule.title}"?',
+          message:
+              'Removes this recurring rule. Any past transactions already logged stay in your Ledger.',
+          onCancel: close,
+          onConfirm: () async {
+            close();
+            VaultHaptics.medium();
+            await widget.vaultState.deleteRecurringRule(rule.id);
+            if (!mounted) return;
+            LedgrToast.show(
+              context,
+              icon: Icons.delete_outline_rounded,
+              iconColor: AppColors.coralText,
+              title: 'Deleted "${rule.title}"',
+              subtitle: 'Past logged entries remain in Ledger.',
+            );
+          },
+        );
+    }
   }
 
   Widget _buildEmptyState(bool noRulesAtAll) {
@@ -537,7 +978,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
           const SizedBox(height: 6),
           Text(
             noRulesAtAll
-                ? 'Track subscriptions, rent, SIPs, or salary. Tap + in the bottom-right to add your first rule.'
+                ? 'Tap + in the bottom-right to add a Commitment or Recurring Income.'
                 : 'Try switching filters above to see your other rules.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -552,35 +993,111 @@ class _RecurringScreenState extends State<RecurringScreen> {
   }
 }
 
-class _RecurringRuleCard extends StatelessWidget {
+/// Exact same swipe-left Edit & Delete glass droplet reveal as Overview's Recent Activity!
+class _SwipeableRecurringTile extends StatefulWidget {
   final RecurringRule rule;
   final String accountName;
   final DateTime now;
+  final ValueNotifier<String?> openIdNotifier;
   final VoidCallback onMarkPaid;
+  final VoidCallback onUnmark;
   final VoidCallback onSkip;
   final VoidCallback onToggleActive;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
-  const _RecurringRuleCard({
+  const _SwipeableRecurringTile({
     required this.rule,
     required this.accountName,
     required this.now,
+    required this.openIdNotifier,
     required this.onMarkPaid,
+    required this.onUnmark,
     required this.onSkip,
     required this.onToggleActive,
     required this.onEdit,
+    required this.onDelete,
   });
 
+  @override
+  State<_SwipeableRecurringTile> createState() =>
+      _SwipeableRecurringTileState();
+}
+
+class _SwipeableRecurringTileState extends State<_SwipeableRecurringTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  double _dragExtent = 0.0;
+  static const double _revealDistance = 96.0;
   static final DateFormat _shortDate = DateFormat('MMM d');
 
   @override
-  Widget build(BuildContext context) {
-    final days = rule.daysUntilDue(now);
-    final dueDate = DateTime.fromMillisecondsSinceEpoch(rule.nextDueMs);
-    final rawColor = Color(
-      rule.isIncome ? 0xFF10B981 : 0xFFA18CD1,
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 260),
     );
-    final accent = AppColors.adaptAccent(rawColor);
+    widget.openIdNotifier.addListener(_onOpenChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.openIdNotifier.removeListener(_onOpenChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onOpenChanged() {
+    if (widget.openIdNotifier.value != widget.rule.id &&
+        _controller.value > 0.0) {
+      _close();
+    }
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    widget.openIdNotifier.value = widget.rule.id;
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    setState(() {
+      _dragExtent += details.primaryDelta ?? 0.0;
+      if (_dragExtent > 0.0) {
+        _dragExtent = 0.0;
+      } else if (_dragExtent < -(_revealDistance + 20.0)) {
+        _dragExtent = -(_revealDistance + 20.0);
+      }
+      _controller.value = (-_dragExtent / _revealDistance).clamp(0.0, 1.0);
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0.0;
+    if (velocity < -250 || _dragExtent < -38.0) {
+      VaultHaptics.light();
+      _controller.animateTo(1.0, curve: Curves.easeOutCubic);
+      _dragExtent = -_revealDistance;
+      widget.openIdNotifier.value = widget.rule.id;
+    } else {
+      _close();
+    }
+  }
+
+  void _close() {
+    if (mounted) {
+      _controller.animateTo(0.0, curve: Curves.easeOutCubic);
+      setState(() => _dragExtent = 0.0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = widget.rule;
+    final days = rule.daysUntilDue(widget.now);
+    final dueDate = DateTime.fromMillisecondsSinceEpoch(rule.nextDueMs);
+    final accent = AppColors.adaptAccent(
+      Color(rule.isIncome ? 0xFF10B981 : 0xFFA18CD1),
+    );
 
     final String dueLabel;
     final Color dueColor;
@@ -601,679 +1118,446 @@ class _RecurringRuleCard extends StatelessWidget {
       dueColor = AppColors.textSecondary;
     }
 
-    return Opacity(
-      opacity: rule.isActive ? 1.0 : 0.62,
-      child: GlassCard(
-        borderRadius: 22,
-        padding: const EdgeInsets.all(16),
-        onTap: onEdit,
-        child: Column(
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final progress = _controller.value;
+        final offset = -progress * _revealDistance;
+
+        return Stack(
+          alignment: Alignment.centerRight,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accent.withValues(alpha: 0.14),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.28),
-                      width: 0.9,
+            Transform.translate(
+              offset: Offset(offset, 0),
+              child: GestureDetector(
+                onHorizontalDragStart: _onDragStart,
+                onHorizontalDragUpdate: _onDragUpdate,
+                onHorizontalDragEnd: _onDragEnd,
+                onTap: progress > 0.05 ? _close : null,
+                behavior: HitTestBehavior.opaque,
+                child: Opacity(
+                  opacity: rule.isActive ? 1.0 : 0.60,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
                     ),
-                  ),
-                  child: Icon(
-                    CategorySelectorBar.getCategoryIcon(rule.category),
-                    size: 20,
-                    color: accent,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        rule.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$accountName · ${rule.frequencyLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${rule.isIncome ? '+' : '-'}${CurrencyFormatter.formatCents(rule.amountCents)}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: rule.isIncome
-                            ? AppColors.emerald
-                            : AppColors.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      dueLabel,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: dueColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (rule.isActive) ...[
-                  Expanded(
-                    child: Material(
-                      color: AppColors.emerald.withValues(alpha: 0.14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: AppColors.emerald.withValues(alpha: 0.38),
-                          width: 0.9,
-                        ),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: onMarkPaid,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.check_rounded,
-                                size: 16,
-                                color: AppColors.emerald,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                rule.isIncome ? 'Record Received' : 'Mark Paid',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.emerald,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _SmallActionChip(
-                    icon: Icons.fast_forward_rounded,
-                    tooltip: 'Skip Cycle',
-                    onTap: onSkip,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                _SmallActionChip(
-                  icon: rule.isActive
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  tooltip: rule.isActive ? 'Pause' : 'Resume',
-                  onTap: onToggleActive,
-                ),
-                const SizedBox(width: 8),
-                _SmallActionChip(
-                  icon: Icons.edit_outlined,
-                  tooltip: 'Edit',
-                  onTap: onEdit,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RecurringFormSheet extends StatefulWidget {
-  final VaultState vaultState;
-  final RecurringRule? existing;
-  final bool isEmbedded;
-  final VoidCallback? onClose;
-  final void Function(bool isNew, RecurringRule rule) onSaved;
-  final void Function(RecurringRule rule) onDeleted;
-
-  const _RecurringFormSheet({
-    super.key,
-    required this.vaultState,
-    this.existing,
-    this.isEmbedded = false,
-    this.onClose,
-    required this.onSaved,
-    required this.onDeleted,
-  });
-
-  @override
-  State<_RecurringFormSheet> createState() => _RecurringFormSheetState();
-}
-
-class _RecurringFormSheetState extends State<_RecurringFormSheet> {
-  late final TextEditingController _titleCtrl;
-  late final TextEditingController _amountCtrl;
-  late final TextEditingController _noteCtrl;
-  late String _txType;
-  late String _frequency;
-  late String _category;
-  late String _accountId;
-  late DateTime _nextDue;
-  String? _error;
-
-  static const _frequencies = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
-
-  @override
-  void initState() {
-    super.initState();
-    final ex = widget.existing;
-    _txType = ex?.txType ?? 'EXPENSE';
-    _frequency = ex?.frequency ?? 'MONTHLY';
-    _titleCtrl = TextEditingController(text: ex?.title ?? '');
-    _amountCtrl = TextEditingController(
-      text: ex != null ? (ex.amountCents / 100.0).toStringAsFixed(2) : '',
-    );
-    _noteCtrl = TextEditingController(text: ex?.note ?? '');
-
-    final cats = _txType == 'INCOME'
-        ? widget.vaultState.incomeCategories
-        : widget.vaultState.expenseCategories;
-    _category = (ex != null && cats.contains(ex.category))
-        ? ex.category
-        : (cats.isNotEmpty ? cats.first : 'General');
-
-    final accs = widget.vaultState.accounts;
-    _accountId = (ex != null && accs.any((a) => a.id == ex.accountId))
-        ? ex.accountId
-        : (accs.isNotEmpty ? accs.first.id : '');
-
-    _nextDue = ex != null
-        ? DateTime.fromMillisecondsSinceEpoch(ex.nextDueMs)
-        : DateTime.now();
-  }
-
-  @override
-  void dispose() {
-    _titleCtrl.dispose();
-    _amountCtrl.dispose();
-    _noteCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _nextDue,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-    );
-    if (picked != null) {
-      setState(() => _nextDue = picked);
-    }
-  }
-
-  Future<void> _save() async {
-    final title = _titleCtrl.text.trim();
-    if (title.isEmpty) {
-      setState(() => _error = 'Please enter a name (e.g., Netflix, Rent).');
-      return;
-    }
-    final rawAmt =
-        double.tryParse(_amountCtrl.text.trim().replaceAll(',', ''));
-    if (rawAmt == null || rawAmt <= 0) {
-      setState(() => _error = 'Enter a valid amount greater than 0.');
-      return;
-    }
-    if (_accountId.isEmpty) {
-      setState(() => _error = 'Add an active account first.');
-      return;
-    }
-    final cents = (rawAmt * 100).round();
-    final isNew = widget.existing == null;
-    final rule = RecurringRule(
-      id: widget.existing?.id ??
-          'rec_${DateTime.now().microsecondsSinceEpoch}',
-      title: title,
-      amountCents: cents,
-      txType: _txType,
-      category: _category,
-      accountId: _accountId,
-      frequency: _frequency,
-      nextDueMs: _nextDue.millisecondsSinceEpoch,
-      isActive: widget.existing?.isActive ?? true,
-      note: _noteCtrl.text.trim(),
-      lastPaidMs: widget.existing?.lastPaidMs,
-    );
-    VaultHaptics.medium();
-    if (isNew) {
-      await widget.vaultState.addRecurringRule(rule);
-    } else {
-      await widget.vaultState.updateRecurringRule(rule);
-    }
-    if (!mounted) return;
-    if (widget.isEmbedded) {
-      widget.onClose?.call();
-    } else {
-      Navigator.of(context).pop();
-    }
-    widget.onSaved(isNew, rule);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final bottomSafe = MediaQuery.of(context).viewPadding.bottom;
-    final cats = _txType == 'INCOME'
-        ? widget.vaultState.incomeCategories
-        : widget.vaultState.expenseCategories;
-    final accounts = widget.vaultState.accounts;
-
-    final innerContent = Padding(
-      padding: EdgeInsets.only(bottom: widget.isEmbedded ? 0 : bottomInset),
-      child: Column(
-        mainAxisSize: widget.isEmbedded ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          const SizedBox(height: 10),
-          Container(
-            width: 38,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.ink(0.24),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
-            child: Row(
-              children: [
-                Text(
-                  widget.existing == null
-                      ? 'New Recurring Rule'
-                      : 'Edit Recurring Rule',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const Spacer(),
-                if (widget.existing != null)
-                  IconButton(
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: AppColors.coralText,
-                      size: 21,
-                    ),
-                    onPressed: () async {
-                      final rule = widget.existing!;
-                      await widget.vaultState.deleteRecurringRule(rule.id);
-                      if (!mounted) return;
-                      if (widget.isEmbedded) {
-                        widget.onClose?.call();
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                      widget.onDeleted(rule);
-                    },
-                  ),
-              ],
-            ),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Expense / Income switch
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: AppColors.pillFill,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.ink(0.10)),
-                    ),
-                    child: Row(
+                    child: Column(
                       children: [
-                        for (final t in ['EXPENSE', 'INCOME'])
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                VaultHaptics.selection();
-                                setState(() {
-                                  _txType = t;
-                                  final list = t == 'INCOME'
-                                      ? widget.vaultState.incomeCategories
-                                      : widget.vaultState.expenseCategories;
-                                  if (!list.contains(_category) &&
-                                      list.isNotEmpty) {
-                                    _category = list.first;
-                                  }
-                                });
-                              },
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 9),
-                                decoration: BoxDecoration(
-                                  color: _txType == t
-                                      ? AppColors.pillSelected
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(11),
+                        Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: accent.withValues(alpha: 0.14),
+                                border: Border.all(
+                                  color: accent.withValues(alpha: 0.28),
+                                  width: 0.85,
                                 ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  t == 'EXPENSE' ? 'Expense / Bill' : 'Income',
+                              ),
+                              child: Icon(
+                                CategorySelectorBar.getCategoryIcon(
+                                  rule.category,
+                                ),
+                                size: 20,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    rule.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${widget.accountName} · ${rule.frequencyLabel}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.8,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '${rule.isIncome ? '+' : '-'}${CurrencyFormatter.formatCents(rule.amountCents)}',
                                   style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: _txType == t
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: _txType == t
-                                        ? AppColors.textPrimary
-                                        : AppColors.textSecondary,
+                                    fontSize: 14.8,
+                                    fontWeight: FontWeight.w700,
+                                    color: rule.isIncome
+                                        ? AppColors.emerald
+                                        : AppColors.textPrimary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  dueLabel,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: dueColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        // Action Row (Mark Paid + optional Unmark + Skip + Pause)
+                        Row(
+                          children: [
+                            if (rule.isActive) ...[
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: widget.onMarkPaid,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    height: 33,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emerald
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.emerald
+                                            .withValues(alpha: 0.36),
+                                        width: 0.85,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.check_rounded,
+                                          size: 15,
+                                          color: AppColors.emerald,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          rule.isIncome
+                                              ? 'Record Received'
+                                              : 'Mark Paid',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.emerald,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
+                              if (rule.canUnmarkPaid) ...[
+                                const SizedBox(width: 7),
+                                GestureDetector(
+                                  onTap: widget.onUnmark,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    height: 33,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.amber
+                                          .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.amber
+                                            .withValues(alpha: 0.36),
+                                        width: 0.85,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.undo_rounded,
+                                          size: 14,
+                                          color: AppColors.amber,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          'Unmark',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.amber,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(width: 7),
+                              _MiniIconBtn(
+                                icon: Icons.fast_forward_rounded,
+                                tooltip: 'Skip Cycle',
+                                onTap: widget.onSkip,
+                              ),
+                              const SizedBox(width: 7),
+                            ],
+                            _MiniIconBtn(
+                              icon: rule.isActive
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              tooltip: rule.isActive ? 'Pause' : 'Resume',
+                              onTap: widget.onToggleActive,
                             ),
-                          ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  _StyledField(
-                    controller: _titleCtrl,
-                    label: 'NAME',
-                    hint: _txType == 'INCOME'
-                        ? 'e.g. Monthly Salary'
-                        : 'e.g. Netflix, Apartment Rent',
-                  ),
-                  const SizedBox(height: 12),
-                  _StyledField(
-                    controller: _amountCtrl,
-                    label: 'AMOUNT (${CurrencyFormatter.currencySymbol})',
-                    hint: '0.00',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                  const SizedBox(height: 14),
-                  _Label('FREQUENCY'),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: _frequencies.map((freq) {
-                      final sel = _frequency == freq;
-                      return _ChoiceChip(
-                        label: freq[0] + freq.substring(1).toLowerCase(),
-                        selected: sel,
-                        onTap: () {
-                          VaultHaptics.selection();
-                          setState(() => _frequency = freq);
-                        },
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 14),
-                  _Label('NEXT DUE DATE'),
-                  const SizedBox(height: 6),
-                  GestureDetector(
-                    onTap: _pickDate,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.pillFill,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.ink(0.11)),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            DateFormat('EEE, MMM d, y').format(_nextDue),
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+
+            // Swipe-revealed Edit & Delete frosted circular droplets (exact transaction pattern!)
+            if (progress > 0.001)
+              Positioned(
+                right: 4,
+                top: 0,
+                bottom: 0,
+                width: _revealDistance,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Opacity(
+                    opacity: progress.clamp(0.0, 1.0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: (0.50 + 0.50 * progress).clamp(0.0, 1.0),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              _close();
+                              VaultHaptics.light();
+                              widget.onEdit();
+                            },
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: AppColors.ink(0.08),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.ink(0.16),
+                                  width: 0.8,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.25),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                Icons.edit_rounded,
+                                size: 16.5,
+                                color: AppColors.ink(0.92),
+                              ),
                             ),
                           ),
-                          const Spacer(),
-                          Text(
-                            'Change',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.emerald,
+                        ),
+                        const SizedBox(width: 8),
+                        Transform.scale(
+                          scale: (0.50 + 0.50 * progress).clamp(0.0, 1.0),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              _close();
+                              VaultHaptics.medium();
+                              widget.onDelete();
+                            },
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: const Color(0x22EF4444),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0x55EF4444),
+                                  width: 0.8,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0x30EF4444),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.delete_rounded,
+                                size: 17,
+                                color: Color(0xFFF87171),
+                              ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  _Label('CATEGORY'),
-                  const SizedBox(height: 6),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: cats.map((c) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _ChoiceChip(
-                            label: CategorySelectorBar.stripLeadingEmoji(c),
-                            selected: _category == c,
-                            onTap: () => setState(() => _category = c),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _Label('ACCOUNT'),
-                  const SizedBox(height: 6),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: accounts.map((a) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _ChoiceChip(
-                            label: a.name,
-                            selected: _accountId == a.id,
-                            onTap: () => setState(() => _accountId = a.id),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _StyledField(
-                    controller: _noteCtrl,
-                    label: 'NOTE (OPTIONAL)',
-                    hint: 'Auto-debit card, renewal details…',
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.coralText,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Reusable confirmation dialog matching DeleteConfirmSheet pixel-for-pixel.
+class _ConfirmActionSheet extends StatelessWidget {
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final Color confirmColor;
+  final VoidCallback onCancel;
+  final VoidCallback onConfirm;
+
+  const _ConfirmActionSheet({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    required this.confirmColor,
+    required this.onCancel,
+    required this.onConfirm,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 4.5,
+                decoration: BoxDecoration(
+                  color: AppColors.ink(0.60),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ),
-          // Sticky CTA Footer
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              8,
-              20,
-              widget.isEmbedded
-                  ? 16
-                  : (bottomSafe > 16 ? bottomSafe : 16) + 6,
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 18.0,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: AppColors.textPrimary,
+              fontFamily: 'PlusJakartaSans',
             ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  widget.existing == null
-                      ? 'Save Recurring Rule'
-                      : 'Update Rule',
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.40,
+              color: AppColors.ink(0.70),
+              fontFamily: 'PlusJakartaSans',
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const Spacer(),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: onCancel,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.ink(0.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.ink(0.14),
+                        width: 0.8,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: onConfirm,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: confirmColor.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: confirmColor.withValues(alpha: 0.50),
+                        width: 1.0,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      confirmLabel,
+                      style: TextStyle(
+                        color: confirmColor,
+                        fontSize: 14.0,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
-    );
-
-    if (widget.isEmbedded) return innerContent;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.88,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.isLight
-                ? const Color(0xDCF7F6F3)
-                : const Color(0xDC11141B),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: AppColors.ink(0.16), width: 1)),
-          ),
-          child: innerContent,
-        ),
-      ),
-    );
-  }
-}
-
-// Shared compact helper widgets
-class _CircleHeaderButton extends StatelessWidget {
-  final IconData icon;
-  final double iconSize;
-  final VoidCallback onTap;
-
-  const _CircleHeaderButton({
-    required this.icon,
-    this.iconSize = 16,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.pillFill,
-      shape: CircleBorder(
-        side: BorderSide(color: AppColors.glassBorderLight, width: 1.0),
-      ),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Center(
-            child: Icon(icon, size: iconSize, color: AppColors.textPrimary),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniMetric extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  const _MiniMetric({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 9.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.9,
-            color: AppColors.textMuted,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-            color: valueColor ?? AppColors.textPrimary,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1326,12 +1610,12 @@ class _FilterPill extends StatelessWidget {
   }
 }
 
-class _SmallActionChip extends StatelessWidget {
+class _MiniIconBtn extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
 
-  const _SmallActionChip({
+  const _MiniIconBtn({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -1341,170 +1625,18 @@ class _SmallActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: AppColors.pillFill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(11),
-          side: BorderSide(color: AppColors.ink(0.11), width: 0.8),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(11),
-          onTap: onTap,
-          child: SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(icon, size: 17, color: AppColors.textSecondary),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 33,
+          height: 33,
+          decoration: BoxDecoration(
+            color: AppColors.pillFill,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.ink(0.11), width: 0.8),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrimaryPillButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _PrimaryPillButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 18),
-      label: Text(
-        label,
-        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.emerald,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  final String text;
-  const _Label(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.0,
-        color: AppColors.textMuted,
-      ),
-    );
-  }
-}
-
-class _StyledField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final String hint;
-  final TextInputType? keyboardType;
-
-  const _StyledField({
-    required this.controller,
-    required this.label,
-    required this.hint,
-    this.keyboardType,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _Label(label),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          keyboardType: keyboardType,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-          cursorColor: AppColors.emerald,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontSize: 13.5,
-              color: AppColors.textMuted,
-              fontWeight: FontWeight.w400,
-            ),
-            filled: true,
-            fillColor: AppColors.pillFill,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: AppColors.ink(0.11)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: AppColors.ink(0.11)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: AppColors.emerald, width: 1.2),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ChoiceChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.emerald.withValues(alpha: 0.16)
-              : AppColors.pillFill,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected
-                ? AppColors.emerald.withValues(alpha: 0.48)
-                : AppColors.ink(0.10),
-            width: 0.9,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.2,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? AppColors.emerald : AppColors.textSecondary,
-          ),
+          child: Icon(icon, size: 16, color: AppColors.textSecondary),
         ),
       ),
     );
